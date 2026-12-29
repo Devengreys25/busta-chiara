@@ -47,7 +47,7 @@ function inizio(errore) {
     campoBlu(el('div', { className: 'barra' }, marca()), el('div', { className: 'casa' },
       el('h1', {}, 'Chi si è mangiato la tua paga?'),
       errore && el('p', { role: 'alert' }, errore),
-      pizza(finto, 'Niente panico, non è sparita. Tocca una fetta e ti dico chi è stato.', { legenda: false }),
+      pizza(finto, 'Mancano delle fette! Toccale e scopri chi te le ha rubate.', { legenda: false }),
       el('div', { className: 'azioni' }, el('label', { className: 'scegli primo grande' }, 'Apri la mia busta', file), el('button', { onclick: () => apri(esempio.slice().buffer, 'esempio') }, 'Guarda un esempio')))),
     foglio('affianca',
       blocco('Il resto del menù', menu([
@@ -278,7 +278,7 @@ function spiegazione(voce) {
 function rapporto() {
   const v = s.voci, c = s.campi, t = lato => v.reduce((n, x) => n + x[lato], 0);
   const torna = (lato, k) => c[k] === undefined ? 'totale non trovato' : Math.abs(t(lato) - c[k]) <= 0.05 ? 'torna' : 'non torna';
-  return ['Busta Chiara 0.18', `Contratto: ${s.ccnl || 'codice non trovato'}`, `Righe lette: ${v.length}, capite: ${v.filter(x => x.id).length}`, `Mese trovato: ${s.mese ? 'sì' : 'no'}`,
+  return ['Busta Chiara 0.18.1', `Contratto: ${s.ccnl || 'codice non trovato'}`, `Righe lette: ${v.length}, capite: ${v.filter(x => x.id).length}`, `Mese trovato: ${s.mese ? 'sì' : 'no'}`,
     `Somma guadagnato: ${torna('comp', 'totComp')}`, `Somma trattenute: ${torna('tratt', 'totTratt')}`,
     `Caselle non trovate: ${CAMPI.filter(k => c[k.id] === undefined).map(k => k.nome).join(', ') || 'nessuna'}`].join('\n');
 }
