@@ -11,6 +11,7 @@ Raccolto il 29 dicembre 2026. Nel codice: `src/posizione.js`.
 
 ## Le nostre scelte
 - **Mediana, non media**: poche paghe altissime alzano la media.
+- **Mensilità in più comprese, da tutte e due le parti.** L'Istat divide tutta la retribuzione lorda su cui si versano i contributi per tutte le ore pagate ([glossario del report di febbraio 2025](https://www.istat.it/wp-content/uploads/2025/02/REPORT_RACLI_2024.pdf)): tredicesima e quattordicesima non sono nominate, ma ci rientrano. Noi dividiamo il lordo dell'anno per 52 settimane. Se la persona scrive il netto di un mese, dalla 0.37 si chiede quante mensilità ha: fra 13 e 14 cambia parecchio.
 - **Paga oraria**: così il part-time si confronta con il tempo pieno.
 - Portare i dati a oggi con l'indice (× 1,13 dal 2021, × 1,12 dal 2022) è una **stima nostra**. Il secondo fattore è arrotondato.
 - Gli impiegati dell'Istat comprendono i dirigenti: fra i più grandi la mediana può risultare un po' alta.

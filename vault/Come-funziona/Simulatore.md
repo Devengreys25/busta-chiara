@@ -20,3 +20,12 @@ Addizionali di Regione e Comune, altri redditi, familiari, straordinari, anno in
 
 ## Confronto con altri
 Quarto livello, 14 mensilità: noi circa 1.550 € in un mese normale **senza** addizionali. Altri siti stimano fra 1.470 e 1.519 €, con ipotesi loro. Lo scarto è compatibile con le addizionali, ma non l'abbiamo dimostrato.
+
+## Crea la pizza
+Dalla 0.37. Parte da quello che ti dicono al colloquio: RAL, netto o solo il livello. I conti sono in `src/offerta.js`, la pagina in `src/pagina-crea.js`.
+- Usa gli stessi minimi e le stesse tasse del simulatore. Il risultato ha la forma di una busta letta, così lo mostrano le pagine che ci sono già, con l'etichetta «Busta immaginata».
+- Senza contratto si contano 13 mensilità, e la pagina dice che è un'ipotesi.
+- Senza livello si propone il più alto che quella paga copre: è un'ipotesi anche quella.
+- Sotto il minimo si propone una domanda. Per gli apprendisti no: possono avere un livello più basso o una percentuale.
+- Niente PDF e niente controlli: una busta inventata non deve sembrare un documento, e controllare i nostri numeri non direbbe niente.
+- I buoni pasto contano 20 giorni al mese e restano fuori dal netto.

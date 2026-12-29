@@ -135,6 +135,8 @@ button:active,.scegli:active{transform:translateY(1px)}
 /* da dove viene la paga: i pezzi raggruppati per chi li ha decisi */
 .foglio-origine{padding-top:1.1rem;margin-top:1rem}.barra-origine{display:flex;gap:2px;height:1.5rem;border-radius:.5rem;overflow:hidden}.barra-origine i{min-width:5px}.da-chi{display:flex;justify-content:space-between;align-items:center;gap:.8rem;font-weight:700}.da-chi span{border-radius:.5rem;padding:.2rem .6rem;line-height:1.25}.da-chi b{font-variant-numeric:tabular-nums;white-space:nowrap}.foglio-origine .contatore strong{font-size:1.1rem;font-weight:700;font-variant-numeric:tabular-nums}.foglio-origine .contatore{min-height:2.9rem;border-top:0;padding:.35rem .4rem}.foglio-origine .contatore i{width:.8rem;height:.8rem;border-radius:50%;justify-self:center}
 .da-chi.totale{border-top:3px solid #3a140c;padding-top:.8rem;font-size:1.25rem;font-weight:800}.da-chi.totale span{padding:0}
+/* crea la pizza: un passo per volta */
+.crea{display:grid;gap:1.9rem}.passo-crea{display:grid;gap:.7rem}.passo-crea .tenue{margin-top:-.4rem}.passo-crea input{font-size:1.4rem;font-weight:700}.misura{transition:transform .35s cubic-bezier(.2,.9,.3,1.25)}.inforna{font-size:1.25rem;font-weight:800;min-height:4rem}
 /* la comanda: i dati che contano, con la spunta o da scrivere */
 .comanda{margin-top:1rem}.comanda .contatore{grid-template-columns:1.9rem minmax(0,1fr) auto;border-bottom:1px solid #ecd9c2;border-radius:0;padding:.5rem .3rem}.comanda .contatore i{width:1.8rem;height:1.8rem;display:grid;place-items:center;font-style:normal;font-weight:800;background:#2c6b38;color:#fff6e3}.comanda .contatore strong{white-space:normal;text-align:right;max-width:9.5rem;line-height:1.15;font-size:1.05rem}
 .comanda .manca i{background:#fffdf8;color:#a32812;box-shadow:inset 0 0 0 2px #a32812}.comanda .manca strong{background:#a32812;color:#fff;border-radius:.5rem;padding:.35rem .8rem}
@@ -278,7 +280,7 @@ summary b small{display:block;text-align:right;font-weight:500;font-size:.92rem}
 .tappe{list-style:none}.tappe li{display:flex;justify-content:space-between;gap:1rem;padding:.4rem 0}.tappe small{display:block}.tappe b{font-variant-numeric:tabular-nums}
 
 /* le cinque viste */
-.viste{position:fixed;inset:auto 0 0;z-index:5;background:var(--foglio);border-top:1px solid var(--riga);display:grid;grid-template-columns:repeat(5,1fr);padding:.3rem .25rem calc(.35rem + env(safe-area-inset-bottom))}
+.viste{position:fixed;inset:auto 0 0;z-index:5;background:var(--foglio);border-top:1px solid var(--riga);display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);padding:.3rem .25rem calc(.35rem + env(safe-area-inset-bottom))}
 .viste button{background:none;color:var(--tenue);font-size:.8rem;font-weight:600;padding:.35rem 0 .3rem;border-radius:.6rem;position:relative;display:grid;justify-items:center;gap:.12rem;line-height:1.1;min-width:0}.icona{width:1.55rem;height:1.55rem}
 .viste [aria-current]{color:var(--blu);background:var(--piano);font-weight:700}
 .viste em{font-style:normal;display:inline-grid;place-items:center;min-width:1.25rem;height:1.25rem;border-radius:.4rem;background:var(--chiedi);color:var(--chiedi-f);font-size:.85rem;font-weight:700;position:absolute;top:.1rem;left:calc(50% + .45rem)}
@@ -296,7 +298,7 @@ summary b small{display:block;text-align:right;font-weight:500;font-size:.92rem}
   .banco{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:1.6rem;align-items:start}.segue{position:sticky;top:5rem;bottom:auto;max-height:calc(100vh - 6rem);box-shadow:none}.segue .parla{grid-template-columns:4.6rem 1fr}.banco>.tenue{grid-column:1}.timbri,.domandine{grid-template-columns:repeat(2,minmax(0,1fr))}.parole{columns:2;column-gap:3rem}.parole details{break-inside:avoid}
   .linguette{display:none}.foglio-carta,.foglio-carta:has(.linguette){margin-top:0;background:#fffdf8}.foglio-carta:has(.linguette) .mano{display:block}.capitoli{display:grid;grid-template-columns:1fr 1fr;gap:1.4rem 3rem;margin-top:.6rem}.capitolo,.capitolo.attiva{display:block;animation:none}.capitolo h3{display:flex;align-items:center;gap:.6rem}.capitolo h3 .segnetto{display:block;width:2.9rem;height:2.9rem;padding:.55rem;border-radius:.8rem;background:var(--cap)}.cornice{border:2px solid #a32812;padding:1.8rem 2rem}.tavolo{padding:1.4rem 1.2rem 1.2rem}
   .foglio>.dentro.riassunto{grid-template-columns:1fr 1fr;gap:3rem;align-items:start}.riassunto>.piatti,.riassunto>[role=alert]{grid-column:1/-1}.piatti{grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:1rem}
-  .viste{position:sticky;top:0;bottom:auto;border-top:0;border-bottom:1px solid var(--riga);grid-template-columns:repeat(5,max-content);gap:.3rem;padding:.5rem max(3rem,calc((100vw - 68rem)/2 + 3rem))}
+  .viste{position:sticky;top:0;bottom:auto;border-top:0;border-bottom:1px solid var(--riga);grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:max-content;justify-content:start;gap:.3rem;padding:.5rem max(3rem,calc((100vw - 68rem)/2 + 3rem))}
   .viste button{padding:.4rem 1rem;font-size:1rem;display:flex;align-items:center;gap:.5rem}.viste em{position:static}
 }
 @media(max-width:23rem){.viste button{font-size:.72rem}}

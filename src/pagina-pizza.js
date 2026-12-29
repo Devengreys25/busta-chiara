@@ -5,7 +5,7 @@ import { n, parla } from './pizzeria.js';
 
 const p = (d, fill) => n('path', { d, fill }), c = (cx, cy, r, fill) => n('circle', { cx, cy, r, fill }), t = (d, stroke, w) => n('path', { d, stroke, 'stroke-width': w, fill: 'none', 'stroke-linecap': 'round' });
 // Ogni ingrediente disegnato attorno allo zero, largo circa 20.
-const FORMA = {
+export const FORMA = {
   pasti: () => [p('M-10 1C-10 -8 10 -8 10 1C10 4 5 3 3 3V8C3 10 -3 10 -3 8V3C-5 3 -10 4 -10 1Z', '#b98a5e'), p('M-7.500 0C-7 -5.500 7 -5.500 7.500 0C4 1.500 -4 1.500 -7.500 0Z', '#f3dfc0'), p('M-1.600 2H1.600V7.500H-1.600Z', '#f3dfc0')],
   piu: () => [p('M-11 0C-5 -8 6 -7 11 0C6 7 -5 7 -11 0Z', '#2c6b38'), p('M-11 0C-5 -8 6 -7 11 0Z', '#43894c')],
   pensione: () => [c(0, 0, 7.5, '#3b2430'), c(0, 0, 3, '#b9543c')],
@@ -16,10 +16,10 @@ const FORMA = {
   riposo: () => [t('M-9 4A9 9 0 0 1 9 4', '#8d5aa8', 3), t('M-5 5A5 5 0 0 1 5 5', '#c9a0dc', 2.2)],
 };
 // Quaranta posti su tre giri; gli ingredienti si alternano, così ogni pizza è varia anche con pochi gusti.
-const POSTI = [[24, 5], [49, 14], [72.5, 21]].flatMap(([r, q], g) => Array.from({ length: q }, (_, i) => { const a = (i / q + g * 0.09) * 2 * Math.PI; return [r * Math.cos(a), r * Math.sin(a), (i * 67 + g * 40) % 360]; }));
+export const POSTI = [[24, 5], [49, 14], [72.5, 21]].flatMap(([r, q], g) => Array.from({ length: q }, (_, i) => { const a = (i / q + g * 0.09) * 2 * Math.PI; return [r * Math.cos(a), r * Math.sin(a), (i * 67 + g * 40) % 360]; }));
 const base = () => [n('ellipse', { cx: 1.5, cy: 5, rx: 104, ry: 103, fill: 'rgba(60,12,4,.42)' }), c(0, 0, 100, '#c47a33'), c(0, 0, 97.5, '#e2a257'), c(0, 0, 86, '#a82612'), c(0, 0, 84, '#d9412a'),
   ...[[-38, -40, 17], [30, -52, 14], [56, 8, 16], [8, 6, 18], [-55, 18, 14], [-18, 52, 16], [38, 50, 14]].map(([x, y, r]) => [n('ellipse', { cx: x, cy: y + 1.5, rx: r, ry: r * 0.82, fill: '#f0d3a4' }), n('ellipse', { cx: x, cy: y, rx: r, ry: r * 0.82, fill: '#fff6e3' })])];
-const simbolo = id => n('svg', { viewBox: '-13 -13 26 26', 'aria-hidden': 'true', class: 'gusto' }, FORMA[id]());
+export const simbolo = id => n('svg', { viewBox: '-13 -13 26 26', 'aria-hidden': 'true', class: 'gusto' }, FORMA[id]());
 
 export function paginaPizza({ barra, piede, s, copia }) {
   const tutti = ingredienti(s), sopra = new Set(tutti.filter(x => x.stato === 'si').map(x => x.id)), miei = new Set(sopra), voluti = new Set();

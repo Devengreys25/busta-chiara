@@ -31,18 +31,22 @@ export function ralDalNetto(netto, mensilita = 13, apprendista = false) {
   return Math.round(su);
 }
 // Una paga sola per tutti gli strumenti: scritta una volta, resta finché la pagina è aperta.
-const PAGA = { modo: 'netto', netto: '', ral: '' };
+const PAGA = { modo: 'netto', netto: '', ral: '', mensilita: 13 };
+export const mensilitaScelte = st => +st.mensilita || PAGA.mensilita;
 export function allineaPaga(st) {
-  if (PAGA.modo === 'netto') { const n = num(PAGA.netto); st.ral = n >= 100 && n <= 20000 ? String(ralDalNetto(n, +st.mensilita || 13, !!st.apprendista)) : PAGA.netto.trim() ? '0' : ''; } else st.ral = PAGA.ral;
+  if (PAGA.modo === 'netto') { const n = num(PAGA.netto); st.ral = n >= 100 && n <= 20000 ? String(ralDalNetto(n, mensilitaScelte(st), !!st.apprendista)) : PAGA.netto.trim() ? '0' : ''; } else st.ral = PAGA.ral;
 }
 export function chiediPaga(st, conta, dato) {
   if (dato?.ral) Object.assign(PAGA, { modo: 'lordo', ral: String(Math.round(dato.ral)) });
+  if (dato?.mensilita) PAGA.mensilita = dato.mensilita;
   const scatola = el('div', { className: 'paga' });
   const disegna = () => {
     const netto = PAGA.modo === 'netto', k = netto ? 'netto' : 'ral';
     const scheda = (id, t) => el('button', { type: 'button', ariaPressed: String(PAGA.modo === id), onclick: () => { if (PAGA.modo === id) return; if (id === 'lordo' && num(st.ral) > 0) PAGA.ral = st.ral; PAGA.modo = id; disegna(); conta(); } }, t);
     scatola.replaceChildren(el('span', { className: 'domanda' }, 'Quanto prendi?'), el('div', { className: 'scelte' }, scheda('netto', 'Netto al mese'), scheda('lordo', 'Lordo all\'anno')),
       el('input', { type: 'text', inputMode: 'decimal', ariaLabel: netto ? 'Netto al mese' : 'Lordo di tutto l\'anno (RAL)', value: PAGA[k], placeholder: netto ? 'Per esempio 1500' : 'Per esempio 24000', oninput: e => { PAGA[k] = e.target.value; conta(); } }),
+      // il netto di un mese da solo non basta: con 14 mensilità l'anno vale di più. Dove lo strumento le chiede già, non si ripete
+      ...(netto && !('mensilita' in st) ? [el('span', { className: 'domanda' }, 'Quante mensilità all\'anno?'), el('div', { className: 'scelte' }, [[12, '12'], [13, '13'], [14, '14']].map(([v, t]) => el('button', { type: 'button', ariaLabel: `${v} mensilità`, ariaPressed: String(PAGA.mensilita === v), onclick: () => { PAGA.mensilita = v; disegna(); conta(); } }, t))), el('small', { className: 'tenue' }, `Scrivi il netto di un mese normale: ${PAGA.mensilita === 12 ? 'niente tredicesima, conto 12 mesi' : PAGA.mensilita === 13 ? 'la tredicesima l\'aggiungo io' : 'tredicesima e quattordicesima le aggiungo io'}.${dato?.mensilita ? ` Il tuo contratto ne paga ${dato.mensilita}.` : ''}`)] : []),
       ...(dato?.ral && !netto ? [el('small', { className: 'tenue' }, dato.nota)] : []));
   };
   disegna();
