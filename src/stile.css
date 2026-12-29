@@ -117,10 +117,10 @@ button:active,.scegli:active{transform:translateY(1px)}
 .boh{display:grid;gap:1rem}
 .scorte div>span{display:block;font-weight:600}.scorte strong,.scorte small{display:block}.scorte strong{font-weight:700;line-height:1.2}.intutto{background:var(--piano);border-radius:var(--raggio);padding:.8rem 1rem;font-size:1.1rem}
 /* la carta di «Cosa ti spetta»: carta chiara anche al buio, tenuta in mano dal pizzaiolo */
-.tavolo{padding:1.1rem .7rem .7rem}
-.foglio-carta{--verde:#8fcf6e;--oro:#ffc62e;--rosa:#ff8f73;--lilla:#c9adf5;position:relative;background:var(--cap);color:#3a140c;border-radius:.8rem;padding:.45rem;transition:background .25s}.cornice{background:#fffdf8;border-radius:.45rem;padding:1.4rem .9rem .9rem}
+.tavolo{background:#7d4a26;padding:1.1rem .7rem .7rem}
+.foglio-carta{--forno-1:#ffdc8a;--forno-2:#ffb547;--forno-3:#ff8c42;--forno-4:#f0623d;position:relative;background:var(--cap);color:#3a140c;border-radius:.8rem;padding:.45rem;transition:background .25s}.cornice{background:#fffdf8;border-radius:.45rem;padding:1.4rem .9rem .9rem}
 /* il bordo del foglio prende il colore della linguetta aperta, come una cartellina */
-.foglio-carta[data-aperto=riposo],.linguetta.riposo,.capitolo.riposo{--cap:var(--verde)}.foglio-carta[data-aperto=soldi],.linguetta.soldi,.capitolo.soldi{--cap:var(--oro)}.foglio-carta[data-aperto=succede],.linguetta.succede,.capitolo.succede{--cap:var(--rosa)}.foglio-carta[data-aperto=agenzia],.linguetta.agenzia,.capitolo.agenzia{--cap:var(--lilla)}
+.foglio-carta[data-aperto=riposo],.linguetta.riposo,.capitolo.riposo{--cap:var(--forno-1)}.foglio-carta[data-aperto=soldi],.linguetta.soldi,.capitolo.soldi{--cap:var(--forno-2)}.foglio-carta[data-aperto=succede],.linguetta.succede,.capitolo.succede{--cap:var(--forno-3)}.foglio-carta[data-aperto=agenzia],.linguetta.agenzia,.capitolo.agenzia{--cap:var(--forno-4)}
 .foglio-carta h2{text-align:center;font-weight:800;font-size:1.9rem;letter-spacing:-.02em}.sottotitolo{text-align:center;color:#70483c;margin-top:.3rem}
 .mano{position:absolute;z-index:1;top:-.75rem;width:2.1rem;height:auto}.mano.sinistra{left:.1rem}.mano.destra{left:4.3rem}.foglio-carta:has(.linguette) .mano{display:none}
 .foglio-carta:has(.linguette){margin-top:3.3rem}.tavolo:has(.linguette) .parla>:last-child{margin-bottom:.7rem}.linguette{position:absolute;left:.6rem;right:.6rem;bottom:calc(100% - 1px);height:3.35rem;display:flex;align-items:flex-end;gap:.3rem}
@@ -131,7 +131,7 @@ button:active,.scegli:active{transform:translateY(1px)}
 .portata{border:0;border-radius:.6rem;transition:background .2s}.portata>summary{display:block;padding:.6rem .5rem;min-height:3.6rem}.portata>summary{position:relative}.portata>summary::after{content:"+";position:absolute;right:.5rem;bottom:.35rem;width:1.35rem;height:1.35rem;border:0;border-radius:50%;background:#a32812;color:#fff6e3;display:grid;place-items:center;font-weight:700;font-size:1.1rem;line-height:1;transform:none}.portata[open]>summary::after{content:"−";transform:none}
 .riga-carta{display:flex;align-items:baseline;gap:.45rem;font-size:1.18rem}.portata summary b{font-weight:600;font-size:inherit;white-space:normal;line-height:1.15}.riga-carta i{flex:1;min-width:.8rem;border-bottom:2.5px dotted #c9b09b;transform:translateY(-.2rem)}.riga-carta strong{font-weight:800;font-size:1.32rem;white-space:nowrap;letter-spacing:-.01em}
 .portata summary small{display:block;color:#70483c;line-height:1.2}.portata[open]>summary>span:first-child{color:inherit}
-.riposo .portata[open]{background:#e0f2d5}.soldi .portata[open]{background:#ffefbd}.succede .portata[open]{background:#ffe0d7}.agenzia .portata[open]{background:#ece1fc}
+.riposo .portata[open]{background:#fff1cc}.soldi .portata[open]{background:#ffe8c4}.succede .portata[open]{background:#ffdfc9}.agenzia .portata[open]{background:#fdd8cd}
 .portata>div{padding:0 .5rem .2rem;margin:0 0 .4rem!important;display:grid;gap:.6rem;animation:pagina .25s}.portata .art{font-weight:700;border-top:2px dashed #b9a493;padding:.6rem 0}.nota-carta{color:#70483c;padding:.8rem .5rem 0}.nota-carta a{color:#a32812}
 .foglio-carta :focus-visible{outline-color:#a32812}
 /* approfondimenti: un ciocco per le tasse, una scatola per la pensione */
