@@ -59,10 +59,10 @@ export const PER_LEGGE = [
 ];
 // Ente bilaterale delle agenzie, opuscolo 2026.
 export const AGENZIA = [
-  { id: 'trasporto', titolo: 'Abbonamento ai mezzi', grande: '180 €', sotto: 'al mese, al massimo', testo: ['Rimborso dell\'abbonamento extraurbano, se abiti in un Comune diverso da quello dove lavori. Fino a 1.440 € all\'anno.'] },
-  { id: 'salute', titolo: 'Ticket, dentista, occhiali', grande: '100%', sotto: 'dei ticket sanitari', testo: ['Servono almeno 30 giorni di lavoro in 120. Copre anche una parte del dentista, le lenti e i ricoveri.', 'Vale ancora per 120 giorni dopo la fine del contratto.'] },
+  { id: 'trasporto', titolo: 'Abbonamento', grande: '180 €', sotto: 'al mese per i mezzi, al massimo', testo: ['Rimborso dell\'abbonamento extraurbano, se abiti in un Comune diverso da quello dove lavori. Fino a 1.440 € all\'anno.'] },
+  { id: 'salute', titolo: 'Ticket e dentista', grande: '100%', sotto: 'dei ticket sanitari', testo: ['Servono almeno 30 giorni di lavoro in 120. Copre anche una parte del dentista, le lenti e i ricoveri.', 'Vale ancora per 120 giorni dopo la fine del contratto.'] },
   { id: 'universita', titolo: 'Se fai l\'università', grande: '240 €', sotto: 'all\'anno sulle tasse', testo: ['Servono 60 giorni di lavoro fra settembre e agosto. Ci sono altri 240 € per i libri.'] },
-  { id: 'trasferirsi', titolo: 'Se ti trasferisci', grande: '800–3.500 €', sotto: 'una volta', testo: ['Se cambi città per un nuovo incarico, ad almeno 250 km da casa.'] },
+  { id: 'trasferirsi', titolo: 'Se ti trasferisci', grande: '3.500 €', sotto: 'una volta, al massimo', testo: ['Da 800 a 3.500 €, secondo quanto dura l\'incarico. Vale se cambi città per un nuovo incarico, ad almeno 250 km da casa.'] },
   { id: 'prestito', titolo: 'Prestito', grande: '5.000 €', sotto: 'a tasso zero, al massimo', testo: ['Senza spese di pratica. Serve un contratto che duri almeno altri 30 giorni. Resta un prestito: va restituito.'] },
   { id: 'nido', titolo: 'Asilo nido', grande: '180 €', sotto: 'al mese, fino a 3 anni', testo: ['Servono 3 mesi di lavoro negli ultimi 12.'] },
   { id: 'dopo', titolo: 'Se resti senza lavoro', grande: '1.000 €', sotto: 'lordi, una volta', testo: ['Oltre alla disoccupazione dell\'INPS. Servono 110 giorni di lavoro nell\'ultimo anno e 45 di disoccupazione.', 'Si chiede solo fra il 106° e il 173° giorno dopo l\'ultimo lavoro: segnati la data.'] },

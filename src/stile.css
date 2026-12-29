@@ -116,12 +116,22 @@ button:active,.scegli:active{transform:translateY(1px)}
 .bollo>summary>span,.bollo[open]>summary>span:first-child{color:inherit}.bollo summary b{white-space:normal;font-size:1.35rem;font-weight:800;line-height:1.1}.bollo small{display:block;color:inherit;font-weight:500}.bollo>div{border-top:1px solid rgb(0 0 0/.18);padding:.7rem 0;margin:0!important}.bollo a,.bollo .tenue{color:inherit}
 .boh{display:grid;gap:1rem}
 .scorte div>span{display:block;font-weight:600}.scorte strong,.scorte small{display:block}.scorte strong{font-weight:700;line-height:1.2}.intutto{background:var(--piano);border-radius:var(--raggio);padding:.8rem 1rem;font-size:1.1rem}
-/* il contratto: schede con il numero che conta */
-.clausole{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem;align-items:start}
-.clausola{border:0;border-radius:1.4rem;background:#f2c98a;color:#3a140c;padding:0 1rem}.clausola:nth-child(4n+2){background:#a9c79b}.clausola:nth-child(4n+3){background:#ffa892}.clausola:nth-child(4n){background:#ffd05c}
-.clausola>summary{display:block;position:relative;padding:.9rem 1.2rem .9rem 0;min-height:7.6rem}.clausola>summary::after{position:absolute;right:.1rem;top:1.25rem;border-color:currentColor}
-.clausola>summary>span,.clausola[open]>summary>span:first-child{color:inherit}.clausola summary small{display:block;color:inherit;font-weight:600;line-height:1.2}.clausola summary b{display:block;white-space:normal;font-size:1.75rem;font-weight:800;line-height:1.02;letter-spacing:-.02em;margin:.25rem 0}
-.clausola[open]{grid-column:1/-1}.clausola[open]>summary{min-height:0}.clausola>p{margin:0 0 .7rem!important}.clausola .art{font-weight:700;border-top:1px solid rgb(0 0 0/.18);padding-top:.6rem}
+/* la carta di «Cosa ti spetta»: carta chiara anche al buio, tenuta in mano dal pizzaiolo */
+.tavolo{padding:1.1rem .7rem .7rem}
+.foglio-carta{position:relative;background:#fffdf8;color:#3a140c;border-radius:.5rem;padding:.45rem}.cornice{border:2px solid #a32812;padding:1.4rem .9rem .9rem}
+.foglio-carta h2{text-align:center;font-weight:800;font-size:1.9rem;letter-spacing:-.02em}.sottotitolo{text-align:center;color:#70483c;margin-top:.3rem}
+.mano{position:absolute;z-index:1;top:-.75rem;width:2.1rem;height:auto}.mano.sinistra{left:.1rem}.mano.destra{left:4.3rem}
+.linguette{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:.35rem;margin-top:1rem}
+.linguetta{display:grid;justify-items:center;gap:.3rem;background:#f6ead6;color:#3a140c;padding:.6rem .1rem .55rem;border-radius:.8rem;font-size:.92rem;line-height:1.1}.segnetto{width:2rem;height:2rem}
+.linguetta.attiva.riposo{background:#a9c79b}.linguetta.attiva.soldi{background:#ffd05c}.linguetta.attiva.succede{background:#ffa892}.linguetta.attiva.agenzia{background:#f2c98a}
+.capitolo{display:none;margin-top:1.2rem}.capitolo.attiva{display:block;animation:pagina .3s cubic-bezier(.2,.8,.3,1)}@keyframes pagina{from{opacity:0;transform:translateX(1.2rem)}}
+.capitolo h3{color:#a32812;font-weight:800;font-size:1.4rem;padding-bottom:.4rem}.capitolo h3 .segnetto{display:none}
+.portata{border:0;border-radius:.6rem;transition:background .2s}.portata>summary{display:block;padding:.6rem .5rem;min-height:3.6rem}.portata>summary{position:relative}.portata>summary::after{content:"+";position:absolute;right:.5rem;bottom:.35rem;width:1.35rem;height:1.35rem;border:0;border-radius:50%;background:#a32812;color:#fff6e3;display:grid;place-items:center;font-weight:700;font-size:1.1rem;line-height:1;transform:none}.portata[open]>summary::after{content:"−";transform:none}
+.riga-carta{display:flex;align-items:baseline;gap:.45rem;font-size:1.18rem}.portata summary b{font-weight:600;font-size:inherit;white-space:normal;line-height:1.15}.riga-carta i{flex:1;min-width:.8rem;border-bottom:2.5px dotted #c9b09b;transform:translateY(-.2rem)}.riga-carta strong{font-weight:800;font-size:1.32rem;white-space:nowrap;letter-spacing:-.01em}
+.portata summary small{display:block;color:#70483c;line-height:1.2}.portata[open]>summary>span:first-child{color:inherit}
+.riposo .portata[open]{background:#dcebd3}.soldi .portata[open]{background:#ffeab0}.succede .portata[open]{background:#ffdcd2}.agenzia .portata[open]{background:#fae6c6}
+.portata>div{padding:0 .5rem .2rem;margin:0 0 .4rem!important;display:grid;gap:.6rem;animation:pagina .25s}.portata .art{font-weight:700;border-top:2px dashed #b9a493;padding:.6rem 0}.nota-carta{color:#70483c;padding:.8rem .5rem 0}.nota-carta a{color:#a32812}
+.foglio-carta :focus-visible{outline-color:#a32812}
 /* approfondimenti: un ciocco per le tasse, una scatola per la pensione */
 .porta:not(:empty){padding:.9rem}.campo-blu .porta .vai,.porta .vai{background:var(--su);color:#3a140c;padding:.8rem 1.1rem;font-size:1.1rem}
 .barre summary>span:first-child{display:block}.barre summary i{display:block;height:1.25rem;margin-top:.4rem;min-width:1.25rem;border-radius:.65rem}
@@ -250,7 +260,7 @@ summary b small{display:block;text-align:right;font-weight:500;font-size:.92rem}
   .foglio>.dentro.affianca{grid-template-columns:1fr 1fr;gap:3.5rem}
   .foglio>.dentro.stretto>*{max-width:44rem}
   .banco{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:1.6rem;align-items:start}.segue{position:sticky;top:5rem;bottom:auto;max-height:calc(100vh - 6rem);box-shadow:none}.segue .parla{grid-template-columns:4.6rem 1fr}.banco>.tenue{grid-column:1}.timbri,.domandine{grid-template-columns:repeat(2,minmax(0,1fr))}.parole{columns:2;column-gap:3rem}.parole details{break-inside:avoid}
-  .clausole{grid-template-columns:repeat(4,minmax(0,1fr))}.clausola[open]{grid-column:span 2}
+  .linguette{display:none}.capitoli{display:grid;grid-template-columns:1fr 1fr;gap:1.4rem 3rem;margin-top:.6rem}.capitolo,.capitolo.attiva{display:block;animation:none}.capitolo h3{display:flex;align-items:center;gap:.6rem}.capitolo h3 .segnetto{display:block;color:#3a140c}.cornice{padding:1.8rem 2rem}.tavolo{padding:1.4rem 1.2rem 1.2rem}
   .foglio>.dentro.riassunto{grid-template-columns:1fr 1fr;gap:3rem;align-items:start}.riassunto>.piatti,.riassunto>[role=alert]{grid-column:1/-1}.piatti{grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:1rem}
   .viste{position:sticky;top:0;bottom:auto;border-top:0;border-bottom:1px solid var(--riga);grid-template-columns:repeat(4,max-content);gap:.3rem;padding:.5rem max(3rem,calc((100vw - 68rem)/2 + 3rem))}
   .viste button{padding:.4rem 1rem}

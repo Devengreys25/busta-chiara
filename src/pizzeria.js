@@ -5,7 +5,7 @@ import { GRUPPI } from './copia.js';
 import { fette, stacca } from './pizza.js';
 
 const S = 'http://www.w3.org/2000/svg';
-const n = (t, a = {}, ...f) => { const e = document.createElementNS(S, t); for (const [k, v] of Object.entries(a)) e.setAttribute(k, v); e.append(...f.flat(Infinity).filter(Boolean)); return e; };
+export const n = (t, a = {}, ...f) => { const e = document.createElementNS(S, t); for (const [k, v] of Object.entries(a)) e.setAttribute(k, v); e.append(...f.flat(Infinity).filter(Boolean)); return e; };
 const p = (d, fill, a) => n('path', { d, fill, ...a }), o = (cx, cy, rx, ry, fill, a) => n('ellipse', { cx, cy, rx, ry, fill, ...a }), q = (x, y, width, height, fill, rx = 0, a) => n('rect', { x, y, width, height, rx, fill, ...a });
 const tratto = (d, stroke, w) => p(d, 'none', { stroke, 'stroke-width': w, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
 

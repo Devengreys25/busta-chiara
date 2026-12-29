@@ -17,6 +17,7 @@ import { paginaStipendio } from './pagina-stipendio.js';
 import { ralDaBusta } from './stipendio.js';
 import { paginaPensione, paginaTasse } from './pagina-destinazioni.js';
 import { AGENZIA, CLAUSOLE, PER_LEGGE } from './clausole.js';
+import { carta } from './carta.js';
 import { paginaLivelli } from './pagina-livelli.js';
 import { facsimile } from './pagina-facsimile.js';
 import { paginaSimula } from './pagina-simula.js';
@@ -235,21 +236,18 @@ function vistaControlli({ chiedi, ok, boh }) {
       blocco('E il resto?', el('div', { className: 'righe' }, boh.length > 0 && riga(boh.length === 1 ? 'Una cosa che da qui non si può sapere' : `${boh.length} cose che da qui non si possono sapere`, null, el('div', { className: 'boh' }, boh.map(e => el('div', {}, el('b', {}, e.titolo), el('p', {}, e.testo), fonte(e))))), riga('Ho letto male un numero? Correggilo', null, modulo()))), piede())];
 }
 
-// Una scheda del contratto: il numero che conta in grande, il resto si apre.
-const scheda = x => el('details', { className: 'clausola' }, el('summary', {}, el('span', {}, el('small', {}, x.titolo), el('b', {}, x.grande), el('small', {}, x.sotto))), x.testo.map(t => el('p', {}, t)), x.art && el('p', { className: 'art' }, `Nel contratto: ${x.art}.`));
-const schede = lista => el('div', { className: 'clausole' }, lista.map(scheda));
 function vistaContratto() {
   const c = CONTRATTI[s.ccnl], sit = SITUAZIONI[situazione], art = c?.situazioni?.[situazione], soloAgenzia = AGENZIE.includes(s.ccnl), agenzia = s.agenzia || soloAgenzia || situazione === 'agenzia';
   const letto = CLAUSOLE[s.ccnl]?.(s.livello), scelte = el('details', { className: 'altro', open: !c }, el('summary', {}, el('span', {}, c ? 'Non è il tuo? Cambia contratto' : 'Scegli il tuo contratto', el('small', {}, 'O dimmi se sei apprendista, part-time, a termine.'))), el('div', { className: 'blocco' },
     el('label', { className: 'campo' }, 'Contratto', el('select', { onchange: e => { s.ccnl = e.target.value || null; aggiorna(); } }, el('option', { value: '' }, 'Non lo so, o non è in elenco'), Object.entries(CONTRATTI).filter(([k]) => k !== A_MANO).sort((a, b) => a[1].nome.localeCompare(b[1].nome)).map(([k, x]) => el('option', { value: k, selected: k === s.ccnl }, `${x.nome}, ${k}`)))),
     el('label', { className: 'campo' }, 'La tua situazione', el('select', { onchange: e => { situazione = e.target.value; aggiorna(); } }, el('option', { value: '' }, 'Scegli, se una di queste è la tua'), Object.entries(SITUAZIONI).map(([k, x]) => el('option', { value: k, selected: k === situazione }, x.nome))))));
-  const lui = parla(soloAgenzia ? 'Questo è il contratto dell\'agenzia. Per paga e ferie conta quello dell\'azienda dove lavori: se lo conosci, sceglilo.' : c ? `Codice ${s.ccnl}, scritto sulla busta. ${letto ? 'Ho raccolto le cose principali: tocca quello che ti interessa.' : 'Decide paga minima, ferie e straordinari.'}` : 'È il CCNL, il regolamento del tuo settore. Sulla busta non trovo il codice, tipo H011: se lo conosci, sceglilo.');
+  const lui = parla(soloAgenzia ? 'Questo è il contratto dell\'agenzia. Per paga e ferie conta quello dell\'azienda dove lavori: se lo conosci, sceglilo.' : c ? `Codice ${s.ccnl}, scritto sulla busta. ${letto ? 'Ho raccolto le cose principali nella carta qui sotto.' : 'Decide paga minima, ferie e straordinari.'}` : 'È il CCNL, il regolamento del tuo settore. Sulla busta non trovo il codice, tipo H011: se lo conosci, sceglilo.');
   return [campoBlu(barra(), el('div', { className: 'intro' }, el('h1', {}, c ? c.nome : 'Il tuo contratto'), lui.nodo)),
     foglio('largo', scelte,
       sit && el('div', { className: 'righe' }, riga(`${sit.nome}: cosa cambia`, null, sit.testo.map(t => el('p', {}, t)), art && el('p', {}, el('b', {}, 'Nel tuo CCNL: '), `${diArticoli(art)}.`))),
-      letto ? blocco('Cosa ti spetta', agenzia && el('p', { className: 'tenue' }, 'Con un\'agenzia prova, preavviso e malattia possono seguire il contratto dell\'agenzia: chiedi quale vale.'), schede(letto), el('p', { className: 'tenue' }, 'Sono riassunti, e il tuo contratto aziendale può dare di più. Prima di decidere qualcosa leggi l\'articolo.'))
-        : blocco('Cosa ti spetta per legge', el('p', { className: 'tenue' }, 'Questo contratto non l\'ho ancora letto tutto. Intanto, questo vale per tutti.'), schede(PER_LEGGE)),
-      agenzia && blocco('Gli aiuti per chi lavora con un\'agenzia', el('p', {}, 'Li hai perché ti assume un\'agenzia. Li dà Ebitemp, l\'ente del settore, e si chiedono online.'), schede(AGENZIA), el('p', { className: 'tenue' }, 'Importi 2026, lordi. Ogni aiuto ha le sue condizioni: ', el('a', { href: 'https://ebitemp.it/', target: '_blank', rel: 'noopener noreferrer' }, 'controllale sul sito'), ' prima di chiedere.')),
+      carta({ titolo: letto ? 'Cosa ti spetta' : 'Cosa ti spetta per legge', sotto: letto ? c.nome : 'Il tuo contratto può darti di più', schede: letto || PER_LEGGE, inizio: letto ? 'Che ti porto? Scegli un capitolo, poi tocca una riga.' : 'Questo contratto non l\'ho ancora letto tutto. Intanto, questo vale per tutti.',
+        agenzia: agenzia && { schede: AGENZIA, piede: el('p', { className: 'nota-carta' }, 'Li dà Ebitemp, l\'ente del settore. Importi 2026, lordi: ', el('a', { href: 'https://ebitemp.it/', target: '_blank', rel: 'noopener noreferrer' }, 'controlla le condizioni sul sito'), '.') } }),
+      letto && el('p', { className: 'tenue' }, `Sono riassunti, e il tuo contratto aziendale può dare di più. Prima di decidere qualcosa leggi l'articolo.${agenzia ? ' Con un\'agenzia prova, preavviso e malattia possono seguire il contratto dell\'agenzia: chiedi quale vale.' : ''}`),
       blocco('E la paga?', el('div', { className: 'azioni' }, [['livelli'], ['giusto'], ['simula']].map(([id]) => el('button', { className: 'vai', onclick: STRUMENTI[id][2] }, STRUMENTI[id][0])), el('button', { onclick: tutte }, 'Tutte le domande'))),
       blocco('Dove leggerlo', el('p', {}, 'Il testo completo dei contratti è gratis nell\'', el('a', { href: ARCHIVIO_CNEL, target: '_blank', rel: 'noopener noreferrer' }, 'archivio del CNEL'), '.')), piede())];
 }
@@ -296,7 +294,7 @@ function spiegazione(voce) {
 function rapporto() {
   const v = s.voci, c = s.campi, t = lato => v.reduce((n, x) => n + x[lato], 0);
   const torna = (lato, k) => c[k] === undefined ? 'totale non trovato' : Math.abs(t(lato) - c[k]) <= 0.05 ? 'torna' : 'non torna';
-  return ['Busta Chiara 0.25', `Contratto: ${s.ccnl || 'codice non trovato'}`, `Righe lette: ${v.length}, capite: ${v.filter(x => x.id).length}`, `Mese trovato: ${s.mese ? 'sì' : 'no'}`,
+  return ['Busta Chiara 0.26', `Contratto: ${s.ccnl || 'codice non trovato'}`, `Righe lette: ${v.length}, capite: ${v.filter(x => x.id).length}`, `Mese trovato: ${s.mese ? 'sì' : 'no'}`,
     `Somma guadagnato: ${torna('comp', 'totComp')}`, `Somma trattenute: ${torna('tratt', 'totTratt')}`,
     `Caselle non trovate: ${CAMPI.filter(k => c[k.id] === undefined).map(k => k.nome).join(', ') || 'nessuna'}`].join('\n');
 }
