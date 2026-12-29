@@ -3,7 +3,7 @@
 :root{--campo:#bd2f18;--campo-2:#8f2010;--su:#fff6e3;--su-t:#fff0dc;
 --foglio:#fffaf1;--piano:#fbeeda;--inchiostro:#3a140c;--tenue:#70483c;--riga:#ecd9c2;--blu:#a32812;--blu-t:#fff6e3;
 --ok:#2c6b38;--chiedi:#7d3a00;--chiedi-f:#ffe2b0;--sale:#2c6b38;--scende:#c67514;--fuoco:#2c6b38;
---netto:#d9412a;--contributi:#f4dfb0;--irpef:#86200f;--addizionali:#f2c14b;--altre:#4d8a4b;--ignote:#9a8674;--raggio:1rem}
+--netto:#d9412a;--contributi:#f4dfb0;--irpef:#f28a2e;--addizionali:#f2c14b;--altre:#4d8a4b;--ignote:#9a8674;--raggio:1rem}
 @media(prefers-color-scheme:dark){:root{--campo:#8f2412;--campo-2:#64170a;--foglio:#1f100c;--piano:#321c15;--inchiostro:#fdeedd;--tenue:#d2b3a3;--riga:#4a2d23;--blu:#ffa48c;--blu-t:#2a0f08;
 --ok:#94d3a0;--chiedi:#ffcf8a;--chiedi-f:#402a10;--sale:#94d3a0;--scende:#f0a04a;--fuoco:#ffd98a}.sala{--muro:#7d4a26!important}.cucina{--fuga:#3c5e4c!important;--banco:#7d4522!important;background:linear-gradient(#2d4a3c 60%,var(--banco) 60%)!important}}
 *{box-sizing:border-box}
@@ -69,6 +69,22 @@ button:active,.scegli:active{transform:translateY(1px)}
 .scena{position:relative}.scena svg{display:block;width:100%;height:auto}
 .targa{position:absolute;transform:translate(-50%,-50%);background:#3f1208;color:#fff6e3;border-radius:.7rem;min-height:2.75rem;padding:.25rem .6rem;font-size:.98rem;font-weight:600;white-space:nowrap}.targa b{font-weight:800;font-size:1.12rem}
 .targa[aria-pressed=true]{background:#ffd98a;color:#3a140c}.targa:active{transform:translate(-50%,-48%)}
+/* prima poche domande, il resto chiuso */
+.paga{display:grid;gap:.45rem}.domanda{font-weight:600}.paga input{font-size:1.5rem;font-weight:700;min-height:3.6rem}
+.altro{border:0;margin-top:.4rem}.altro>summary{background:var(--piano);border-radius:var(--raggio);padding:.7rem 1rem;grid-template-columns:1fr .5rem}.altro>summary::after{grid-column:2}.altro>summary small{display:block;font-weight:400}.altro[open]>summary{margin-bottom:1rem}
+.chiuso>summary{font-size:1.1rem}
+/* il fac-simile: carta chiara anche al buio, come il foglio vero */
+.cedolino{position:relative;overflow:hidden;background:#fffdf8;color:#2a1a14;border-radius:.4rem;border:1.5px solid #b9a493;font-size:.86rem;line-height:1.25}
+.cedolino section{border-bottom:1.5px solid #b9a493;padding:.1rem .6rem .6rem;transition:background .2s}.cedolino section:last-child{border:0}.cedolino .accesa{background:#ffe7b8}
+.cedolino button{background:none;color:inherit;border-radius:0;padding:0;font-weight:500;text-align:left}
+.cedolino .capo{display:flex;align-items:center;gap:.5rem;width:100%;font-size:1rem;font-weight:700;min-height:2.75rem;color:#a32812}.capo i{font-style:normal;display:grid;place-items:center;width:1.5rem;height:1.5rem;border-radius:50%;background:#a32812;color:#fff6e3;font-size:.85rem}
+.caselle{display:grid;grid-template-columns:1fr 1fr;gap:.35rem}.caselle div{border:1px solid #dccbb9;border-radius:.2rem;padding:.25rem .4rem;min-width:0}.caselle small{display:block;color:#6d5346;font-size:.74rem}.caselle b{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.coperto{display:block;height:1.05rem;border-radius:.15rem;background:repeating-linear-gradient(45deg,#a32812 0 1px,transparent 1px 4px),repeating-linear-gradient(-45deg,#a32812 0 1px,transparent 1px 4px);opacity:.55}
+.voce{display:grid;grid-template-columns:minmax(0,1fr) 5.2rem 4.9rem;gap:.3rem;width:100%;align-items:center;border-top:1px solid #eadfce!important;font-variant-numeric:tabular-nums}.cedolino button.voce{min-height:2.5rem}.voce span:not(:first-child){text-align:right}
+.testata{color:#6d5346;font-size:.76rem;border:0!important;padding-bottom:.2rem}.rateo{grid-template-columns:minmax(0,1fr) repeat(4,3.3rem);min-height:2rem}
+.nettone{display:flex;justify-content:space-between;align-items:center;margin-top:.5rem;border:2px solid #2a1a14;border-radius:.25rem;padding:.5rem .7rem;font-weight:700}.nettone b{font-size:1.5rem;font-weight:800}
+.timbro{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%) rotate(-32deg);font-size:4rem;font-weight:800;color:#a32812;opacity:.1;white-space:nowrap;pointer-events:none;letter-spacing:.05em}
+.segue{position:sticky;bottom:.7rem;z-index:3;background:var(--piano);border-radius:var(--raggio);padding:.6rem .7rem;box-shadow:0 .3rem 1.4rem rgb(40 10 0/.35)}.segue .parla{grid-template-columns:3.4rem 1fr;gap:.9rem}.segue .spiega{font-size:1rem}.foglio>.facsimile{gap:1.2rem}
 /* approfondimenti: un ciocco per le tasse, una scatola per la pensione */
 .porta:not(:empty){padding:.9rem}.campo-blu .porta .vai,.porta .vai{background:var(--su);color:#3a140c;padding:.8rem 1.1rem;font-size:1.1rem}
 .barre summary>span:first-child{display:block}.barre summary i{display:block;height:1.25rem;margin-top:.4rem;min-width:1.25rem;border-radius:.65rem}

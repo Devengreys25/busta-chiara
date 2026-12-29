@@ -1,4 +1,6 @@
 import { blocco, campoBlu, el, foglio, peso, perc, riga } from './pezzi.js';
+import { allineaPaga, altro, chiediPaga, chiudi } from './facile.js';
+import { parla } from './pizzeria.js';
 import { PIVA, daPartitaIva, differenza, pareggio } from './partita-iva.js';
 
 const st = { ral: '', locali: '', spese: '1500', giorni: '210', offerta: '', nuova: false, ordinario: false, apprendista: false };
@@ -8,21 +10,22 @@ const su = n => Math.ceil(n / 100) * 100;
 
 export function paginaPartitaIva(barra, piede, dato) {
   if (dato?.ral) { st.ral = String(Math.round(dato.ral)); st.apprendista = !!dato.apprendista; }
-  const risposta = el('div', { className: 'intro', ariaLive: 'polite' }), esito = el('div', { style: 'display:grid;gap:2.7rem' });
+  const h = el('h1', {}), lui = parla(''), risposta = el('div', { className: 'intro', ariaLive: 'polite' }, h, lui.nodo), esito = el('div', { style: 'display:grid;gap:2.7rem' });
   const campo = (nome, k, aiuto, prop = {}) => el('label', { className: 'campo' }, nome, el('input', { type: 'text', inputMode: 'decimal', value: st[k], oninput: e => { st[k] = e.target.value; conta(); }, ...prop }), aiuto && el('small', {}, aiuto));
   const spunta = (nome, k, aiuto) => el('div', {}, el('label', { className: 'spunta' }, el('input', { type: 'checkbox', checked: st[k], onchange: e => { st[k] = e.target.checked; conta(); } }), nome), aiuto && el('small', { className: 'tenue' }, aiuto));
-  const titolo = (prima, grande, frase) => risposta.replaceChildren(el('h1', {}, el('span', { className: 'prima' }, prima), grande && el('span', { className: 'importo' }, grande)), el('p', { className: 'frase' }, frase));
+  const titolo = (prima, grande, frase) => { h.replaceChildren(...[el('span', { className: grande ? 'prima' : '' }, prima), grande && el('span', { className: 'importo' }, grande)].filter(Boolean)); lui.di(frase); };
 
   function conta() {
+    allineaPaga(st);
     const ral = num(st.ral), locali = num(st.locali), spese = num(st.spese), giorni = num(st.giorni), offerta = num(st.offerta);
     if (!(ral >= 5000 && ral <= 300000 && locali >= 0 && locali < ral / 5 && spese >= 0 && spese <= 100000 && giorni >= 20 && giorni <= 330 && offerta >= 0 && offerta <= 2000000)) {
-      titolo('Conviene la partita IVA?', '', st.ral ? 'Scrivi il lordo di tutto l\'anno, almeno 5.000 €, e controlla gli altri numeri: i giorni vanno da 20 a 330.' : 'Scrivi quanto prendi lordo in un anno: ti dico quanto dovresti fatturare per stare uguale.');
+      titolo('Conviene la partita IVA?', '', st.ral ? 'Scrivi il lordo di tutto l\'anno, almeno 5.000 €, e controlla gli altri numeri: i giorni vanno da 20 a 330.' : 'Dimmi quanto prendi: ti dico quanto fatturare per stare uguale.');
       esito.replaceChildren(); return;
     }
     const opz = { spese, nuova: st.nuova, ordinario: st.ordinario, locali }, p = pareggio({ ral, apprendista: st.apprendista, ...opz }), d = p.dip;
-    titolo('Per avere gli stessi soldi in tasca devi fatturare circa', tondo(su(p.tasca)), `In un anno, cioè ${tondo(p.tasca / giorni)} al giorno per ${giorni} giorni. Ma così perdi ${p.tutto > p.conTfr ? 'TFR e parte della pensione' : 'il TFR'}: per pareggiare davvero servono circa ${tondo(su(p.tutto))}.`);
+    titolo('Per avere gli stessi soldi in tasca devi fatturare circa', tondo(su(p.tasca)), `In un anno. Se vuoi anche ${p.tutto > p.conTfr ? 'TFR e stessa pensione' : 'il TFR'}, servono circa ${tondo(su(p.tutto))}.`);
     const conto = f => { const x = daPartitaIva({ ...opz, fatturato: f }); return { ...x, ...differenza(d, x) }; };
-    esito.replaceChildren(...[
+    esito.replaceChildren(...chiudi([
       offerta > 0 && verdetto(conto(offerta), giorni),
       blocco('Tre modi di dire «uguale»', el('p', { className: 'tenue' }, 'Quanto devi fatturare in un anno. Ogni riga comprende quella sopra.'),
         el('div', { className: 'righe' },
@@ -42,7 +45,7 @@ export function paginaPartitaIva(barra, piede, dato) {
       blocco('È una stima', el('p', {}, 'Vale per chi vende servizi, come consulenti, tecnici, informatici e creativi, e versa alla Gestione separata INPS. Non vale per artigiani, commercianti e professioni con una cassa propria, come avvocati o infermieri.'),
         el('p', {}, locali ? 'Le tasse di Regione e Comune sono quelle che hai scritto: con il forfettario non si pagano.' : 'Se ti tolgono anche le tasse di Regione e Comune, scrivile: con il forfettario non si pagano, quindi ti basta fatturare un po\' meno.'),
         el('p', {}, 'Prima di aprirla fatti fare il conto preciso da un commercialista.')),
-    ].filter(Boolean));
+    ], esito));
   }
 
   function verdetto(x, giorni) {
@@ -69,13 +72,13 @@ export function paginaPartitaIva(barra, piede, dato) {
   }
 
   const modulo = el('div', { className: 'blocco' },
-    campo('Quanto prendi lordo in un anno (RAL)', 'ral', dato?.ral ? dato.nota : 'Comprese tredicesima e quattordicesima. Se non la sai, il simulatore la calcola dal livello.', { placeholder: 'Per esempio 24000' }),
-    campo('Quanto fattureresti in un anno, se lo sai', 'offerta', 'Ti pagano a giornata? Moltiplica per i giorni che pensi di farti pagare.', { placeholder: 'Per esempio 45000' }),
+    chiediPaga(st, () => conta(), dato),
+    altro('Quanto fattureresti, spese, tipo di regime.', campo('Quanto fattureresti in un anno, se lo sai', 'offerta', 'Ti pagano a giornata? Moltiplica per i giorni che pensi di farti pagare.', { placeholder: 'Per esempio 45000' }),
     campo('Giorni pagati in un anno', 'giorni', '210 è una nostra ipotesi: 250 lavorativi, meno ferie, malattia e giorni vuoti.'),
     campo('Spese in un anno', 'spese', '1.500 € è una nostra ipotesi: commercialista, programmi, assicurazione. Metti le tue.'),
     campo('Tasse di Regione e Comune in un anno', 'locali', 'Sul cedolino: le addizionali di un mese, per il numero di mesi in cui le tolgono.', { placeholder: '0' }),
     spunta('È un\'attività nuova: tassa al 5%', 'nuova', 'Solo i primi cinque anni, e non se continui da autonomo lo stesso lavoro che facevi da dipendente.'),
-    spunta('Non posso avere il forfettario', 'ordinario'), spunta('Adesso sono apprendista', 'apprendista'));
+    spunta('Non posso avere il forfettario', 'ordinario'), spunta('Adesso sono apprendista', 'apprendista')));
   conta();
   return [campoBlu(barra(), risposta), foglio('affianca', modulo, esito, piede())];
 }

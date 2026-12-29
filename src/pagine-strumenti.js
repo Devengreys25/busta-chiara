@@ -39,13 +39,13 @@ export function paginaGiusto({ barra, piede, s, copia }) {
     G.nota = ora ? `La tua paga è a ore: ${ora.base.toLocaleString('it-IT', { maximumFractionDigits: 5 })} € per ${paghe.divisore} ore, che per questo contratto fanno un mese.` : fisse > 0 ? 'Presa dal cedolino: paga base, contingenza, scatti e superminimo. Controllala.' : '';
   }
   const t = strumento(barra, piede, G, c => { const x = CONTRATTI[G.ccnl].paghe; if (!x.ordine.includes(G.livello)) G.livello = x.solito; return [
-    c.scelta('Contratto', 'ccnl', PAGHE_E_MIO, 'Con un\'agenzia conta il contratto dell\'azienda dove lavori. Il tuo non c\'è? Scegli l\'ultima voce.', true),
-    G.ccnl === A_MANO ? tabellaMia(() => t.conta()) : c.scelta('Livello', 'livello', x.ordine.map(l => [l, x.etichetta(l)]), 'È scritto in alto sul cedolino o nella lettera di assunzione.'),
-    c.testo('Paga fissa lorda di un mese', 'fissa', G.nota || 'Somma paga base, contingenza, scatti e superminimo. Non gli straordinari.', 'Per esempio 1850'),
-    c.scelta('Anni compiuti in questa azienda', 'anni', anniScelta), c.testo('Orario in percentuale', 'orario', '100 è tempo pieno, 50 è metà.'),
-    c.spunta('Sono apprendista', 'apprendista', 'La tua paga può partire più bassa: scegli il livello con cui ti pagano adesso.')]; }, () => {
+    c.scelta('Contratto', 'ccnl', PAGHE_E_MIO, null, true),
+    G.ccnl === A_MANO ? tabellaMia(() => t.conta()) : c.scelta('Livello', 'livello', x.ordine.map(l => [l, x.etichetta(l)])),
+    c.testo('Paga fissa lorda di un mese', 'fissa', G.nota || 'Lorda, senza straordinari.', 'Per esempio 1850'),
+    c.altro('Anni in azienda, orario, apprendistato.', tenue('Lavori con un\'agenzia? Scegli il contratto dell\'azienda dove lavori. Il livello è scritto in alto sul cedolino. La paga fissa somma paga base, contingenza, scatti e superminimo.'), c.scelta('Anni compiuti in questa azienda', 'anni', anniScelta), c.testo('Orario in percentuale', 'orario', '100 è tempo pieno, 50 è metà.'),
+    c.spunta('Sono apprendista', 'apprendista', 'La tua paga può partire più bassa: scegli il livello con cui ti pagano adesso.'))]; }, () => {
     const fissa = num(G.fissa), orario = num(G.orario), x = CONTRATTI[G.ccnl].paghe;
-    if (!fra(fissa, 100, 20000) || !fra(orario, 10, 100)) return manca('Mi pagano il giusto?', G.fissa ? 'Controlla: la paga è quella lorda di un mese, l\'orario va da 10 a 100.' : 'Scrivi la paga fissa di un mese: la confronto con il minimo del tuo livello.');
+    if (!fra(fissa, 100, 20000) || !fra(orario, 10, 100)) return manca('Mi pagano il giusto?', G.fissa ? 'Controlla: la paga è quella lorda di un mese, l\'orario va da 10 a 100.' : 'Tre risposte e te lo dico.');
     if (G.ccnl === A_MANO && !x.tabelle[0].livelli.mio) return manca('Mi pagano il giusto?', 'Scrivi il minimo del tuo livello, preso dalla tabella del contratto.');
     const r = minimo({ ...G, anni: +G.anni, orario, fissa }), senza = !r?.sa && r?.n > 0;
     if (!r) return manca('Questo mese non lo so', `Non ho la tabella dei minimi in vigore il ${dataLunga(G.quando)}: la mia parte dal ${dataLunga(x.tabelle[0].dal)}.`);
@@ -81,14 +81,14 @@ export function paginaConguaglio({ barra, piede, s, leggiFile }) {
   const avviso = el('p', { role: 'alert', hidden: true });
   const t = strumento(barra, piede, C, c => [
     el('label', { className: 'scegli primo' }, 'Apri i PDF di quest\'anno', el('input', { type: 'file', accept: 'application/pdf,.pdf', multiple: true, onchange: async e => { const ok = metti(await leggiFile([...e.target.files])); avviso.hidden = ok; avviso.textContent = ok ? '' : 'In questi file non trovo mese e imponibile fiscale. Puoi scrivere i numeri qui sotto.'; t.rifai(); } })), avviso,
-    el('small', { className: 'tenue' }, C.letti.length ? `Letti: ${C.letti.map(x => MESI[x.mese - 1]).join(', ')}. Più ne apri, meglio stimo.` : 'Più mesi apri, meglio stimo. Oppure scrivi i totali.'),
-    c.testo('Imponibile fiscale fin qui', 'imponibile', 'La somma dei mesi che hai. Sul cedolino si chiama anche imponibile IRPEF.', 'Per esempio 18000'),
+    el('small', { className: 'tenue' }, C.letti.length ? `Letti: ${C.letti.map(x => MESI[x.mese - 1]).join(', ')}. Più ne apri, meglio stimo.` : 'Più mesi apri, meglio stimo.'),
+    c.altro(['Non ho i PDF', 'Scrivo i numeri a mano.'], c.testo('Imponibile fiscale fin qui', 'imponibile', 'La somma dei mesi che hai. Sul cedolino si chiama anche imponibile IRPEF.', 'Per esempio 18000'),
     c.testo('IRPEF tolta fin qui', 'irpef', 'Quella netta, senza le tasse di Regione e Comune.', 'Per esempio 2500'),
     el('div', { className: 'coppia' }, c.testo('Mesi compresi', 'mesi'), c.testo('Mesi che mancano', 'mancano')),
     c.scelta('Tredicesima e simili che mancano', 'extra', [[0, 'Nessuna'], [1, 'Una'], [2, 'Due']], 'Quelle dell\'anno che non sono nei mesi compresi.'),
-    c.testo('Giorni di contratto nell\'anno', 'giorni', '365 se hai lavorato tutto l\'anno. Contano anche sabati, domeniche e ferie.')], () => {
+    c.testo('Giorni di contratto nell\'anno', 'giorni', '365 se hai lavorato tutto l\'anno. Contano anche sabati, domeniche e ferie.'))], () => {
     const d = { imponibile: num(C.imponibile), irpef: num(C.irpef), mesi: num(C.mesi), mancano: num(C.mancano), extra: num(C.extra), giorni: num(C.giorni), bonus: C.letti.length ? C.bonus : 0, familiari: C.letti.length ? C.familiari : 0 };
-    if (!(d.imponibile > 0 && d.irpef >= 0 && d.irpef < d.imponibile && fra(d.mesi, 1, 12) && fra(d.mancano, 0, 12 - d.mesi) && fra(d.giorni, 1, 365))) return manca('Quanto mi torna a fine anno?', C.imponibile ? 'Controlla i numeri: mesi compresi e mancanti insieme non superano 12, i giorni 365.' : 'Ogni mese le tasse sono un acconto. A dicembre si rifà il conto sull\'anno intero: qui provi a vederlo prima.');
+    if (!(d.imponibile > 0 && d.irpef >= 0 && d.irpef < d.imponibile && fra(d.mesi, 1, 12) && fra(d.mancano, 0, 12 - d.mesi) && fra(d.giorni, 1, 365))) return manca('Quanto mi torna a fine anno?', C.imponibile ? 'Controlla i numeri: mesi compresi e mancanti insieme non superano 12, i giorni 365.' : 'Apri le buste che hai: il conto lo faccio io.');
     const r = conguaglio(d), pari = Math.abs(r.saldo) < 20, stima = d.mancano > 0 || d.extra > 0;
     return { prima: pari ? 'Dovresti essere' : r.saldo > 0 ? 'Potresti riavere circa' : 'Potrebbero toglierti ancora circa', grande: pari ? 'Quasi in pari' : tondo(Math.abs(r.saldo)), frase: `${pari ? 'Le tasse tolte sono quasi quelle dovute.' : r.saldo > 0 ? 'Ti stanno togliendo più tasse del dovuto: di solito tornano con la busta di dicembre.' : 'Ti stanno togliendo meno tasse del dovuto: il resto di solito arriva con la busta di dicembre.'}${stima && d.mancano > 3 ? ` È una stima larga: ${d.mancano} mesi su 12 li ho immaginati.` : ''}`, esito: [
       blocco('Il conto', conto([['Reddito su cui si pagano le tasse', tondo(r.imponibile), stima ? 'compresi i mesi che mancano, uguali alla media' : ''], ['IRPEF tolta in un anno', tondo(r.tolte)], ['IRPEF giusta per un anno', tondo(r.dovute), 'tolti gli sconti per chi lavora'], (r.bonusAvuto > 0 || r.bonusSpetta > 0) && ['Bonus che ti spettano', tondo(r.bonusSpetta), `ricevuti, stimati sull'anno: ${tondo(r.bonusAvuto)}`], ['Differenza', (r.saldo >= 0 ? '+' : '') + tondo(r.saldo)]])),
@@ -110,30 +110,29 @@ export function paginaUscita({ barra, piede, s, dato }) {
   if (paghe && s.livello) U.livello = s.livello;
   if (s?.ore && s.ratei?.length) U.ferie = String(Math.max(0, Math.round(s.ratei.reduce((t, r) => t + r.saldo, 0))));
   return strumento(barra, piede, U, c => { const x = CONTRATTI[U.ccnl]?.paghe, coi = x?.preavviso; return [
-    c.scelta('Come finisce?', 'caso', [['dimissioni', 'Mi dimetto'], ['scadenza', 'Scade il contratto a termine'], ['licenziamento', 'Mi licenziano'], ['causa', 'Mi dimetto per giusta causa']], 'Giusta causa vuol dire un motivo grave, per esempio stipendi non pagati. Fatti aiutare prima.', true),
-    c.scelta('Contratto', 'ccnl', [['', 'Un altro, o non lo so'], ...PAGHE.map(([k, q]) => [k, `${q.nome}, ${k}`])], null, true),
+    c.scelta('Come finisce?', 'caso', [['dimissioni', 'Mi dimetto'], ['scadenza', 'Scade il contratto a termine'], ['licenziamento', 'Mi licenziano'], ['causa', 'Mi dimetto per giusta causa']], U.caso === 'causa' ? 'Vuol dire un motivo grave, per esempio stipendi non pagati. Fatti aiutare prima.' : null, true),
+    c.paga(), c.testo('Anni in questa azienda', 'anni'),
+    c.altro('Ferie rimaste, contratto, date, TFR.', c.testo('Ferie e permessi non usati, in ore', 'ferie', 'Se il cedolino li conta in giorni, moltiplica per 8.', 'Per esempio 40'), c.scelta('Contratto', 'ccnl', [['', 'Un altro, o non lo so'], ...PAGHE.map(([k, q]) => [k, `${q.nome}, ${k}`])], null, true),
     coi && c.scelta('Livello', 'livello', x.ordine.map(l => [l, x.etichetta(l)])),
-    c.testo('Anni in questa azienda', 'anni', 'Anche con la virgola: 1,5 è un anno e mezzo.'),
     c.data(U.caso === 'dimissioni' ? 'Giorno in cui dai le dimissioni' : 'Ultimo giorno di lavoro', 'data'),
     U.caso === 'dimissioni' && !coi && c.testo('Giorni di preavviso', 'giorni', U.ccnl === 'I192' ? 'La tabella di questo contratto non l\'ho trovata in chiaro: cerca l\'articolo «preavviso». Per chi si dimette vale la metà di quello previsto per l\'azienda.' : 'È nel contratto, alla voce «preavviso»: dipende da livello e anni.', 'Per esempio 30'),
     U.caso === 'dimissioni' && c.testo('Giorni di preavviso che non fai', 'saltati', 'Se vai via prima, l\'azienda può trattenerli dall\'ultima busta.'),
-    c.testo('Lordo di tutto l\'anno (RAL)', 'ral', dato?.ral ? dato.nota : null, 'Per esempio 24000'), c.scelta('Mensilità', 'mensilita', MENSILITA, null, true),
-    c.testo('Ferie e permessi non usati, in ore', 'ferie', 'Se il cedolino li conta in giorni, moltiplica per 8.', 'Per esempio 40'),
+    c.scelta('Mensilità', 'mensilita', MENSILITA, null, true),
     +U.mensilita > 12 && el('div', { className: 'coppia' }, c.testo('Mesi di tredicesima', 'mesi13', 'Vuoto: li conto io.', 'Da gennaio'), +U.mensilita > 13 && c.testo('Mesi di 14ª', 'mesi14', 'Vuoto: li conto io.', 'Da luglio')),
-    c.spunta('Il mio TFR è in azienda', 'tfrQui', 'Togli la spunta se va in un fondo pensione: resta lì.')]; }, () => {
+    c.spunta('Il mio TFR è in azienda', 'tfrQui', 'Togli la spunta se va in un fondo pensione: resta lì.'))]; }, () => {
     const ral = num(U.ral), anni = num(U.anni), ferie = num(U.ferie), saltati = U.caso === 'dimissioni' ? num(U.saltati) : 0, x = CONTRATTI[U.ccnl]?.paghe;
     const gg = U.caso === 'dimissioni' ? giorniPreavviso(U.ccnl, U.livello, anni) ?? num(U.giorni) : 0, fine = fra(gg, 1, 400) && U.data ? finePreavviso(U.data, gg, !!x?.preavviso) : null;
     const ultimo = fine ? new Date(Date.parse(fine.a) - saltati * 864e5).toISOString().slice(0, 10) : U.data || oggi(), conta = mesiMaturati(ultimo, anni), m13 = U.mesi13.trim() ? num(U.mesi13) : conta.m13, m14 = U.mesi14.trim() ? num(U.mesi14) : conta.m14;
-    if (!(fra(ral, 1000, 500000) && fra(anni, 0, 50) && fra(ferie, 0, 2000) && fra(m13, 0, 12) && fra(m14, 0, 12) && fra(saltati, 0, 200))) return manca('Se vado via, cosa mi spetta?', U.ral ? 'Controlla i numeri: i mesi vanno da 0 a 12, le ferie sono in ore.' : 'Ferie non fatte, tredicesima a pezzi, TFR: scrivi il lordo annuo e ti dico quanto vale l\'ultima busta, oltre alla paga del mese.');
+    if (!(fra(ral, 1000, 500000) && fra(anni, 0, 50) && fra(ferie, 0, 2000) && fra(m13, 0, 12) && fra(m14, 0, 12) && fra(saltati, 0, 200))) return manca('Se vado via, cosa mi spetta?', U.ral ? 'Controlla i numeri: i mesi vanno da 0 a 12, le ferie sono in ore.' : 'Dimmi quanto prendi e faccio il conto.');
     const r = uscita({ ral, mensilita: +U.mensilita, divisore: x?.divisore || 173, ferieOre: ferie, mesi13: m13, mesi14: m14, anni, tfrQui: U.tfrQui, saltati });
     const spetta = U.caso !== 'dimissioni', n = naspi(ral, anni * 52);
-    return { prima: 'Oltre alla paga del mese, circa', grande: tondo(r.totale), frase: `Netti: ferie${+U.mensilita > 12 ? ', mensilità in più maturate' : ''}${U.tfrQui ? ' e TFR' : ''}. Il TFR può arrivare dopo l'ultima busta.`, esito: [
+    return { prima: 'Oltre alla paga del mese, circa', grande: tondo(r.totale), frase: `Netti${U.tfrQui ? ', TFR compreso' : ''}.${ferie > 0 ? '' : ' Hai ferie non fatte? Aggiungile, valgono soldi.'}`, esito: [
       fine && blocco('Il tuo preavviso', p(el('b', {}, `${gg} giorni: dal ${dataLunga(fine.da)} al ${dataLunga(fine.a)}.`)), p(x?.preavviso ? 'In questo contratto parte solo dal 1° o dal 16 del mese, e si contano anche sabati e domeniche.' : 'Ho contato dal giorno dopo, sabati e domeniche compresi. Il tuo contratto può contarli in modo diverso.'), tenue('Le dimissioni valgono solo se fatte online, sul sito del Ministero del Lavoro o tramite un patronato. Una lettera non basta.')),
       blocco('Da dove vengono', conto([['Ferie e permessi non usati', tondo(r.ferie), 'lordi'], r.t13 > 0 && ['Tredicesima maturata', tondo(r.t13), `lordi, ${m13} mesi su 12`], r.t14 > 0 && ['Quattordicesima maturata', tondo(r.t14), `lordi, ${m14} mesi su 12`], r.preavviso > 0 && ['Preavviso non fatto', '−' + tondo(r.preavviso), 'lordi'], ['Tutto questo, tolte tasse e contributi', tondo(r.netto)], U.tfrQui && ['TFR', tondo(r.tfr), 'netto, senza rivalutazione']]), tenue('Il TFR suppone che la paga sia stata sempre questa. Se prima prendevi meno, è un po\' più basso.')),
       blocco(spetta ? 'La disoccupazione' : 'Se ti dimetti, niente disoccupazione', spetta ? (n.mesi ? [p(`Si chiama NASpI. Potrebbe essere circa ${tondo(n.importo)} lordi al mese, per ${n.mesi < 1.5 ? 'poco più di un mese' : `circa ${Math.floor(n.mesi)} mesi`}, contando solo questo lavoro.`), p('Dal sesto mese cala del 3% ogni mese. La domanda va fatta all\'INPS entro 68 giorni.')] : p('Per la NASpI servono almeno 13 settimane di contributi negli ultimi quattro anni: contando solo questo lavoro non ci arrivi. Aggiungi quelli precedenti.')) : [p('La NASpI è per chi perde il lavoro senza volerlo. Fanno eccezione la giusta causa e alcuni casi legati a maternità e paternità.'), p('Attento anche dopo: se ti dimetti da un posto fisso e perdi quello nuovo entro 12 mesi, servono almeno 13 settimane di contributi nel lavoro nuovo.')],
         tenue(`Regole 2026: 75% della paga media fino a ${euro(NASPI.soglia)}, poi il 25%, massimo ${euro(NASPI.massimo)} al mese.`)),
       blocco('Prima di firmare', p('Aspetta di avere in mano il contratto nuovo, firmato. Poi conserva l\'ultima busta e la CU: servono al nuovo datore e per il 730.')) ] };
-  }).pagina;
+  }, dato).pagina;
 }
 
 // ---- Due offerte ----
@@ -141,15 +140,14 @@ const vuota = () => ({ ral: '', ore: '40', ferie: '20', buono: '', sede: '5', mi
 const O = Object.fromEntries(['A', 'B'].flatMap(l => Object.entries(vuota()).map(([k, v]) => [k + l, v])));
 export function paginaOfferte({ barra, piede, dato }) {
   if (dato?.ral) O.ralA = String(Math.round(dato.ral));
-  const nomi = { A: 'La prima, o il lavoro di adesso', B: 'La seconda' };
   return strumento(barra, piede, O, c => {
     const due = (nome, k, aiuto) => el('fieldset', { className: 'due' }, el('legend', {}, nome), ['A', 'B'].map(l => c.testo(l, k + l, null, '0', { ariaLabel: `${nome}, offerta ${l}` })), aiuto && el('small', {}, aiuto));
-    return [tenue(`A: ${nomi.A.toLowerCase()}. B: ${nomi.B.toLowerCase()}.`), due('Lordo di tutto l\'anno (RAL)', 'ral'), due('Ore a settimana', 'ore'), due('Ferie e permessi, in giorni l\'anno', 'ferie', 'Sono già pagati nella RAL: averne di più vuol dire lavorare meno per gli stessi soldi.'),
-      due('Giorni in sede a settimana', 'sede'), due('Minuti di strada, sola andata', 'minuti'), due('Spesa di viaggio al mese', 'viaggio'), due('Buono pasto, per ogni giorno in sede', 'buono'), due('Altri benefit, in euro l\'anno', 'benefit', 'Welfare, assicurazione sanitaria, premio sicuro.')];
+    return [due('Lordo di tutto l\'anno (RAL)', 'ral', 'A è la prima, o il lavoro di adesso. B è la seconda.'), c.altro('Ore, ferie, strada, buoni pasto.', due('Ore a settimana', 'ore'), due('Ferie e permessi, in giorni l\'anno', 'ferie', 'Sono già pagati nella RAL: averne di più vuol dire lavorare meno per gli stessi soldi.'),
+      due('Giorni in sede a settimana', 'sede'), due('Minuti di strada, sola andata', 'minuti'), due('Spesa di viaggio al mese', 'viaggio'), due('Buono pasto, per ogni giorno in sede', 'buono'), due('Altri benefit, in euro l\'anno', 'benefit', 'Welfare, assicurazione sanitaria, premio sicuro.'))];
   }, () => {
     const leggi = l => Object.fromEntries(Object.keys(vuota()).map(k => [k, num(O[k + l])])), ok = d => fra(d.ral, 1000, 500000) && fra(d.ore, 4, 60) && fra(d.ferie, 0, 100) && fra(d.sede, 0, 7) && fra(d.minuti, 0, 300) && fra(d.buono, 0, 50) && fra(d.viaggio, 0, 3000) && fra(d.benefit, 0, 100000);
     const a = leggi('A'), b = leggi('B');
-    if (!ok(a) || !ok(b)) return manca('Quale offerta vale di più?', O.ralA && O.ralB ? 'Controlla i numeri: ore a settimana fra 4 e 60, giorni in sede fino a 7, minuti di strada fino a 300.' : 'La RAL non dice tutto. Scrivi le due RAL, poi aggiungi ore, strada e buoni pasto.');
+    if (!ok(a) || !ok(b)) return manca('Quale offerta vale di più?', O.ralA && O.ralB ? 'Controlla i numeri: ore a settimana fra 4 e 60, giorni in sede fino a 7, minuti di strada fino a 300.' : 'Scrivi le due cifre e te lo dico.');
     const x = offerta(a), y = offerta(b), soldi = y.valore - x.valore, ora = y.allOra - x.allOra, pari = Math.abs(ora) < 0.1;
     const frase = Math.abs(soldi) < 50 ? 'In un anno i soldi sono quasi gli stessi: guarda il tempo.' : `In un anno la ${soldi > 0 ? 'B' : 'A'} ti lascia circa ${tondo(Math.abs(soldi))} in più${!pari && Math.sign(soldi) !== Math.sign(ora) ? ', ma ti prende più tempo di quanto rende' : ''}.`;
     return { prima: pari ? 'Per ogni ora' : 'Per ogni ora vale di più', grande: pari ? 'Sono pari' : `La ${ora > 0 ? 'B' : 'A'}`, frase, esito: [
@@ -168,13 +166,14 @@ export function paginaOraExtra({ barra, piede, s, dato }) {
   const paghe = CONTRATTI[s?.ccnl]?.paghe; if (paghe && E.ccnl !== s.ccnl) Object.assign(E, { ccnl: s.ccnl, mensilita: paghe.mensilita, tipo: '0' });
   const tipi = () => CONTRATTI[E.ccnl]?.paghe?.extra || GENERICI;
   return strumento(barra, piede, E, c => { if (!tipi()[E.tipo]) E.tipo = '0'; return [
-    c.scelta('Contratto', 'ccnl', [['', 'Un altro, o non lo so'], ...PAGHE.map(([k, q]) => [k, `${q.nome}, ${k}`])], null, true),
-    c.scelta('Che ora è?', 'tipo', tipi().map(([n, q], i) => [i, CONTRATTI[E.ccnl]?.paghe?.extra ? `${n}: +${q}%` : n]), 'Solo ore di straordinario, oltre il tuo orario pieno. Se sei part-time le regole sono diverse.', true),
+    c.paga(),
+    c.scelta('Che ora è?', 'tipo', tipi().map(([n, q], i) => [i, CONTRATTI[E.ccnl]?.paghe?.extra ? `${n}: +${q}%` : n]), null, true),
+    c.altro('Contratto, numero di ore, maggiorazione.', c.scelta('Contratto', 'ccnl', [['', 'Un altro, o non lo so'], ...PAGHE.map(([k, q]) => [k, `${q.nome}, ${k}`])], null, true),
     !CONTRATTI[E.ccnl]?.paghe?.extra && c.testo('Maggiorazione, in percentuale', 'percento', 'È nel tuo contratto, alla voce «straordinario». 15 è solo un esempio.'),
-    c.testo('Quante ore?', 'ore', 'In un mese, per esempio.'), c.testo('Lordo di tutto l\'anno (RAL)', 'ral', dato?.ral ? dato.nota : null, 'Per esempio 24000'), c.scelta('Mensilità', 'mensilita', MENSILITA),
-    tipi()[E.tipo][2] && c.spunta('Nel 2025 ho guadagnato meno di 40.000 €', 'agevolata', 'Se è così, nel 2026 la maggiorazione di notte e nei festivi è tassata solo al 15%, fino a 1.500 € l\'anno.')]; }, () => {
+    c.testo('Quante ore?', 'ore', 'In un mese. Solo quelle oltre l\'orario pieno: se sei part-time le regole sono diverse.'), c.scelta('Mensilità', 'mensilita', MENSILITA),
+    tipi()[E.tipo][2] && c.spunta('Nel 2025 ho guadagnato meno di 40.000 €', 'agevolata', 'Se è così, nel 2026 la maggiorazione di notte e nei festivi è tassata solo al 15%, fino a 1.500 € l\'anno.'))]; }, () => {
     const x = CONTRATTI[E.ccnl]?.paghe, t = tipi()[E.tipo], ral = num(E.ral), ore = num(E.ore), percento = x?.extra ? t[1] : num(E.percento);
-    if (!(fra(ral, 5000, 300000) && fra(ore, 0.5, 250) && fra(percento, 0, 150))) return manca('Quanto vale un\'ora in più?', E.ral ? 'Controlla: ore fra mezza e 250, maggiorazione fino a 150%.' : 'Lo straordinario sul cedolino sembra tanto. Scrivi il lordo annuo e ti dico quanto te ne resta.');
+    if (!(fra(ral, 5000, 300000) && fra(ore, 0.5, 250) && fra(percento, 0, 150))) return manca('Quanto vale un\'ora in più?', E.ral ? 'Controlla: ore fra mezza e 250, maggiorazione fino a 150%.' : 'Dimmi quanto prendi: ti dico cosa ti resta.');
     const r = oraExtra({ ral, mensilita: +E.mensilita, divisore: x?.divisore || 173, fattore: x?.fattoreExtra || 1, percento, ore, agevolata: !!t[2] && E.agevolata }), n = r.netto / ore, normale = anno1(ral) / 2080;
     return { prima: 'Per ogni ora in più ti restano circa', grande: euro(Math.max(0, n)), frase: `Netti. Per ${ore.toLocaleString('it-IT')} ore fanno ${tondo(r.netto)}, su ${tondo(r.lordo)} lordi.`, esito: [
       blocco('Dove vanno 100 € di straordinario', barre([['A te', r.su100, 'tu', '', tondo(r.su100)], ['Contributi e tasse', 100 - r.su100, '', '', tondo(100 - r.su100)]]), p('Si paga più che sul resto della paga, perché ogni euro in più finisce nello scaglione più alto e riduce gli sconti che hai già. Ma non ci perdi: quello che avevi prima resta tassato come prima.'), r.su100 < 45 && tenue('Qui resta poco perché con queste ore gli sconti sulle tasse calano in fretta.')),
@@ -182,7 +181,7 @@ export function paginaOraExtra({ barra, piede, s, dato }) {
       blocco('Da sapere', el('div', { className: 'righe' }, riga('Come nasce l\'ora lorda', null, p(`La paga di un mese divisa per ${x?.divisore || 173} fa ${euro(r.ora)}${x?.fattoreExtra ? ', contando anche un dodicesimo di tredicesima e di premio annuo' : ''}. Poi si aggiunge il ${perc(percento)}.${x ? '' : ' Il tuo contratto può usare un altro divisore.'}`)),
         riga('Banca ore', null, p('In alcune aziende le ore in più diventano riposo invece che soldi. Controlla dove finiscono: se non sono nel cedolino né fra i permessi, chiedi.')),
         riga('Dove controllare', null, p(x?.doveExtra || 'Nel tuo contratto, alla voce «lavoro straordinario».')))) ] };
-  }).pagina;
+  }, dato).pagina;
 }
 const anno1 = ral => anno({ ral }).netto;
 
@@ -191,11 +190,11 @@ const T = { ral: '', passati: '1', anni: '10', inflazione: '2', rendimento: '3',
 export function paginaTfr({ barra, piede, s, dato }) {
   if (dato?.ral) T.ral = String(Math.round(dato.ral)); if (s?.ccnl === 'H011' && T.azienda === '0') T.azienda = '1,55';
   return strumento(barra, piede, T, c => [
-    c.testo('Lordo di tutto l\'anno (RAL)', 'ral', dato?.ral ? dato.nota : null, 'Per esempio 24000'), c.testo('Anni già fatti in questa azienda', 'passati'), c.testo('Fra quanti anni ti serviranno?', 'anni', 'Per confrontare azienda e fondo da adesso in poi.'),
+    c.paga(), c.testo('Anni già fatti in questa azienda', 'passati'), c.altro('Azienda o fondo pensione: anni e rendimento.', c.testo('Fra quanti anni ti serviranno?', 'anni', 'Per confrontare azienda e fondo da adesso in poi.'),
     c.testo('Quanto aggiunge l\'azienda nel fondo, in %', 'azienda', s?.ccnl === 'H011' ? '1,55% nel Commercio, con il fondo Fon.Te. Di solito solo se versi qualcosa anche tu.' : 'È nel tuo contratto. Di solito l\'azienda lo dà solo se versi qualcosa anche tu.'),
-    c.testo('Quanto rende il fondo ogni anno, in %', 'rendimento', 'Nessuno può saperlo. 3 è lo stesso del TFR in azienda con l\'inflazione al 2%: così vedi solo l\'effetto di tasse e azienda. Prova anche 0, o un numero sotto zero.'), c.testo('Inflazione ogni anno, in %', 'inflazione', 'Il TFR in azienda cresce dell\'1,5% più tre quarti dell\'inflazione.')], () => {
+    c.testo('Quanto rende il fondo ogni anno, in %', 'rendimento', 'Nessuno può saperlo. 3 è lo stesso del TFR in azienda con l\'inflazione al 2%: così vedi solo l\'effetto di tasse e azienda. Prova anche 0, o un numero sotto zero.'), c.testo('Inflazione ogni anno, in %', 'inflazione', 'Il TFR in azienda cresce dell\'1,5% più tre quarti dell\'inflazione.'))], () => {
     const rend = Number(String(T.rendimento).replace('−', '-').replace(',', '.')), d = { ral: num(T.ral), anni: Math.round(num(T.anni)), inflazione: num(T.inflazione), rendimento: rend, azienda: num(T.azienda) }, passati = num(T.passati);
-    if (!(fra(d.ral, 1000, 500000) && fra(d.anni, 1, 45) && fra(d.inflazione, 0, 15) && fra(rend, -10, 15) && fra(d.azienda, 0, 10) && fra(passati, 0, 50))) return manca('Quanto TFR ho?', T.ral ? 'Controlla i numeri: anni fra 1 e 45, rendimento fra −10 e 15.' : 'Il TFR è una paga che ti danno quando vai via. Scrivi il lordo annuo e ti dico quanto ne metti da parte.');
+    if (!(fra(d.ral, 1000, 500000) && fra(d.anni, 1, 45) && fra(d.inflazione, 0, 15) && fra(rend, -10, 15) && fra(d.azienda, 0, 10) && fra(passati, 0, 50))) return manca('Quanto TFR ho?', T.ral ? 'Controlla i numeri: anni fra 1 e 45, rendimento fra −10 e 15.' : 'Sono soldi che ti danno quando vai via. Dimmi quanto prendi.');
     const r = dueTfr(d);
     return { prima: 'Ogni anno metti da parte circa', grande: tondo(r.quota), frase: `Lordi.${passati > 0 ? ` In ${passati === 1 ? 'un anno' : `${passati.toLocaleString('it-IT')} anni`} fanno circa ${tondo(r.quota * passati)}, se la paga è sempre stata questa.` : ''} Non lo vedi nel netto, ma è tuo.`, esito: [
       blocco(d.anni === 1 ? 'Fra un anno' : `Fra ${d.anni} anni`, tenue('Quanto ti resterebbe, tolte le tasse, del TFR messo via da adesso.'), barre([['Lasciato in azienda', r.azienda], ['Messo nel fondo pensione', r.fondo]]), p(`Nel fondo ${r.dato > 0 ? `ci sono anche ${tondo(r.dato)} messi dall'azienda, e ` : ''}la tassa finale è ${perc(r.tassaFondo * 100)} invece di circa ${perc(r.tassaAzienda * 100, 0)}. Ma il rendimento l'hai scritto tu: può andare meglio, peggio o sotto zero.`)),
@@ -205,5 +204,5 @@ export function paginaTfr({ barra, piede, s, dato }) {
         riga('La scelta è reversibile?', null, p('A metà. Dall\'azienda al fondo puoi passare quando vuoi. Dal fondo all\'azienda, di norma, no.')))),
       blocco('Hai 60 giorni', p('Se ti hanno assunto dal 1° luglio 2026 e non scegli entro 60 giorni, il TFR va da solo nel fondo pensione del tuo contratto. Non è per forza un male, ma sceglilo tu.')),
       tenue('È un confronto, non un consiglio: non so cosa ti serve e quando. Prima di scegliere leggi i costi del fondo sul sito della COVIP.') ] };
-  }).pagina;
+  }, dato).pagina;
 }

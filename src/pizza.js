@@ -1,7 +1,7 @@
 // La paga è una pizza: ogni fetta è larga quanto la sua percentuale, e ogni voce ha il suo gusto.
 // Qui si calcolano solo le forme, uguali per la pagina (SVG) e per le immagini (canvas).
 export const GUSTI = {
-  netto: ['#d9412a', '#a82612'], contributi: ['#f4dfb0', '#d3ae6a'], irpef: ['#86200f', '#5f1509'],
+  netto: ['#d9412a', '#a82612'], contributi: ['#f4dfb0', '#d3ae6a'], irpef: ['#f28a2e', '#c4611a'],
   addizionali: ['#f2c14b', '#c98f25'], altre: ['#4d8a4b', '#336634'], ignote: ['#9a8674', '#736151'],
 };
 const CROSTA = ['#c47a33', '#e2a257', '#b0662a'];
@@ -48,7 +48,7 @@ export function fette(parti) {
       });
       spargi(Math.max(1, Math.round(9 * k)), 8, (x, y) => { const [d, s] = foglia(x, y, 9.5, caso(0, 6)); metti(d, '#2c6b38'); metti(s, '#43894c'); });
     } else if (id === 'contributi') spargi(Math.max(1, Math.round(34 * k)), 5, (x, y) => { metti(cerchio(x, y, 5), '#3b2430'); metti(cerchio(x, y, 2), '#b9543c'); });
-    else if (id === 'irpef') spargi(Math.max(1, Math.round(26 * k)), 8, (x, y) => { metti(cerchio(x, y, 8), '#c14a35'); metti(cerchio(x, y, 6.8), '#de6f58'); for (const [u, v] of [[-3, -1], [2.5, -3], [1, 3]]) metti(cerchio(x + u, y + v, 1.1), '#f6b7a4'); });
+    else if (id === 'irpef') spargi(Math.max(1, Math.round(26 * k)), 8, (x, y) => { metti(cerchio(x, y, 8), '#8f2010'); metti(cerchio(x, y, 6.8), '#b93a24'); for (const [u, v] of [[-3, -1], [2.5, -3], [1, 3]]) metti(cerchio(x + u, y + v, 1.1), '#f6b7a4'); });
     else spargi(Math.max(1, Math.round(40 * k)), 2.4, (x, y) => metti(cerchio(x, y, 2.4), id === 'ignote' ? '#4f4137' : '#fff0c2'));
     return { id, su100, medio: (da + fa) / 2, largo, forme };
   });

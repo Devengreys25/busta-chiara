@@ -16,6 +16,7 @@ import { paginaSemplice } from './pagina-semplice.js';
 import { paginaStipendio } from './pagina-stipendio.js';
 import { ralDaBusta } from './stipendio.js';
 import { paginaPensione, paginaTasse } from './pagina-destinazioni.js';
+import { paginaFacsimile } from './pagina-facsimile.js';
 import { paginaSimula } from './pagina-simula.js';
 import { disegnaCopia, testoCopia } from './copia.js';
 import { blocco, campoBlu, el, foglio, marca, perc, peso, pizza, riga } from './pezzi.js';
@@ -66,6 +67,7 @@ const STRUMENTI = {
   giusto: ['Mi pagano il giusto?', 'La tua paga e il minimo del tuo livello.', apriPagina(paginaGiusto)],
   conguaglio: ['Quanto mi torna a fine anno?', 'Se la fetta delle tasse era troppo grande, un pezzo torna.', apriPagina(paginaConguaglio)],
   mano: ['Scrivo i numeri a mano', 'Se hai solo la carta o una foto.', () => aMano()],
+  facsimile: ['Com\'è fatta una busta?', 'Un fac-simile da toccare, pezzo per pezzo.', facsimile],
   simula: ['Che busta mi aspetta?', 'Dal livello o dalla RAL che ti propongono.', () => simula()],
   offerte: ['Quale offerta vale di più?', 'Due pizze a confronto: ore, strada e buoni pasto.', apriPagina(paginaOfferte)],
   uscita: ['Se vado via, cosa mi spetta?', 'Preavviso, ferie, TFR e disoccupazione.', apriPagina(paginaUscita)],
@@ -83,10 +85,15 @@ function tutte() {
   const file = el('input', { type: 'file', accept: 'application/pdf,.pdf', multiple: true, className: 'nascosto', ariaLabel: 'Scegli due PDF', onchange: e => { if (e.target.files.length) apriTanti([...e.target.files]); } });
   const gruppo = (titolo, ids) => blocco(titolo, el('div', { className: 'elenco' }, ids.map(id => el('button', { className: 'vai', onclick: STRUMENTI[id][2] || (() => file.click()) }, STRUMENTI[id][0]))));
   mostra(campoBlu(barra(), el('div', { className: 'intro' }, el('h1', {}, 'Tutte le domande'))), foglio('stretto', file,
-    gruppo('La mia busta', ['giusto', 'confronta', 'conguaglio', 'ora', 'mano']), gruppo('Cambio lavoro', ['simula', 'offerte', 'uscita', 'piva']), gruppo('Dove vanno i soldi', ['tasse', 'pensione', 'tfr', 'posizione']), piede()));
+    gruppo('La mia busta', ['facsimile', 'giusto', 'confronta', 'conguaglio', 'ora', 'mano']), gruppo('Cambio lavoro', ['simula', 'offerte', 'uscita', 'piva']), gruppo('Dove vanno i soldi', ['tasse', 'pensione', 'tfr', 'posizione']), piede()));
   scrollTo(0, 0);
 }
 const voci = (ids, scegliFile) => el('div', { className: 'elenco' }, ids.map(id => { const [n, sotto, fa] = STRUMENTI[id]; return el('button', { className: 'vai', onclick: fa || scegliFile }, el('span', {}, n, el('small', {}, sotto))); }));
+async function facsimile() {
+  if (!s?.voci.length) await apri(esempio.slice().buffer, 'esempio');
+  if (!s) return;
+  entra(); mostra(paginaFacsimile({ barra, piede, s, esempio: origine === 'esempio', indietro: () => apriRisultato() })); scrollTo(0, 0);
+}
 const stipendio = () => { entra(); mostra(paginaStipendio({ barra, piede, s, simula, indietro: () => apriRisultato() })); scrollTo(0, 0); };
 const elenco = (titolo, ids) => blocco(titolo, voci(ids));
 async function leggiFile(file) {
@@ -102,7 +109,7 @@ function dalCedolino() {
   const r = ralDaBusta(s);
   return r && r.modo !== 'lordo' ? { ral: r.ral, apprendista: s.qualifica === 'apprendista', nota: 'Stimato dalla tua busta. Correggilo se non torna.' } : null;
 }
-const piede = () => el('p', { className: 'tenue' }, 'Prototipo con le regole 2026 per i dipendenti privati. Aiuta a capire, non sostituisce un consulente del lavoro, un CAF o un sindacato. ', el('a', { href: 'https://github.com/Devengreys25/busta-chiara', target: '_blank', rel: 'noopener noreferrer' }, 'Il codice è pubblico'), '.');
+const piede = () => el('p', { className: 'tenue' }, 'Prototipo, regole 2026. Aiuta a capire, non sostituisce un consulente o un CAF. ', el('a', { href: 'https://github.com/Devengreys25/busta-chiara', target: '_blank', rel: 'noopener noreferrer' }, 'Il codice è pubblico'), '.');
 
 async function apri(dati, da) {
   attesa('In forno. Leggo la tua busta…');
@@ -202,6 +209,7 @@ function vistaRiassunto({ avviso, parti, netto, tot, chiedi, ok }) {
       chiedi.length ? el('button', { className: 'vai chiede', onclick: () => vaiA('controlli') }, el('span', {}, chiedi.length === 1 ? 'Una cosa da chiedere' : `${chiedi.length} cose da chiedere`, el('small', {}, 'Con la domanda già scritta per l\'ufficio paghe.')))
         : ok.length > 0 && el('button', { className: 'vai', onclick: () => vaiA('controlli') }, el('span', {}, 'I conti tornano', el('small', {}, `${ok.length} controlli fatti, spiegati uno per uno.`))),
       parti && c && el('button', { className: 'vai', onclick: () => { mostra(paginaSemplice(barra, piede, s, origine === 'mano', () => apriRisultato())); scrollTo(0, 0); } }, el('span', {}, 'Rifammelo semplice', el('small', {}, 'Un foglio chiaro da salvare in PDF.'))),
+      origine !== 'mano' && s.voci.length > 0 && el('button', { className: 'vai', onclick: facsimile }, el('span', {}, 'La busta, pezzo per pezzo', el('small', {}, 'Un fac-simile con i tuoi numeri, da toccare.'))),
       el('button', { className: 'vai', onclick: () => vaiA('righe') }, el('span', {}, 'Le righe, una per una', el('small', {}, 'Cos\'è, perché c\'è, chi l\'ha deciso.'))),
       ral && el('button', { className: 'vai', onclick: stipendio }, el('span', {}, `La tua RAL è circa ${(Math.round(ral.ral / 100) * 100).toLocaleString('it-IT', { useGrouping: 'always' })} €`, el('small', {}, 'Confrontala con gli altri e guarda quanto salirà.'))),
       s.mese && c && origine === 'tuo' && el('label', { className: 'scegli vai' }, el('span', {}, 'Perché è cambiato? Confronta un altro mese', el('small', {}, 'Scegli il PDF di un mese diverso.')), el('input', { type: 'file', accept: 'application/pdf,.pdf', multiple: true, onchange: e => apriTanti([...e.target.files], [s]) }))),
@@ -289,7 +297,7 @@ function spiegazione(voce) {
 function rapporto() {
   const v = s.voci, c = s.campi, t = lato => v.reduce((n, x) => n + x[lato], 0);
   const torna = (lato, k) => c[k] === undefined ? 'totale non trovato' : Math.abs(t(lato) - c[k]) <= 0.05 ? 'torna' : 'non torna';
-  return ['Busta Chiara 0.20', `Contratto: ${s.ccnl || 'codice non trovato'}`, `Righe lette: ${v.length}, capite: ${v.filter(x => x.id).length}`, `Mese trovato: ${s.mese ? 'sì' : 'no'}`,
+  return ['Busta Chiara 0.21', `Contratto: ${s.ccnl || 'codice non trovato'}`, `Righe lette: ${v.length}, capite: ${v.filter(x => x.id).length}`, `Mese trovato: ${s.mese ? 'sì' : 'no'}`,
     `Somma guadagnato: ${torna('comp', 'totComp')}`, `Somma trattenute: ${torna('tratt', 'totTratt')}`,
     `Caselle non trovate: ${CAMPI.filter(k => c[k.id] === undefined).map(k => k.nome).join(', ') || 'nessuna'}`].join('\n');
 }
