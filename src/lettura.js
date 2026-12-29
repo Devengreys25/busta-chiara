@@ -118,7 +118,7 @@ function leggiCon(pezzi, tolleranza) {
       }
     });
     if (esito.mensile === null) Object.assign(esito, pagaMensile(righe, i));
-    if (!colonne) esito.scritto ??= minimoScritto(righe, i);
+    if (!colonne && !esito.scritto) { const m = minimoScritto(righe, i); if (m) { esito.scritto = m.out; esito.mensile ??= m.mensile; } }
     const griglia = ratei(righe, i); if (griglia.length) { esito.ratei.push(...griglia); esito.ore ||= r.celle.some(c => /\(ORE\)/i.test(c.t)); pezziUsati += griglia.length * 4; colonne = null; return; }
     const aParte = imposta(righe, i); if (aParte) campi.aParte ??= aParte;
     const rateo = unRateo(r); if (rateo) { esito.ratei.push(rateo); pezziUsati += 5; colonne = null; return; }
@@ -209,18 +209,23 @@ function pagaMensile(righe, i) {
   return null;
 }
 // Il riquadro in alto con i pezzi della paga: «Paga base 1.500,00 Contingenza 520,00», oppure i nomi sopra e i numeri sotto.
-const PEZZI = [['base', /^(?:retr(?:ibuzione)? base|paga base|minimo(?: tabellare| contrattuale)?)$/], ['contingenza', /^(?:ind(?:ennita)? )?conting(?:enza)?$/], ['edr', /^e ?d ?r$/], ['ear', /^e ?a ?r$/], ['superAss', /^superm\w*(?: ind\w*)? ass\w*$/], ['superNo', /^superm\w*(?: ind\w*)? n(?:on)? ass\w*$/], ['super', /^(?:superm\w*|s minimo)(?: ind\w*)?$/]];
+const PEZZI = [['base', /^(?:retr(?:ibuzione)? base|paga base|minimo(?: tabellare| contrattuale)?)$/], ['contingenza', /^(?:ind(?:ennita)? )?conting(?:enza)?$/], ['edr', /^e ?d ?r$/], ['ear', /^e ?a ?r$/], ['superAss', /^superm\w*(?: ind\w*)? ass\w*$/], ['superNo', /^superm\w*(?: ind\w*)? n(?:on)? ass\w*$/], ['super', /^(?:superm\w*|s minimo)(?: ind\w*)?$/], ['integrazioni', /^integrazion[ei](?: aziendal[ei])?$/], ['scatti', /^scatti(?: di)?(?: anzianita)?$/]];
 function minimoScritto(righe, i) {
-  const r = righe[i], out = { base: 0, contingenza: 0, edr: 0, ear: 0, superAss: 0, superNo: 0, super: 0 }, quale = t => PEZZI.find(([, re]) => re.test(norma(t)))?.[0];
+  const r = righe[i], out = { base: 0, contingenza: 0, edr: 0, ear: 0, superAss: 0, superNo: 0, super: 0, integrazioni: 0, scatti: 0 }, quale = t => PEZZI.find(([, re]) => re.test(norma(t)))?.[0];
+  let mensile = null;
   if (r.celle.some(c => eImporto(c.t.split(' ')[0]))) { // accanto: nome, numero, nome, numero
     // il riquadro può occupare più righe: si leggono anche le tre sotto, se sono vicine
     if (!r.celle.some(c => quale(c.t) === 'base')) return null;
-    for (const x of righe.slice(i, i + 4).filter(x => x.pag === r.pag && r.y - x.y < 36)) for (const m of x.celle.map(c => c.t).join(' ').matchAll(/([A-Za-z][A-Za-z.' ]*?)\s+(\d[\d.]*,\d{2,5})(?=\s|$)/g)) { const k = quale(m[1]); if (k) out[k] ||= numero(m[2]); }
+    let somma = 0;
+    for (const x of righe.slice(i, i + 4).filter(x => x.pag === r.pag && r.y - x.y < 36)) for (const m of x.celle.map(c => c.t).join(' ').matchAll(/([A-Za-z][A-Za-z.' ]*?)\s+(\d[\d.]*,\d{2,5})(?=\s|$)/g)) { const k = quale(m[1]); if (k) out[k] ||= numero(m[2]); somma += numero(m[2]); }
+    // «TOTALE» poco sotto: vale solo se è davvero la somma dei pezzi
+    const vicine = righe.slice(i + 1, i + 8).filter(x => x.pag === r.pag && r.y - x.y < 60);
+    if (vicine.some(x => x.celle.some(c => norma(c.t) === 'totale'))) mensile = vicine.flatMap(x => x.celle).filter(c => eImporto(c.t)).map(c => numero(c.t)).find(x => Math.abs(x - somma) <= 0.02) ?? null;
   } else if (r.celle.some(c => quale(c.t) === 'base')) {
     const sotto = righe[i + 1]; if (!sotto || sotto.pag !== r.pag || r.y - sotto.y > 14) return null;
     for (const d of sotto.celle) if (eImporto(d.t)) { const k = quale(r.celle.findLast(c => c.x0 <= d.x0 + 4)?.t || ''); if (k) out[k] ||= numero(d.t); }
   }
-  return out.base >= 500 ? out : null; // sotto è una paga a ore o a giorni, o un part-time molto piccolo: meglio niente
+  return out.base >= 500 ? { out, mensile } : null; // sotto è una paga a ore o a giorni, o un part-time molto piccolo: meglio niente
 }
 // Ferie e permessi in una griglia: i titoli sopra, «Maturati, Goduti, Residui totali» sotto, i numeri ancora sotto.
 const GRIGLIA = [['residuo', /^res(?:idui)? anni prec$/], ['maturato', /^maturati$/], ['goduto', /^goduti$/], ['saldo', /^residui(?: totali)?$/]];

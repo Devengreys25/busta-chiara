@@ -31,6 +31,7 @@ Si legge su GitHub oppure con [Obsidian](https://obsidian.md): *Apri cartella co
 - [Dove vanno tasse e contributi](Regole/Destinazioni.md)
 - [Prima di firmare, e la pizza per te](Regole/Primo-lavoro.md)
 - [Il superminimo](Regole/Superminimo.md)
+- [Perché quel contratto](Regole/Scelta-del-contratto.md)
 
 ## Guide pratiche
 - [Aggiungere una voce di paga](Guide/Aggiungere-una-voce.md)
