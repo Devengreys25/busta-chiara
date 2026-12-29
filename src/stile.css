@@ -3,7 +3,7 @@
 :root{--campo:#2234a4;--campo-2:#1a2a8c;--su:#fff;--su-t:#d5dcff;
 --foglio:#fff;--piano:#f1f3fa;--inchiostro:#151b3d;--tenue:#545c7c;--riga:#dde1ee;--blu:#2234a4;--blu-t:#fff;
 --ok:#14684a;--chiedi:#8a3d00;--chiedi-f:#ffead8;--sale:#14684a;--scende:#c4500f;
---netto:#fff;--contributi:#93a8ff;--irpef:#ff8b4d;--addizionali:#ffd257;--altre:#86dccb;--ignote:transparent;--raggio:.75rem}
+--netto:#fff;--contributi:#93a8ff;--irpef:#ff8b4d;--addizionali:#ffd257;--altre:#66dcc4;--ignote:transparent;--raggio:.75rem}
 @media(prefers-color-scheme:dark){:root{--campo:#1c2a86;--campo-2:#16216d;--foglio:#10142b;--piano:#1a2041;--inchiostro:#eef0fc;--tenue:#aeb5d4;--riga:#2c3460;--blu:#b3c0ff;--blu-t:#10142b;
 --ok:#7bd8b0;--chiedi:#ffc08c;--chiedi-f:#3a2517;--sale:#7bd8b0;--scende:#ff9a63}}
 *{box-sizing:border-box}
@@ -110,12 +110,28 @@ label.num{display:grid;grid-template-columns:1fr 8.6rem;gap:.8rem;align-items:ce
 form{display:grid;gap:.4rem}form .coppia{margin-bottom:.6rem}
 
 /* confronto e anno: barre su una scala sola che parte da zero */
-.causa summary i{grid-column:1/4;height:.55rem;border-radius:.2rem;min-width:3px}
-i.sale{background:var(--sale)}i.scende{background:var(--scende)}
+.causa summary i{grid-column:1/4;height:.6rem;border-radius:.2rem;min-width:3px}
+.fine{display:grid;grid-template-columns:1fr auto;gap:.35rem;padding:.8rem 0;border-bottom:1px solid var(--riga)}.fine i{grid-column:1/3;height:.6rem;border-radius:.2rem;background:var(--inchiostro)}
+i.sale{background:var(--blu)}i.scende{background:var(--scende)}
 .anno{list-style:none;display:grid;gap:.15rem}
 .anno li{display:grid;grid-template-columns:5.6rem 1fr 4.6rem;gap:0 .6rem;align-items:center;min-height:2rem}
 .anno b{text-align:right}.anno small{grid-column:2/4;margin-bottom:.3rem}
 .anno .stecca{display:flex;gap:2px;height:1.1rem}.anno .stecca i{border-radius:.2rem;background:var(--blu)}.anno .stecca i+i{background:var(--scende)}
+
+/* percentuali e grafici: una tinta sola, scritte sempre in inchiostro */
+.gruppi small{display:block;font-size:.88rem;font-weight:400;margin-top:.1rem}
+.peso{display:block;height:.35rem;margin-top:.35rem;border-radius:.2rem;background:var(--piano)}.peso i{display:block;height:100%;border-radius:.2rem;background:var(--blu)}
+/* colonna degli importi fissa: così le barre delle righe hanno tutte la stessa scala */
+[data-vista=righe] .blocco:not(:last-child) summary{grid-template-columns:minmax(0,1fr) 6.4rem .5rem}[data-vista=righe] summary b{text-align:right}
+.gradini-paga{display:grid;gap:.85rem}.gradini-paga div{display:grid;grid-template-columns:1fr auto;gap:.1rem 1rem;align-items:baseline}.gradini-paga small{margin-left:.5rem}.gradini-paga b{font-variant-numeric:tabular-nums;font-weight:600}.gradini-paga .peso{grid-column:1/3;height:.7rem;background:none;margin-top:.1rem}.gradini-paga .peso i{background:var(--tenue);opacity:.45}.gradini-paga .tu{font-weight:700}.gradini-paga .tu b{font-weight:800}.gradini-paga .tu .peso i{background:var(--blu);opacity:1}.gradini-paga .pari .peso i{opacity:.8}
+summary b small{display:block;text-align:right;font-weight:500;font-size:.92rem}
+.usate{display:grid;grid-template-columns:1fr auto;align-items:baseline}.usate .peso{grid-column:1/3;height:.6rem}
+.colonne{display:flex;align-items:flex-end;gap:2px}.colonne div{flex:1;min-width:0;display:grid;justify-items:center;gap:.25rem;font-size:.95rem}.colonne i{width:100%;max-width:3.2rem;border-radius:.25rem .25rem 0 0;background:var(--tenue);opacity:.45}.colonne .ultima i{background:var(--blu);opacity:1}.colonne b{font-variant-numeric:tabular-nums;font-weight:700}
+.crescita{display:grid;gap:.4rem}.gradini{width:100%;height:auto;touch-action:pan-y;cursor:crosshair;display:block;overflow:visible;border-radius:.3rem}
+.linea{fill:none;stroke:var(--blu);stroke-width:2.5;stroke-linejoin:round}.punto{fill:var(--blu)}.asse{stroke:var(--riga)}.guida{stroke:var(--tenue);stroke-dasharray:3 3}.segnalino{fill:var(--scende);stroke:var(--foglio);stroke-width:2}
+.lettura{min-height:4.6rem}.lettura b{display:block;font-size:2rem;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.estremi{display:flex;justify-content:space-between;color:var(--tenue);font-size:.95rem}
+.tappe{list-style:none}.tappe li{display:flex;justify-content:space-between;gap:1rem;padding:.4rem 0}.tappe small{display:block}.tappe b{font-variant-numeric:tabular-nums}
 
 /* le quattro viste */
 .viste{position:fixed;inset:auto 0 0;z-index:5;background:var(--foglio);border-top:1px solid var(--riga);display:grid;grid-template-columns:repeat(4,1fr);padding:.35rem .4rem calc(.35rem + env(safe-area-inset-bottom))}

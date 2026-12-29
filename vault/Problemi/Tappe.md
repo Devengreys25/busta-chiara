@@ -7,6 +7,7 @@ L'ordine viene da quello che un giovane vuole capire quando arriva la busta paga
 3. **Mi pagano il giusto?** Minimo per livello, apprendistato, ore in più. Si comincia dal Commercio.
 4. ~~**Quanto prenderò davvero**: dalla RAL o dal livello alle buste di un anno, con scatti e aumenti~~ (0.4)
 5. ~~**Cosa sto accumulando**: ferie, ex festività, ROL~~ (0.5). Manca il TFR.
+7. ~~**A che punto sono** rispetto a chi ha la mia età~~ (0.8)
 6. **Premi e una tantum per chi lavora tramite agenzia**: quando spettano, contratto per contratto.
 
 ## Intanto, sempre

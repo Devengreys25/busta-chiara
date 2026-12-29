@@ -5,6 +5,7 @@
 | `prove/cedolini.test.js` | 23 cedolini inventati: numeri letti giusti, errori trovati, nessun falso allarme |
 | `prove/censura.test.js` | 20.000 fogli a caso: escono solo id della lista e numeri |
 | `prove/confronta.test.js` | il confronto: ore, tariffa e somma esatta su tutte le coppie |
+| `prove/posizione.test.js` | il confronto con gli altri: fasce, part-time, conti a mano |
 | `prove/simula.test.js` | il simulatore: somme, scatti, livelli, date |
 | `prove/pagina.py` | la pagina in un browser vero, senza rete, chiara e scura; poi prova a collegarsi e deve fallire |
 | `scripts/controlla_vault.py` | questo quaderno |

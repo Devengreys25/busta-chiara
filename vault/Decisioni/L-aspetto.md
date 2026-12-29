@@ -16,6 +16,9 @@ La prima pagina era un elenco lunghissimo. C'era tutto, ma bisognava cercarlo.
 Dalle indicazioni di [Taste Skill](https://github.com/Leonxlnx/taste-skill) (licenza MIT): farsi capire in tre secondi, un soggetto che domina, etichette vicino ai segni, niente decorazioni. Abbiamo usato il testo; i suoi programmi non sono nel progetto e non sono stati eseguiti.
 
 ## Regole pratiche
+- Ogni grafico risponde a una domanda. Le barre partono da zero; se una scala non parte da zero, lo si scrive.
+- Percentuale e importo insieme: la prima si ricorda, il secondo si controlla.
+- Blu contro arancio per ciò che sale e scende: verde e arancio si confondono per chi è daltonico.
 - Una riga che si apre ha sempre la freccia.
 - Le azioni principali si vedono senza scorrere, anche su un telefono piccolo.
 - Movimento solo all'arrivo dei quadratini, e mai per chi ha chiesto meno animazioni.

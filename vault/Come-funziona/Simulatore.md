@@ -11,6 +11,10 @@ Così la somma delle buste fa sempre il netto dell'anno.
 ## Cosa fa salire la busta
 Prossimo scatto, livello sopra, aumento già firmato. Con il cambio di livello gli scatti già presi restano al vecchio importo.
 
+## I grafici
+- **La scala del contratto**: il minimo di ogni livello, da zero.
+- **I prossimi 10 anni**: aumenti già firmati, poi solo scatti. La scala parte dal netto di oggi e la pagina lo dice.
+
 ## Cosa non sa
 Addizionali di Regione e Comune, altri redditi, familiari, straordinari, anno iniziato a metà. Lo dice sotto il risultato.
 

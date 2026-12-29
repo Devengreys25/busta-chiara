@@ -1,8 +1,8 @@
 import { CONTRATTI } from './contratti.js';
 import { euro } from './controlli.js';
-import { blocco, campoBlu, el, foglio, riga } from './pezzi.js';
+import { blocco, campoBlu, el, foglio, gradini, perc, peso, riga } from './pezzi.js';
 import { MESI } from './voci.js';
-import { anno, daLivello } from './simula.js';
+import { anno, daLivello, futuro, tabella } from './simula.js';
 
 const tondo = n => Math.round(n).toLocaleString('it-IT', { useGrouping: 'always' }) + ' €';
 const piu = n => (n >= 0 ? '+' : '−') + tondo(Math.abs(n));
@@ -10,7 +10,7 @@ const st = { modo: 'livello', ccnl: 'H011', livello: '4', anni: 0, extra: '', or
 const num = t => { const p = String(t).trim().replace(/[€%\s]/g, ''); return p ? Number(p.includes(',') || /^\d{1,3}(\.\d{3})+$/.test(p) ? p.replace(/\./g, '').replace(',', '.') : p) : 0; };
 const data = d => { const [a, m, g] = d.split('-'); return `${+g === 1 ? '1°' : +g} ${MESI[m - 1]} ${a}`; };
 
-export function paginaSimula(barra, piede, ccnl) {
+export function paginaSimula(barra, piede, ccnl, posiziona) {
   if (CONTRATTI[ccnl]?.paghe && st.ccnl !== ccnl) { st.ccnl = ccnl; st.livello = CONTRATTI[ccnl].paghe.solito; }
   const risposta = el('div', { className: 'intro', ariaLive: 'polite' }), esito = el('div', { style: 'display:grid;gap:2.7rem' }), modulo = el('div', { className: 'blocco' });
   const oggi = new Date(), quando = `${oggi.getFullYear()}-${String(oggi.getMonth() + 1).padStart(2, '0')}-${String(oggi.getDate()).padStart(2, '0')}`;
@@ -46,11 +46,30 @@ export function paginaSimula(barra, piede, ccnl) {
     }
     rispondi('In un mese normale, circa', tondo(o.mese), `Netti. Il lordo è ${euro(o.lordoMese)} per ${o.mensilita} mensilità, cioè una RAL di ${tondo(o.ral)}.${r ? r.scatti ? ` Dentro ${r.scatti === 1 ? 'c\'è uno scatto' : `ci sono ${r.scatti} scatti`} di anzianità.` : ' Ancora nessuno scatto di anzianità.' : ''}`);
     esito.replaceChildren(...[
-      ...(r ? [cambia(r)] : []),
+      ...(r ? [cambia(r), crescita({ ...st, extra, orario, quando })] : []),
+      ...(r ? [scala()] : []),
+      el('button', { className: 'vai', onclick: () => posiziona({ ral: o.ral / (r ? orario / 100 : 1), nota: r && orario < 100 ? 'Riportato a tempo pieno dal simulatore.' : 'Preso dal simulatore.' }) }, el('span', {}, 'E gli altri quanto prendono?', el('small', {}, 'Confrontati con chi ha la tua età.'))),
       blocco('Il tuo anno, busta per busta', calendario(o), o.mensilita > 12 && el('p', { className: 'tenue' }, `${o.mensilita === 14 ? 'Le mensilità in più sono più leggere' : 'La tredicesima è più leggera'} di un mese normale: gli sconti sulle tasse li hai già usati negli altri dodici mesi.`)),
       blocco('È una stima', el('p', {}, 'Mancano le tasse di Regione e Comune: al primo anno di lavoro di solito non ci sono, poi tolgono ancora qualcosa ogni mese. Non conto altri redditi, familiari a carico, straordinari o fondi.'),
         el('p', {}, `Vale per un anno intero di lavoro, con le regole fiscali 2026.${r ? ` Minimi in vigore dal ${data(r.dal)}, ${p.avviso}.` : ''}`)),
-    ]);
+    ].filter(Boolean));
+  }
+
+  // La scala del contratto: il minimo di ogni livello, dal più alto. Da zero, così le lunghezze si confrontano.
+  function scala() {
+    const t = tabella(st.ccnl, quando), max = Math.max(...Object.values(t.livelli)), n = p.ordine.length - p.ordine.indexOf(st.livello);
+    return blocco('A che gradino sei', el('p', {}, `Sei al gradino ${n} di ${p.ordine.length}, partendo dal basso. Minimo lordo al mese di ogni livello, senza scatti né extra.`),
+      el('div', { className: 'gradini-paga' }, p.ordine.map(l => el('div', { className: l === st.livello ? 'tu' : '' }, el('span', {}, p.etichetta(l), l === st.livello && el('small', {}, 'sei qui')), el('b', {}, tondo(t.livelli[l])), peso(t.livelli[l] / max)))));
+  }
+
+  function crescita(dati) {
+    const punti = futuro(dati), primo = punti[0].valore;
+    if (punti.length < 2) return null;
+    const nome = x => `${MESI[+x.data.split('-')[1] - 1]} ${x.data.split('-')[0]}`;
+    return blocco('Se resti a questo livello', el('p', { className: 'tenue' }, 'Il netto di un mese normale nei prossimi 10 anni. Scorri il dito sulla linea.'),
+      gradini(punti, 120, (x, i) => [tondo(x.valore), i ? ` da ${nome(x)}: +${perc((x.valore / primo - 1) * 100)} su oggi, per ${x.motivi.join(' e ')}.` : ' oggi.']),
+      el('p', { className: 'tenue' }, 'La scala parte dal netto di oggi, non da zero. Conto solo aumenti già firmati e scatti: i prossimi rinnovi e le tasse future non si possono sapere. Gli scatti possono arrivare un po\' prima, perché conto gli anni compiuti.'),
+      riga('Vedi i numeri', null, el('ol', { className: 'tappe' }, punti.map((x, i) => el('li', {}, el('span', {}, i ? nome(x) : 'Oggi', x.motivi.length > 0 && el('small', {}, x.motivi.join(' e '))), el('b', {}, tondo(x.valore)))))));
   }
 
   function calendario(o) {
@@ -67,7 +86,7 @@ export function paginaSimula(barra, piede, ccnl) {
       : c.id === 'livello' ? [`Se passi a: ${p.etichetta(c.livello)}`, 'Non arriva da solo: dipende dalle mansioni che fai. Se hai un superminimo assorbibile, l\'aumento può mangiarselo.']
       : [`Aumento del contratto dal ${data(c.dal)}`, 'È già firmato e vale per tutti. Il netto è calcolato con le tasse 2026: quelle nuove potrebbero cambiarlo.'];
     return blocco('Cosa la fa salire', el('p', { className: 'tenue' }, 'Netto in più al mese, rispetto a oggi.'),
-      el('div', { className: 'righe' }, r.casi.map(c => riga(testo(c)[0], el('b', { className: 'piu' }, piu(c.mese - r.oggi.mese)), el('p', {}, testo(c)[1]), el('p', {}, `Lordo al mese ${euro(c.lordoMese)}, RAL ${tondo(c.ral)}, netto circa ${tondo(c.mese)}.`)))));
+      el('div', { className: 'righe' }, r.casi.map(c => riga(testo(c)[0], el('b', { className: 'piu' }, [piu(c.mese - r.oggi.mese), el('small', {}, `${c.mese >= r.oggi.mese ? '+' : '−'}${perc(Math.abs(c.mese / r.oggi.mese - 1) * 100)}`)]), el('p', {}, testo(c)[1]), c.ral > r.oggi.ral && el('p', {}, `Di ogni 100 € lordi in più, contando tutto l'anno, te ne restano circa ${Math.round((c.netto - r.oggi.netto) / (c.ral - r.oggi.ral) * 100)}.`), el('p', {}, `Lordo al mese ${euro(c.lordoMese)}, RAL ${tondo(c.ral)}, netto circa ${tondo(c.mese)}.`)))));
   }
 
   disegnaModulo(); conta();

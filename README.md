@@ -11,6 +11,7 @@ Apri il PDF della busta paga e la pagina ti dice:
 - **perché il netto è cambiato**: scegli due mesi e vedi cosa pesa di più, al centesimo;
 - **cosa hai da parte**: ferie, ex festività e permessi;
 - **che busta aspettarti**: dal livello o dalla RAL a un anno di buste, con scatti di anzianità, cambio di livello e aumenti già firmati (per ora CCNL Commercio e Autostrade).
+- **a che punto sei**: rispetto a chi ha la tua età (dati Istat) e nella scala del tuo contratto.
 
 Pensata per chi è al primo lavoro: non dà niente per scontato.
 

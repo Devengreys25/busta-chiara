@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { anno, daLivello, tabella } from '../src/simula.js';
+import { anno, daLivello, futuro, tabella } from '../src/simula.js';
 const vicino = (a, b, t = 0.2) => assert.ok(Math.abs(a - b) <= t, `${a} ≠ ${b}`);
 
 test('le buste sommate fanno il netto dell\'anno, a ogni reddito', () => {
@@ -32,6 +32,13 @@ test('autostrade: totale di tabella, scatti ogni due anni, aumento di gennaio', 
   vicino(n.minimo, 2832.00, 0.01); assert.equal(n.scatti, 1); vicino(n.oggi.lordoMese, 2832 + 28.59, 0.02);
   vicino(n.casi.find(c => c.id === 'aumento').lordoMese - n.oggi.lordoMese, 74.22, 0.02); assert.equal(n.casi.find(c => c.id === 'livello').livello, 'B1 plus');
   assert.equal(daLivello({ ccnl: 'I192', livello: 'D', anni: 35, quando: '2026-12-29' }).scatti, 9);
+});
+test('i prossimi dieci anni: aumenti firmati, poi solo scatti', () => {
+  const f = futuro({ ccnl: 'I192', livello: 'B1', anni: 2, quando: '2026-12-29' });
+  assert.deepEqual(f.slice(0, 4).map(x => x.data), ['2026-12-29', '2027-01-01', '2027-08-01', '2028-01-01']);
+  assert.equal(f[4].data, '2028-12-01'); assert.deepEqual(f[4].motivi, ['scatto numero 2']);
+  vicino(f[0].valore, daLivello({ ccnl: 'I192', livello: 'B1', anni: 2, quando: '2026-12-29' }).oggi.mese, 0.01);
+  assert.ok(f.every((x, i) => !i || x.lordo > f[i - 1].lordo)); assert.equal(f.at(-1).scatti, 6);
 });
 test('la tabella giusta per la data', () => {
   assert.equal(tabella('H011', '2027-01-31').dal, '2026-11-01'); assert.equal(tabella('H011', '2027-02-01').dal, '2027-02-01');

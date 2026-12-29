@@ -44,3 +44,16 @@ export function daLivello({ ccnl, livello, anni = 0, extra = 0, orario = 100, ap
   if (dopo) casi.push({ id: 'aumento', dal: dopo.dal, ...conto(dopo.livelli[livello] + n * scatto[livello] + extra) });
   return { oggi, casi, scatti: n, minimo: t.livelli[livello], dal: t.dal };
 }
+
+// I prossimi anni restando allo stesso livello: aumenti già firmati e scatti. I rinnovi futuri non si possono sapere.
+export function futuro({ ccnl, livello, anni = 0, extra = 0, orario = 100, apprendista = false, quando, durata = 120 }) {
+  const p = CONTRATTI[ccnl].paghe, [a0, m0] = quando.split('-').map(Number), punti = [];
+  for (let k = 0; k <= durata; k++) {
+    const m = m0 - 1 + k, data = k ? `${a0 + Math.floor(m / 12)}-${String(m % 12 + 1).padStart(2, '0')}-01` : quando;
+    const t = tabella(ccnl, data), n = scattiMaturati(p, Math.floor((anni * 12 + k) / 12)), u = punti.at(-1);
+    if (u && u.dal === t.dal && u.scatti === n) continue;
+    const c = anno({ ral: (t.livelli[livello] + n * p.scatti.importo[livello] + extra) * orario / 100 * p.mensilita, mensilita: p.mensilita, apprendista });
+    punti.push({ mese: k, data, dal: t.dal, scatti: n, valore: c.mese, lordo: c.lordoMese, motivi: u ? [u.dal !== t.dal && 'aumento del contratto', u.scatti !== n && `scatto numero ${n}`].filter(Boolean) : [] });
+  }
+  return punti;
+}
