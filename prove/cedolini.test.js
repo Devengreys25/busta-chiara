@@ -23,7 +23,7 @@ for (const [nome, a] of Object.entries(attesi)) test(nome, async () => {
     assert.deepEqual(s.scritto, { base: 1500, contingenza: 520, edr: 0, ear: 0 }); assert.equal(s.mensile, 2080); assert.equal(s.giornaliera, 80); assert.equal(s.oraria, 12.38095); assert.equal(s.aParte, 118); assert.ok(s.ore && s.finora > s.campi.impFisc * 7 && s.campi.ultDetr > 0);
     assert.deepEqual(s.ratei, [{ id: 'ferie', maturato: 120, goduto: 125.5, residuo: 0, saldo: -5.5 }, { id: 'rol', maturato: 20, goduto: 16, residuo: 4, saldo: 8 }]);
     const paga = s.voci.find(v => v.id === 'paga'); assert.equal(paga.giorni, 24); assert.equal(paga.ore, undefined); assert.equal(ralDaBusta(s).mese, 2080);
-    assert.equal(controlla(s).find(c => c.id === 'impFisc').stato, 'ok'); assert.ok(!s.voci.some(v => v.id === 'mensa'), 'il buono pasto senza asterisco non entra nei conti');
+    assert.equal(controlla(s).find(c => c.id === 'impFisc').stato, 'ok'); assert.deepEqual(s.fuori.map(v => [v.id, v.comp, v.giorni]), [['tfrfondo', 139.9, undefined], ['mensa', 96, 12]]); assert.ok(!s.voci.some(v => v.id === 'mensa'), 'il buono pasto senza asterisco non entra nei conti');
   }
   assert.equal(s.coperti.cf, 1); assert.equal(s.coperti.iban, 1);
   // solo i valori: «netto» è anche il nome di una nostra casella

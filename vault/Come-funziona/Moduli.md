@@ -24,7 +24,7 @@ Fac-simile pubblicati da studi e software house, **guardati** il 29 dicembre 202
 
 ## JOB di Sistemi, versione con gli asterischi
 Visto su un cedolino vero. Nel repository c'è solo l'imitazione, con numeri inventati: `prove/cedolini/job-asterischi.pdf`.
-- Accanto alle voci ci sono tre colonne, **C I N**. L'asterisco sotto N vuol dire «conta nel netto». Le righe senza (buoni pasto, TFR versato al fondo) sono scritte solo per informazione: restano fuori dalle somme.
+- Accanto alle voci ci sono tre colonne, **C I N**. L'asterisco sotto N vuol dire «conta nel netto». Le righe senza (buoni pasto, TFR versato al fondo) sono scritte solo per informazione: restano fuori dalle somme e si mostrano a parte, in «In più, fuori dal netto».
 - Nella casella della detrazione per lavoro ci sono **due numeri**: quello dopo «U.D.» è l'ulteriore detrazione, l'altro è lo sconto per chi lavora.
 - **Imposta sostitutiva** in un riquadro suo. «IRPEF + IMP. SOST.» è la trattenuta totale: diventano due righe solo se la somma e il totale tornano. La cifra tassata a parte esce dall'imponibile fiscale.
 - La paga ordinaria è in **giorni**: 25 giorni per la paga giornaliera, non ore. La paga intera è in «Retribuzione mensile», e da lì si stima la RAL.

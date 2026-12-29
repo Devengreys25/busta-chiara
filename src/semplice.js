@@ -36,6 +36,7 @@ export function datiSemplici(s, { nascondi = false } = {}) {
     arrivati: giaPassato(s) ? 'Ti sono arrivati netti' : 'Ti arrivano netti', era: giaPassato(s) ? 'era' : 'è', quando: s.mese ? `${MESI[s.mese - 1][0].toUpperCase()}${MESI[s.mese - 1].slice(1)} ${s.anno}` : 'Il tuo mese', netto, totComp, totTratt, arrotondamento,
     guadagnato: lato('comp', totComp), tolto: lato('tratt', totTratt), parti: inOrdine(ogniCento(s) || []),
     scorte: (s.ratei || []).map(x => ({ nome: RATEI.find(r => r.id === x.id).nome, valore: x.saldo, ore: s.ore })),
+    fuori: (s.fuori || []).map(v => ({ nome: PER_ID[v.id].nome, importo: v.comp })),
     chiedi: controlla(s).filter(x => x.stato === 'chiedi').map(x => x.titolo), delicate: s.voci.some(v => PER_ID[v.id]?.delicata),
   };
 }
@@ -95,7 +96,12 @@ export function disegnaFoglio(d, aMano) {
     if (centesimi) { g.fillStyle = RIGA; g.fillRect(x, y, w, 2); f(500, 22, TENUE); s('Arrotondamento', x + 34, y + 32); s(`${d.arrotondamento < 0 ? '−' : '+'}${euro(Math.abs(d.arrotondamento))}`, x + w, y + 32, true); y += 46; }
     g.fillStyle = SCURO; g.fillRect(x, y, w, 3); f(800, 30, SCURO); s('Resta a te', x, y + 42); f(500, 20, TENUE); s('netto', x + 160, y + 42); f(800, 34, SCURO); s(euro(centesimi ? d.netto : c2(d.totComp - d.totTratt)), x + w, y + 43, true); return y + 56;
   };
-  const fine = Math.max(colonna('Il lordo', d.totComp, d.guadagnato, 72, ''), scontrino());
+  let sotto = colonna('Il lordo', d.totComp, d.guadagnato, 72, '');
+  if (d.fuori.length && sotto + 60 + d.fuori.length * 30 < 1330) { // quello che c'è sulla busta ma non passa dal conto
+    sotto += 44; f(700, 24, SCURO); s('In più, fuori dal netto', 72, sotto);
+    for (const v of d.fuori) { sotto += 30; f(400, 21, TENUE); s(entro(v.nome, 360), 72, sotto); s(euro(v.importo), 580, sotto, true); }
+  }
+  const fine = Math.max(sotto, scontrino());
 
   // in fondo: da parte e da chiedere
   let y = Math.max(fine + 68, 1330); f(800, 30, SCURO);

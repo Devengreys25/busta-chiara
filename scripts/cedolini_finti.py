@@ -197,7 +197,7 @@ def pagina_s(c, d, chi):
         da(y, *[x for x in ((46, str(cod), 1), (52, testo, 0), (257, anno, 1), (260, um, 0), (336, f"{q:.3f}".replace(".", ",") if q else "", 1), (388, n5(b) if b else "", 1), (456, fmt(t) if t else "", 1), (526, fmt(k) if k else "", 1)) if x[1]])
         c.setFont("Helvetica", 7); riga(c, y - 1.6, [(x, "*", 0) for x, s in ((534, "C"), (545, "I"), (557, "N")) if s in stelle]); y -= 11
     voce(0, d["paga"][0][0], d["paga"][0][1], q=d["paga"][0][1] / 80, b=80, um="GIORNI", stelle="CIN")
-    for t, k in d["fuori"]: voce(81, t, k)
+    for t, k in d["fuori"]: voce(81, t, k, **(dict(q=k / 8, b=8, um="GIORNI") if "Ticket" in t else {}))
     for t, k in d["rimborsi"]: voce(129, t, k, stelle="N")
     for t, k in d["paga"][1:]: voce(230, t, k, q=1, b=k, stelle="CIN")
     voce(200, "Ferie godute", q=40, um="ORE")

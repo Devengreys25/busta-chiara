@@ -77,7 +77,7 @@ export function leggi(pezzi) {
 
 function leggiCon(pezzi, tolleranza) {
   const righe = inRighe(pezzi, tolleranza);
-  const esito = { mese: null, anno: null, ccnl: null, agenzia: false, livello: null, qualifica: null, finora: null, mensile: null, giornaliera: null, oraria: null, scritto: null, aParte: null, ratei: [], ore: false, voci: [], campi: {} };
+  const esito = { mese: null, anno: null, ccnl: null, agenzia: false, livello: null, qualifica: null, finora: null, mensile: null, giornaliera: null, oraria: null, scritto: null, aParte: null, ratei: [], ore: false, voci: [], fuori: [], campi: {} };
   const campi = {}, annuale = {}, livelli = [], lavori = new Set();
   let colonne = null, pagina = 0, pezziUsati = 0;
   for (const r of righe) if (annuale[r.pag] === undefined && r.celle.some(c => ANNUALE.test(norma(c.t)))) annuale[r.pag] = r.y + 8;
@@ -164,7 +164,11 @@ function leggiCon(pezzi, tolleranza) {
       if (v) { esito.voci.push(v); pezziUsati += v.id ? 2 : 1; }
     });
   });
-  if (esito.voci.some(v => v.conta)) esito.voci = esito.voci.filter(v => v.conta !== false);
+  if (esito.voci.some(v => v.conta)) {
+    // scritte sulla busta ma fuori dal netto: buoni pasto, TFR al fondo. Si mostrano a parte, solo se riconosciute
+    esito.fuori = esito.voci.filter(v => v.conta === false && v.id && v.comp > 0).map(({ conta, ...v }) => v);
+    esito.voci = esito.voci.filter(v => v.conta !== false);
+  }
   for (const v of esito.voci) delete v.conta;
   completa(esito, campi);
   esito.livello = livelloNoto(esito.ccnl, livelli); esito.qualifica = lavori.size === 1 ? [...lavori][0] : null;

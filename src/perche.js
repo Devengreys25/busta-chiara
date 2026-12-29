@@ -43,6 +43,7 @@ export const PERCHE = {
   addcom: P('legge', 'La stessa cosa, ma per il Comune. «Acconto» è per quest\'anno, «saldo» per l\'anno scorso.', 'Il Comune è quello giusto, se hai cambiato residenza?'),
   fondopensione: P('tu', 'Hai scelto di mettere soldi in una pensione in più. Spesso, se versi tu, versa qualcosa anche l\'azienda.', 'Se l\'azienda aggiunge la sua parte.', 'Previdenza complementare'),
   sanitaria: P('contratto', 'Il contratto ti iscrive a un fondo che rimborsa visite ed esami. Tanti lo pagano e non sanno di averlo.', 'Registrati sul sito del fondo e guarda cosa ti copre: lo stai già pagando.', 'Assistenza sanitaria integrativa'),
+  tfrfondo: P('legge', 'Quando sei stato assunto hai scelto, o è scattato da solo, di mandare il TFR a un fondo invece che lasciarlo in azienda.', 'Entra nel sito del fondo e guarda che i versamenti ci siano.', 'Previdenza complementare'),
   bilateralecomp: P('contratto', 'Quando l\'azienda non versa all\'ente bilaterale, alcuni contratti le chiedono di dare qualcosa a te.', 'Chiedi se l\'azienda è iscritta all\'ente: da quello dipende se puoi usare i suoi servizi.', 'Ente bilaterale'),
   bilaterale: P('contratto', 'Pochi centesimi o euro per un ente di settore, che offre corsi e a volte rimborsi.', 'Cerca l\'ente della tua provincia: potrebbe avere contributi che nessuno ti ha detto.', 'Enti bilaterali'),
   arrtratt: P('conti', 'Il mese scorso ti avevano dato qualche centesimo in più per arrotondare. Eccolo che torna indietro.', 'Niente. Davvero, puoi ignorarla.'),
