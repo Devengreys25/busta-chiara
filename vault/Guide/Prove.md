@@ -6,6 +6,7 @@
 | `prove/censura.test.js` | 20.000 fogli a caso: escono solo id della lista e numeri |
 | `prove/confronta.test.js` | il confronto: ore, tariffa e somma esatta su tutte le coppie |
 | `prove/posizione.test.js` | il confronto con gli altri: fasce, part-time, conti a mano |
+| `prove/pizza.test.js` | le fette sono larghe quanto le percentuali |
 | `prove/tabelle.test.js` | ogni tabella è completa, sale nel tempo e coincide con i valori delle fonti |
 | `prove/strumenti.test.js` | i sei strumenti contati a mano |
 | `prove/partita-iva.test.js` | forfettario e ordinario contati a mano, il pareggio a ogni reddito |

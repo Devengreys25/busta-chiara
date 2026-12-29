@@ -13,7 +13,7 @@ import { paginaConguaglio, paginaGiusto, paginaOfferte, paginaOraExtra, paginaTf
 import { paginaSemplice } from './pagina-semplice.js';
 import { paginaSimula } from './pagina-simula.js';
 import { disegnaCopia, testoCopia } from './copia.js';
-import { blocco, campoBlu, cento, el, foglio, marca, perc, peso, riga } from './pezzi.js';
+import { blocco, campoBlu, el, foglio, marca, perc, peso, pizza, riga } from './pezzi.js';
 
 const app = document.getElementById('app');
 let s = null, origine = '', situazione = '', vista = 'riassunto';
@@ -37,19 +37,21 @@ async function copiaTesto(testo, b) {
 function inizio(errore) {
   s = null;
   const file = el('input', { type: 'file', accept: 'application/pdf,.pdf', multiple: true, onchange: async e => { const f = [...e.target.files]; if (f.length > 1) apriTanti(f); else if (f[0]) apri(await f[0].arrayBuffer(), 'tuo'); } });
-  const finto = [['netto', 75], ['contributi', 9], ['irpef', 13], ['addizionali', 2], ['altre', 1]].map(([id, n]) => ({ id, euro: n, su100: n }));
+  const finto = [['netto', 75], ['contributi', 9], ['irpef', 16]].map(([id, n]) => ({ id, euro: n, su100: n }));
+  const portata = (titolo, sotto, ids, scegliFile) => riga([titolo, el('small', {}, sotto)], null, voci(ids, scegliFile));
   mostra(
-    campoBlu(el('div', { className: 'barra' }, marca()), el('div', { className: 'intro due-colonne' },
-      el('div', { className: 'intro', style: 'padding-top:0' },
-        el('h1', {}, 'Dove vanno i tuoi soldi?'),
-        el('p', { className: 'frase' }, 'Apri il PDF della busta paga: te la spiego riga per riga, senza farla uscire dal telefono.'),
-        errore && el('p', { role: 'alert' }, errore),
-        el('div', { className: 'azioni' }, el('label', { className: 'scegli primo grande' }, 'Scegli il PDF', file), el('button', { onclick: () => apri(esempio.slice().buffer, 'esempio') }, 'Guarda un esempio'))),
-      cento(finto, 'Esempio inventato. Un quadratino è l\'1% della paga lorda. Tocca una voce per sapere cos\'è.'))),
+    campoBlu(el('div', { className: 'barra' }, marca()), el('div', { className: 'casa' },
+      el('h1', {}, 'Chi si è mangiato la tua paga?'),
+      errore && el('p', { role: 'alert' }, errore),
+      pizza(finto, 'Tranquillo, non è sparita. Tocca una fetta e ti dico chi è stato.', { legenda: false }),
+      el('div', { className: 'azioni' }, el('label', { className: 'scegli primo grande' }, 'Apri la mia busta', file), el('button', { onclick: () => apri(esempio.slice().buffer, 'esempio') }, 'Guarda un esempio')))),
     foglio('affianca',
-      el('div', { className: 'esito' }, elenco('Con il tuo cedolino', ['confronta', 'giusto', 'conguaglio', 'mano'], () => file.click()), elenco('Se cambi lavoro', ['simula', 'offerte', 'uscita', 'piva']), elenco('Per farti un\'idea', ['posizione', 'ora', 'tfr'])),
-      blocco('Il file resta tuo', el('div', { className: 'trama' }, el('div', {},
-        el('p', {}, 'La pagina ha le connessioni bloccate. Per esserne sicuro metti la ', el('b', {}, 'modalità aereo'), ' e poi scegli il file: funziona lo stesso.'),
+      blocco('Il resto del menù', el('div', { className: 'righe menu' },
+        portata('Ho una busta', 'Perché cambia, se è giusta, cosa torna.', ['confronta', 'giusto', 'conguaglio', 'mano'], () => file.click()),
+        portata('Cambio lavoro', 'Offerte, dimissioni, partita IVA.', ['simula', 'offerte', 'uscita', 'piva']),
+        portata('Sono solo curioso', 'Gli altri, gli straordinari, il TFR.', ['posizione', 'ora', 'tfr']))),
+      blocco('La tua busta non esce da qui', el('div', { className: 'trama' }, el('div', {},
+        el('p', {}, 'La pagina ha le connessioni bloccate. Vuoi la prova? Metti la ', el('b', {}, 'modalità aereo'), ' e poi apri il file: funziona lo stesso.'),
         el('p', {}, 'Tiene solo le voci di paga che conosce, con gli importi. Nome, codice fiscale, IBAN e azienda non vengono conservati.')))),
       piede()));
 }
@@ -68,7 +70,8 @@ const STRUMENTI = {
   ora: ['Quanto vale un\'ora in più?', 'Lo straordinario, tolte le tasse.', apriPagina(paginaOraExtra)],
   tfr: ['Quanto TFR ho?', 'In azienda o nel fondo pensione.', apriPagina(paginaTfr)],
 };
-const elenco = (titolo, ids, scegliFile) => blocco(titolo, el('div', { className: 'elenco' }, ids.map(id => { const [n, sotto, fa] = STRUMENTI[id]; return el('button', { className: 'vai', onclick: fa || scegliFile }, el('span', {}, n, el('small', {}, sotto))); })));
+const voci = (ids, scegliFile) => el('div', { className: 'elenco' }, ids.map(id => { const [n, sotto, fa] = STRUMENTI[id]; return el('button', { className: 'vai', onclick: fa || scegliFile }, el('span', {}, n, el('small', {}, sotto))); }));
+const elenco = (titolo, ids) => blocco(titolo, voci(ids));
 async function leggiFile(file) {
   const letti = [];
   for (const f of file) { try { letti.push(leggi(await pezziDaPdf(new Uint8Array(await f.arrayBuffer())))); } catch { /* un file che non si apre non ferma gli altri */ } }
@@ -173,8 +176,8 @@ function vistaRiassunto({ avviso, parti, netto, tot, chiedi, ok }) {
       origine === 'esempio' && el('p', { className: 'tenue' }, 'Esempio: persona, azienda e numeri sono inventati.'),
       avviso && el('p', { role: 'alert' }, avviso),
       el('h1', {}, el('span', { className: 'prima' }, c ? `${mese ? `${/^[ao]/.test(mese) ? 'Ad' : 'A'} ${mese}` : 'Questo mese'} ti arrivano` : 'Il netto'), el('span', { className: 'importo' }, c ? euro(netto) : 'non trovato')),
-      parti && el('p', { className: 'frase' }, `Ne hai guadagnati ${euro(tot)}. ${c ? `Gli altri ${euro(Math.max(0, tot - netto))} non sono spariti: ecco chi li ha presi.` : ''}`)),
-    parti && cento(parti, 'Un quadratino è l\'1% di quello che hai guadagnato. Tocca una voce per sapere cos\'è.', true))),
+      parti && el('p', { className: 'frase' }, `Ne hai guadagnati ${euro(tot)}. ${c ? `Gli altri ${euro(Math.max(0, tot - netto))} non sono spariti: ecco chi se li è mangiati.` : ''}`)),
+    parti && pizza(parti, 'Ogni fetta è una parte di quello che hai guadagnato. Toccala per sapere chi l\'ha presa.', { conImporti: true }))),
   foglio('stretto',
     ignote > 0 && origine !== 'mano' && el('p', { role: 'alert' }, `Ho letto solo una parte del cedolino: non so dirti cosa sono ${euro(ignote)} di trattenute. Il netto e i totali restano validi.`),
     el('div', { className: 'azioni' },
@@ -267,7 +270,7 @@ function spiegazione(voce) {
 function rapporto() {
   const v = s.voci, c = s.campi, t = lato => v.reduce((n, x) => n + x[lato], 0);
   const torna = (lato, k) => c[k] === undefined ? 'totale non trovato' : Math.abs(t(lato) - c[k]) <= 0.05 ? 'torna' : 'non torna';
-  return ['Busta Chiara 0.12', `Contratto: ${s.ccnl || 'codice non trovato'}`, `Righe lette: ${v.length}, capite: ${v.filter(x => x.id).length}`, `Mese trovato: ${s.mese ? 'sì' : 'no'}`,
+  return ['Busta Chiara 0.13', `Contratto: ${s.ccnl || 'codice non trovato'}`, `Righe lette: ${v.length}, capite: ${v.filter(x => x.id).length}`, `Mese trovato: ${s.mese ? 'sì' : 'no'}`,
     `Somma guadagnato: ${torna('comp', 'totComp')}`, `Somma trattenute: ${torna('tratt', 'totTratt')}`,
     `Caselle non trovate: ${CAMPI.filter(k => c[k.id] === undefined).map(k => k.nome).join(', ') || 'nessuna'}`].join('\n');
 }

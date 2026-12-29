@@ -1,24 +1,29 @@
-# L'aspetto: cento quadratini
+# L'aspetto: la paga è una pizza
 
-**Quando:** 29 dicembre 2026, versione 0.7
+**Quando:** 29 dicembre 2026, versione 0.13. Prima c'erano cento quadratini su fondo blu.
 
 ## Il problema
-La prima pagina era un elenco lunghissimo. C'era tutto, ma bisognava cercarlo.
+La prima pagina sembrava una lista di funzioni e i colori non piacevano. Una versione tutta verde e sobria era «troppo professionale». Abbiamo disegnato undici bozze: la pizza ha vinto.
 
 ## Cosa abbiamo scelto
-- **Un'idea sola:** cento quadratini, uno per ogni euro su cento. Sono nel marchio, nella prima schermata, nel riassunto e nell'immagine da condividere. Si toccano e spiegano.
-- **Il blu è la risposta, il foglio sono le prove.** In ogni pagina il campo blu dice la cosa principale in grande.
-- **Quattro viste** al posto di una pagina sola.
-- Un carattere solo, Gabarito, dentro il file: niente richieste in rete.
-- La trama delle buste resta solo dove si parla di dati coperti.
+- **Un'idea sola:** la paga è una pizza e qualcuno ne ha mangiato qualche fetta. Sta nella prima pagina, nel riassunto, nel foglio semplice, nell'immagine da condividere e nell'icona.
+- **È un grafico vero:** ogni fetta è larga quanto la sua percentuale. Le forme stanno in `src/pizza.js`, uguali per pagina e immagini.
+- **Ogni voce ha un gusto:** a te margherita, alla pensione bianca con olive, alle tasse salame, a Regione e Comune formaggi, al resto pesto. Colori diversi anche in chiarezza, non solo in tinta.
+- **La tua fetta sta in basso e non si stacca.** Quelle degli altri sì.
+- **Il campo rosso è la risposta, il foglio color farina sono le prove.**
+- **Il menù:** undici strumenti in tre portate che si aprono. Prima era tutto steso.
+- Un carattere solo, Gabarito, dentro il file.
+
+## Fin dove si scherza
+Si scherza sulla pizza, mai sui soldi che mancano. Nei controlli, nelle domande per l'ufficio paghe e nei casi seri (licenziamento, stipendi non pagati) il tono resta diretto e basta.
 
 ## Da dove vengono le regole
-Dalle indicazioni di [Taste Skill](https://github.com/Leonxlnx/taste-skill) (licenza MIT): farsi capire in tre secondi, un soggetto che domina, etichette vicino ai segni, niente decorazioni. Abbiamo usato il testo; i suoi programmi non sono nel progetto e non sono stati eseguiti.
+Dalle indicazioni di [Taste Skill](https://github.com/Leonxlnx/taste-skill) (licenza MIT): farsi capire in tre secondi, un soggetto che domina, colori presi da un materiale vero, niente decorazioni. Abbiamo usato il testo; i suoi programmi non sono nel progetto e non sono stati eseguiti.
 
 ## Regole pratiche
 - Ogni grafico risponde a una domanda. Le barre partono da zero; se una scala non parte da zero, lo si scrive.
 - Percentuale e importo insieme: la prima si ricorda, il secondo si controlla.
-- Blu contro arancio per ciò che sale e scende: verde e arancio si confondono per chi è daltonico.
-- Una riga che si apre ha sempre la freccia.
+- Ciò che sale è verde scuro, ciò che scende ambra: si distinguono anche per chiarezza.
+- Le fette piccole hanno sempre la loro riga sotto, con nome e importo.
 - Le azioni principali si vedono senza scorrere, anche su un telefono piccolo.
-- Movimento solo all'arrivo dei quadratini, e mai per chi ha chiesto meno animazioni.
+- Movimento solo quando arriva la pizza e quando si stacca una fetta, mai per chi ha chiesto meno animazioni.

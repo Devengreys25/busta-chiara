@@ -1,5 +1,6 @@
 // I mattoni della pagina. Tutto passa da textContent: niente HTML montato a mano.
 import { GRUPPI } from './copia.js';
+import { fette, stacca, versoFuori } from './pizza.js';
 import { euro } from './controlli.js';
 
 // Il simbolo € non va mai a capo da solo.
@@ -14,22 +15,37 @@ export const blocco = (titolo, ...x) => el('section', { className: 'blocco' }, t
 export const riga = (nome, valore, ...x) => el('details', {}, el('summary', {}, el('span', {}, nome), valore), x);
 export const campoBlu = (barra, ...x) => el('header', { className: 'campo-blu' }, el('div', { className: 'dentro' }, barra, x));
 export const foglio = (classe, ...x) => el('div', { className: 'foglio' }, el('div', { className: 'dentro ' + classe }, x));
-export const marca = () => el('span', { className: 'marca' }, el('span', { className: 'segno', ariaHidden: 'true' }, el('i'), el('i'), el('i'), el('i')), 'Busta Chiara');
+// Il marchio: una fetta.
+function fettina() {
+  const S = 'http://www.w3.org/2000/svg', v = document.createElementNS(S, 'svg'); v.setAttribute('viewBox', '0 0 32 32'); v.setAttribute('class', 'segno'); v.setAttribute('aria-hidden', 'true');
+  for (const [d, c] of [['M2 9Q16 0 30 9L28 13Q16 6 4 13Z', '#e2a257'], ['M4.5 12Q16 6 27.500 12L16 31Z', '#f2c14b'], ['M10 14a2.600 2.600 0 1 0 5.200 0a2.600 2.600 0 1 0-5.200 0ZM16 19.500a2.600 2.600 0 1 0 5.200 0a2.600 2.600 0 1 0-5.200 0Z', '#86200f']]) { const p = document.createElementNS(S, 'path'); p.setAttribute('d', d); p.setAttribute('fill', c); v.append(p); }
+  return v;
+}
+export const marca = () => el('span', { className: 'marca' }, fettina(), 'Busta Chiara');
 
-// I cento quadratini: ognuno è un euro su cento. Toccando un gruppo si accende e si spiega.
-export function cento(parti, invito, conImporti) {
-  const vive = parti.filter(p => p.euro > 0 && p.su100 > 0);
-  const spiega = el('p', { className: 'spiega', ariaLive: 'polite' }, invito);
-  const quadri = el('div', { className: 'quadri', role: 'img', ariaLabel: 'Dove va la paga: ' + vive.map(p => `${GRUPPI[p.id].nome} ${p.su100}%`).join(', ') }, vive.flatMap(p => Array.from({ length: p.su100 }, () => el('i', { className: p.id }))));
-  [...quadri.children].forEach((q, n) => { q.style.animationDelay = n * 5 + 'ms'; });
+// La pizza della paga. Si tocca una fetta, la sua etichetta o la riga sotto: si stacca e si spiega.
+export function pizza(parti, invito, { conImporti = false, legenda = true } = {}) {
+  const S = 'http://www.w3.org/2000/svg', vive = parti.filter(p => p.su100 > 0 && p.euro !== 0), dati = fette(vive);
+  const nodo = (t, a, ...f) => { const e = document.createElementNS(S, t); for (const [k, x] of Object.entries(a)) e.setAttribute(k, x); e.append(...f); return e; };
+  const spiega = el('p', { className: 'spiega', ariaLive: 'polite' }, invito), sposta = ([x, y]) => `translate(${x}px,${y}px)`;
   let scelto = null;
-  const gruppi = el('div', { className: 'gruppi' }, vive.map(p => el('button', { type: 'button', ariaPressed: 'false', onclick: e => {
-    scelto = scelto === p.id ? null : p.id;
-    for (const b of gruppi.children) b.ariaPressed = String(b === e.currentTarget && scelto !== null);
-    for (const q of quadri.children) q.classList.toggle('spento', scelto !== null && !q.classList.contains(scelto));
-    spiega.textContent = scelto ? GRUPPI[p.id].spiega : invito;
-  } }, el('i', { className: p.id }), el('span', {}, GRUPPI[p.id].nome, conImporti && el('small', {}, euro(p.euro))), el('b', {}, `${p.su100}%`))));
-  return el('figure', { className: 'cento' }, quadri, gruppi, spiega);
+  const scegli = id => {
+    scelto = scelto === id ? null : id;
+    for (const f of dati) f.nodo.style.transform = sposta(stacca(f, f.id === scelto ? 20 : 9));
+    for (const b of tasti) b.ariaPressed = String(b.dataset.id === scelto);
+    spiega.textContent = scelto ? GRUPPI[scelto].spiega : invito;
+  };
+  const tasto = (id, prop, ...x) => { const b = el('button', { type: 'button', ariaPressed: 'false', onclick: () => scegli(id), ...prop }, x); b.dataset.id = id; return b; };
+  for (const f of dati) { f.nodo = nodo('g', { class: 'fetta' }, ...f.forme.map(s => nodo('path', { d: s.d, fill: s.c }))); f.nodo.style.transform = sposta(stacca(f)); f.nodo.addEventListener('click', () => scegli(f.id)); }
+  const svg = nodo('svg', { viewBox: '-122 -122 244 238', role: 'img', 'aria-label': 'La paga divisa in fette: ' + vive.map(p => `${GRUPPI[p.id].nome} ${p.su100}%`).join(', ') }, nodo('ellipse', { cx: 1.5, cy: 5, rx: 105, ry: 104, class: 'piatto' }), ...dati.map(f => f.nodo));
+  // Cartelli: uno sulla tua fetta, e uno per le due fette più grandi degli altri, distanziati perché non si coprano. Il resto si legge sotto.
+  const altre = dati.filter(f => f.id !== 'netto' && f.su100 >= 5).sort((a, b) => b.su100 - a.su100).slice(0, 2).map(f => ({ f, x: (versoFuori(f, 100)[0] + 122) / 2.44, y: (versoFuori(f, 100)[1] + 122) / 2.38 })).sort((a, b) => a.x - b.x);
+  if (altre.length === 2 && altre[1].x - altre[0].x < 42) { const c = Math.max(39, Math.min(61, (altre[0].x + altre[1].x) / 2)); altre[0].x = c - 21; altre[1].x = c + 21; }
+  const cartello = (f, x, y) => tasto(f.id, { className: f.id === 'netto' ? 'cartello mio' : 'cartello', style: `left:${Math.max(18, Math.min(82, x))}%;top:${Math.max(4, y)}%` }, `${GRUPPI[f.id].nome} ${f.su100}%`);
+  const mia = dati.find(f => f.id === 'netto'), etichette = [...altre.map(a => cartello(a.f, a.x, a.y)), ...(mia ? [cartello(mia, 50, 73)] : [])];
+  const righe = legenda ? vive.map(p => tasto(p.id, {}, el('i', { className: p.id }), el('span', {}, GRUPPI[p.id].nome, conImporti && el('small', {}, euro(p.euro))), el('b', {}, `${p.su100}%`))) : [];
+  const tasti = [...etichette, ...righe];
+  return el('figure', { className: 'pizza' }, el('div', { className: 'tonda' }, svg, etichette), spiega, legenda && el('div', { className: 'gruppi' }, righe));
 }
 
 export const perc = (n, cifre = 1) => n.toLocaleString('it-IT', { maximumFractionDigits: cifre }) + '%';

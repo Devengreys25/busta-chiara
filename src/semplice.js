@@ -2,6 +2,7 @@
 // Non porta nomi, azienda o codici, perché la lettura non li conserva. E dice chiaro che non è un documento ufficiale.
 import { controlla, euro, giroContabile, ogniCento } from './controlli.js';
 import { GRUPPI } from './copia.js';
+import { pizzaSuTela } from './pizza.js';
 import { MESI, PER_ID, RATEI } from './voci.js';
 
 const c2 = n => Math.round(n * 100) / 100;
@@ -37,26 +38,26 @@ export function datiSemplici(s, { nascondi = false } = {}) {
   };
 }
 
-const L = 1240, H = 1754, BLU = '#2234a4', SCURO = '#151b3d', TENUE = '#545c7c', RIGA = '#dde1ee', CHIARO = '#d5dcff';
+const L = 1240, H = 1754, ROSSO = '#bd2f18', SCURO = '#3a140c', TENUE = '#70483c', RIGA = '#ecd9c2', CHIARO = '#fff0dc';
 export function disegnaFoglio(d, aMano) {
   const t = document.createElement('canvas'), k = 4 / 3; t.width = L * k; t.height = H * k;
   const g = t.getContext('2d'); g.scale(k, k);
   const f = (peso, px, colore) => { g.font = `${peso} ${px}px Gabarito,"Segoe UI",system-ui,sans-serif`; if (colore) g.fillStyle = colore; };
   const s = (testo, x, y, destra) => { g.textAlign = destra ? 'right' : 'left'; g.fillText(testo, x, y); };
-  const quadro = (id, x, y, l) => { const c = GRUPPI[id].col; g.beginPath(); g.roundRect(x, y, l, l, l * 0.16); if (c) { g.fillStyle = c; g.fill(); } else { g.strokeStyle = CHIARO; g.lineWidth = 2; g.stroke(); } };
+  const bollo = (id, x, y) => { g.beginPath(); g.arc(x, y, 12, 0, 7); g.fillStyle = '#e2a257'; g.fill(); g.beginPath(); g.arc(x, y, 8, 0, 7); g.fillStyle = GRUPPI[id].col; g.fill(); };
   // accorcia con i puntini solo se non ci sta davvero
   const entro = (testo, largo) => { if (g.measureText(testo).width <= largo) return testo; let x = testo; while (x && g.measureText(x + '…').width > largo) x = x.slice(0, -1); return x.replace(/[\s,.;:]+$/, '') + '…'; };
   g.fillStyle = '#fff'; g.fillRect(0, 0, L, H);
 
   // la risposta
-  g.fillStyle = BLU; g.fillRect(0, 0, L, 520);
+  g.fillStyle = ROSSO; g.fillRect(0, 0, L, 520);
   f(700, 34, CHIARO); s(d.quando, 72, 104);
   f(700, 40, '#fff'); s('Ti arrivano', 72, 196);
-  let px = 128; do { f(800, px); px -= 4; } while (g.measureText(euro(d.netto)).width > 600); g.fillStyle = '#fff'; s(euro(d.netto), 66, 316);
+  let px = 128; do { f(800, px); px -= 4; } while (g.measureText(euro(d.netto)).width > 550); g.fillStyle = '#fff'; s(euro(d.netto), 66, 316);
   f(500, 28, CHIARO); s(`Hai guadagnato ${euro(d.totComp)}`, 72, 390); s(`e ti hanno tolto ${euro(d.totTratt)}.`, 72, 428);
-  let i = 0; for (const p of d.parti) for (let n = 0; n < p.su100; n++, i++) quadro(p.id, 706 + (i % 10) * 27, 84 + Math.floor(i / 10) * 27, 23);
-  d.parti.forEach((p, n) => { const y = 102 + n * 60; quadro(p.id, 1000, y - 16, 18); f(800, 32, '#fff'); s(`${p.su100}%`, 1030, y + 4); f(500, 20, CHIARO); s(GRUPPI[p.id].nome, 1030, y + 26); });
-  f(500, 20, CHIARO); s('Un quadratino è l\'1% di quello che hai guadagnato.', 706, 428);
+  pizzaSuTela(g, d.parti, 836, 248, 150);
+  d.parti.forEach((p, n) => { const y = 102 + n * 60; bollo(p.id, 1012, y - 7); f(800, 32, '#fff'); s(`${p.su100}%`, 1030, y + 4); f(500, 20, CHIARO); s(GRUPPI[p.id].nome, 1030, y + 26); });
+  f(500, 20, CHIARO); s('Ogni fetta è una parte di quello che hai guadagnato.', 686, 462);
 
   // le due colonne
   // poche righe: più aria e spiegazione intera su due righe; tante righe: si stringe

@@ -1,33 +1,31 @@
+import { pizzaSuTela } from './pizza.js';
 // La copia da condividere: nasce da pochi numeri interi e da scritte fisse. Non riceve il cedolino.
 export const GRUPPI = {
-  netto: { nome: 'A te', spiega: 'È quello che arriva sul tuo conto.', col: '#ffffff' },
-  contributi: { nome: 'Pensione', spiega: 'La tua parte di contributi INPS: pensione, malattia, disoccupazione. L\'azienda ne versa altri, che qui non vedi.', col: '#93a8ff' },
-  irpef: { nome: 'Tasse', spiega: 'L\'IRPEF, la tassa sul reddito. Va allo Stato, già con gli sconti che ti spettano.', col: '#ff8b4d' },
-  addizionali: { nome: 'Regione e Comune', spiega: 'Le tasse di dove abiti. Quasi sempre a rate, sul reddito dell\'anno prima.', col: '#ffd257' },
-  altre: { nome: 'Altro', spiega: 'Quote, rate, mensa e altre voci. Le trovi una per una in «Righe».', col: '#66dcc4' },
-  ignote: { nome: 'Non capite', spiega: 'Trattenute di cui non conosco il dettaglio. Non vuol dire che siano sbagliate.', col: null },
+  netto: { nome: 'A te', spiega: 'Questa è tua: arriva sul conto, bella calda.', col: '#d9412a' },
+  contributi: { nome: 'Pensione', spiega: 'Va all\'INPS: pensione, malattia, disoccupazione. È sempre tua, ma te la danno più avanti. L\'azienda ne aggiunge altra, che qui non vedi.', col: '#f4dfb0' },
+  irpef: { nome: 'Tasse', spiega: 'L\'IRPEF, la tassa sul reddito. Va allo Stato, già con gli sconti che ti spettano.', col: '#86200f' },
+  addizionali: { nome: 'Regione e Comune', spiega: 'Il pezzetto di dove abiti. Quasi sempre a rate, sul reddito dell\'anno prima.', col: '#f2c14b' },
+  altre: { nome: 'Altro', spiega: 'Quote, rate, mensa e altre voci. Le trovi una per una in «Righe».', col: '#4d8a4b' },
+  ignote: { nome: 'Non capite', spiega: 'Trattenute di cui non conosco il dettaglio. Non vuol dire che siano sbagliate.', col: '#9a8674' },
 };
 const solo = cento => cento.map(p => ({ id: p.id, q: Math.round(p.su100) })).filter(p => GRUPPI[p.id] && p.q > 0);
 
 export function testoCopia(cento) {
-  return ['Dove va la mia paga:', ...solo(cento).map(p => `${p.q}% ${GRUPPI[p.id].nome}`)].join('\n');
+  return ['Chi si è mangiato la mia paga:', ...solo(cento).map(p => `${p.q}% ${GRUPPI[p.id].nome}`)].join('\n');
 }
 export function disegnaCopia(cento) {
-  const dati = solo(cento), t = document.createElement('canvas');
-  t.width = 1080; t.height = 1160;
+  const dati = solo(cento), t = document.createElement('canvas'), righe = Math.ceil(dati.length / 2);
+  t.width = 1080; t.height = 1130 + righe * 116;
   t.setAttribute('role', 'img'); t.setAttribute('aria-label', testoCopia(cento));
   const g = t.getContext('2d'), f = (peso, px) => { g.font = `${peso} ${px}px Gabarito,"Segoe UI",system-ui,sans-serif`; };
-  const quadro = (id, x, y, l) => { const c = GRUPPI[id].col; g.beginPath(); g.roundRect(x, y, l, l, l * .16); if (c) { g.fillStyle = c; g.fill(); } else { g.strokeStyle = '#d5dcff'; g.lineWidth = 4; g.stroke(); } };
-  g.fillStyle = '#2234a4'; g.fillRect(0, 0, 1080, 1160);
-  g.fillStyle = '#fff'; f(800, 104); g.fillText('Dove va', 72, 160); g.fillText('la mia paga', 72, 262);
-  let i = 0;
-  for (const p of dati) for (let k = 0; k < p.q; k++, i++) quadro(p.id, 72 + (i % 10) * 60, 350 + Math.floor(i / 10) * 60, 52);
-  let y = 352;
-  for (const p of dati) {
-    quadro(p.id, 696, y + 8, 38);
-    g.fillStyle = '#fff'; f(800, 68); g.fillText(`${p.q}%`, 750, y + 50);
-    g.fillStyle = '#d5dcff'; f(500, 34); g.fillText(GRUPPI[p.id].nome, 750, y + 90); y += 118;
-  }
-  g.fillStyle = '#d5dcff'; f(500, 38); g.fillText('Fatto con Busta Chiara', 72, 1080);
+  g.fillStyle = '#bd2f18'; g.fillRect(0, 0, t.width, t.height);
+  g.fillStyle = '#fff6e3'; f(800, 104); g.fillText('Chi si è mangiato', 72, 160); g.fillText('la mia paga?', 72, 262);
+  pizzaSuTela(g, dati.map(p => ({ id: p.id, su100: p.q })), 540, 680, 330);
+  dati.forEach((p, i) => {
+    const x = 72 + (i % 2) * 490, y = 1140 + Math.floor(i / 2) * 116;
+    g.beginPath(); g.arc(x + 20, y - 18, 20, 0, 7); g.fillStyle = '#e2a257'; g.fill(); g.beginPath(); g.arc(x + 20, y - 18, 14, 0, 7); g.fillStyle = GRUPPI[p.id].col; g.fill();
+    g.fillStyle = '#fff6e3'; f(800, 62); g.fillText(`${p.q}%`, x + 60, y); f(500, 32); g.fillText(GRUPPI[p.id].nome, x + 60, y + 40);
+  });
+  f(500, 34); g.textAlign = 'right'; g.fillText('Busta Chiara', 1008, t.height - 40);
   return t;
 }

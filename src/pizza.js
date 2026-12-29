@@ -1,0 +1,65 @@
+// La paga è una pizza: ogni fetta è larga quanto la sua percentuale, e ogni voce ha il suo gusto.
+// Qui si calcolano solo le forme, uguali per la pagina (SVG) e per le immagini (canvas).
+export const GUSTI = {
+  netto: ['#d9412a', '#a82612'], contributi: ['#f4dfb0', '#d3ae6a'], irpef: ['#86200f', '#5f1509'],
+  addizionali: ['#f2c14b', '#c98f25'], altre: ['#4d8a4b', '#336634'], ignote: ['#9a8674', '#736151'],
+};
+const CROSTA = ['#c47a33', '#e2a257', '#b0662a'];
+const n1 = n => Math.round(n * 10) / 10;
+const punto = (r, a) => { const t = (a - 90) * Math.PI / 180; return [r * Math.cos(t), r * Math.sin(t)]; };
+const cerchio = (x, y, r) => `M${n1(x - r)} ${n1(y)}a${n1(r)} ${n1(r)} 0 1 0 ${n1(2 * r)} 0a${n1(r)} ${n1(r)} 0 1 0 ${n1(-2 * r)} 0Z`;
+function spicchio(r, a, b) {
+  if (b - a > 359.9) return cerchio(0, 0, r);
+  const [x, y] = punto(r, a), [X, Y] = punto(r, b);
+  return `M0 0L${n1(x)} ${n1(y)}A${r} ${r} 0 ${b - a > 180 ? 1 : 0} 1 ${n1(X)} ${n1(Y)}Z`;
+}
+function foglia(x, y, l, giro) {
+  const c = Math.cos(giro), s = Math.sin(giro), p = (u, v) => `${n1(x + u * c - v * s)} ${n1(y + u * s + v * c)}`;
+  return [`M${p(-l, 0)}C${p(-l * 0.5, -l * 0.75)} ${p(l * 0.55, -l * 0.7)} ${p(l, 0)}C${p(l * 0.55, l * 0.62)} ${p(-l * 0.5, l * 0.68)} ${p(-l, 0)}Z`, `M${p(-l, 0)}C${p(-l * 0.5, -l * 0.75)} ${p(l * 0.55, -l * 0.7)} ${p(l, 0)}Z`];
+}
+
+// parti: [{ id, su100 }]. «A te» sta in basso, le fette degli altri in alto. Il caso è finto: stessi dati, stessa pizza.
+export function fette(parti) {
+  const vive = parti.filter(p => GUSTI[p.id] && p.su100 > 0), tot = vive.reduce((t, p) => t + p.su100, 0) || 1;
+  let seme = 7; const caso = (a, b) => { seme = (seme * 16807) % 2147483647; return a + (b - a) * seme / 2147483647; };
+  const mia = vive.find(p => p.id === 'netto')?.su100 || 0;
+  let a = 180 + mia / tot * 180;
+  if (!mia) a = 0;
+  const ordine = [...vive.filter(p => p.id !== 'netto'), ...vive.filter(p => p.id === 'netto')];
+  return ordine.map(({ id, su100 }) => {
+    const da = a, fa = da + su100 / tot * 360, largo = fa - da, [base, bordo] = GUSTI[id], forme = [], posti = [];
+    a = fa;
+    const metti = (d, c) => forme.push({ d, c });
+    metti(spicchio(100, da, fa), CROSTA[0]); metti(spicchio(97.5, da, fa), CROSTA[1]); metti(spicchio(85.5, da, fa), bordo); metti(spicchio(83.5, da, fa), base);
+    for (let i = 0; i < Math.floor(largo / 11); i++) { const [x, y] = punto(caso(88.5, 95), caso(da + 2, fa - 2)); metti(cerchio(x, y, caso(1, 2.2)), CROSTA[2]); }
+    const posto = m => { for (let i = 0; i < 200; i++) {
+      const r = caso(Math.min(24, 14 + m), 81 - m), marg = r > m + 2 ? Math.asin((m + 2) / r) * 180 / Math.PI : 90;
+      if (largo < 359 && largo <= 2 * marg) continue;
+      const [x, y] = punto(r, largo > 359 ? caso(0, 360) : caso(da + marg, fa - marg));
+      if (posti.every(([u, v, n]) => Math.hypot(x - u, y - v) > m + n + 1.5)) { posti.push([x, y, m]); return [x, y]; }
+    } return null; };
+    const spargi = (quanti, m, fai) => { for (let i = 0; i < quanti; i++) { const p = posto(m); if (p) fai(...p); } };
+    const grande = largo > 60, k = largo / 360;
+    if (id === 'netto') {
+      spargi(Math.max(1, Math.round(17 * k)), grande ? 11 : 7, (x, y) => {
+        const m = grande ? 11 : 7, pp = Array.from({ length: 9 }, (_, j) => { const r = m * caso(0.84, 1.06), t = j * 2 * Math.PI / 9; return [x + r * Math.cos(t), y + r * Math.sin(t)]; });
+        const blob = dy => { let d = ''; pp.forEach((q, j) => { const s = pp[(j + 1) % 9], t = pp[(j + 2) % 9]; if (!j) d = `M${n1((q[0] + s[0]) / 2)} ${n1((q[1] + s[1]) / 2 + dy)}`; d += `Q${n1(s[0])} ${n1(s[1] + dy)} ${n1((s[0] + t[0]) / 2)} ${n1((s[1] + t[1]) / 2 + dy)}`; }); return d + 'Z'; };
+        metti(blob(1.6), '#f0d3a4'); metti(blob(0), '#fff6e3');
+      });
+      spargi(Math.max(1, Math.round(9 * k)), 8, (x, y) => { const [d, s] = foglia(x, y, 9.5, caso(0, 6)); metti(d, '#2c6b38'); metti(s, '#43894c'); });
+    } else if (id === 'contributi') spargi(Math.max(1, Math.round(34 * k)), 5, (x, y) => { metti(cerchio(x, y, 5), '#3b2430'); metti(cerchio(x, y, 2), '#b9543c'); });
+    else if (id === 'irpef') spargi(Math.max(1, Math.round(26 * k)), 8, (x, y) => { metti(cerchio(x, y, 8), '#c14a35'); metti(cerchio(x, y, 6.8), '#de6f58'); for (const [u, v] of [[-3, -1], [2.5, -3], [1, 3]]) metti(cerchio(x + u, y + v, 1.1), '#f6b7a4'); });
+    else spargi(Math.max(1, Math.round(40 * k)), 2.4, (x, y) => metti(cerchio(x, y, 2.4), id === 'ignote' ? '#4f4137' : '#fff0c2'));
+    return { id, su100, medio: (da + fa) / 2, largo, forme };
+  });
+}
+// Di quanto si stacca una fetta, verso fuori. Quella tua resta al suo posto.
+export const stacca = (f, quanto = 9) => (f.id === 'netto' || f.largo > 359 ? [0, 0] : punto(quanto, f.medio).map(n1));
+export const versoFuori = (f, r) => punto(r, f.medio);
+
+export function pizzaSuTela(g, parti, x, y, raggio) {
+  const k = raggio / 100; g.save(); g.translate(x, y); g.scale(k, k);
+  g.fillStyle = 'rgba(60,12,4,.42)'; g.fill(new Path2D(cerchio(1.5, 5, 104)));
+  for (const f of fette(parti)) { const [u, v] = stacca(f); g.save(); g.translate(u, v); for (const s of f.forme) { g.fillStyle = s.c; g.fill(new Path2D(s.d)); } g.restore(); }
+  g.restore();
+}

@@ -17,7 +17,7 @@ PDF → pdf.js        pezzi di testo con posizione
 | Condividere | `src/copia.js` |
 
 ## Le quattro viste
-- **Riassunto**: quanto arriva, i cento quadratini, cosa fare dopo, ferie, copia da condividere, cosa non è stato tenuto.
+- **Riassunto**: quanto arriva, la pizza, cosa fare dopo, ferie, copia da condividere, cosa non è stato tenuto.
 - **Righe**: guadagnato e tolto, voce per voce, più le parole difficili.
 - **Controlli**: prima le cose da chiedere, poi quello che torna, poi quello che non si può sapere, poi i numeri da correggere.
 - **Contratto**: il CCNL, la situazione della persona, il simulatore.

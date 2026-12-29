@@ -1,6 +1,6 @@
 # Il cedolino rifatto semplice
 
-Un foglio A4 con quello che conta: quanto arriva, i cento quadratini, guadagnato, tolto, ferie, cose da chiedere. Si salva in PDF o come immagine.
+Un foglio A4 con quello che conta: quanto arriva, la pizza, guadagnato, tolto, ferie, cose da chiedere. Si salva in PDF o come immagine.
 
 ## I conti
 - Le righe fanno **sempre** i totali. Quello che non torna compare come «Il resto, che non ho letto».
