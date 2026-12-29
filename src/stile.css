@@ -64,6 +64,17 @@ button:active,.scegli:active{transform:translateY(1px)}
 .netto{background:var(--netto)}.contributi{background:var(--contributi)}.irpef{background:var(--irpef)}.addizionali{background:var(--addizionali)}.altre{background:var(--altre)}.ignote{background:var(--ignote)}
 .menu>details>summary{min-height:4.6rem}.menu>details>summary>span:first-child{font-size:1.35rem;font-weight:700}.menu summary small{display:block;font-weight:400;margin-top:.1rem}.menu .elenco{border-top:0}.menu .elenco .vai:last-child{border-bottom:0}
 
+/* scelte a un tocco, passi e cursore */
+.scelte{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:.4rem}.scelte button{padding:.6rem .3rem}.scelte [aria-pressed=true]{background:var(--blu);color:var(--blu-t)}
+.verdetto-grande{font-size:1.9rem;font-weight:800;line-height:1.08;letter-spacing:-.02em;margin-top:.6rem}
+.domani{min-height:9.6rem}.grande-numero{display:block;font-size:4rem;line-height:1;font-weight:800;letter-spacing:-.035em;margin:.2rem 0 .4rem;font-variant-numeric:tabular-nums}
+input[type=range]{appearance:none;width:100%;height:3rem;margin:0;background:none;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:.8rem;border-radius:.4rem;background:linear-gradient(90deg,var(--blu) var(--fatto,0%),var(--riga) var(--fatto,0%))}
+input[type=range]::-moz-range-track{height:.8rem;border-radius:.4rem;background:linear-gradient(90deg,var(--blu) var(--fatto,0%),var(--riga) var(--fatto,0%))}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:2.2rem;height:2.2rem;margin-top:-.7rem;border-radius:50%;background:var(--blu);border:.3rem solid var(--foglio);box-shadow:0 0 0 2px var(--blu)}
+input[type=range]::-moz-range-thumb{width:1.6rem;height:1.6rem;border-radius:50%;background:var(--blu);border:.3rem solid var(--foglio);box-shadow:0 0 0 2px var(--blu)}
+.passo{display:grid;grid-template-columns:1fr 3.2rem 3.2rem;gap:.5rem;align-items:center;padding:.4rem 0}.passo span{color:var(--tenue)}.passo b{display:block;color:var(--inchiostro);font-size:1.15rem}.passo button{font-size:1.5rem;padding:0;min-height:3.2rem}.passo button:disabled{opacity:.35;cursor:default}
+
 /* foglio */
 .foglio{padding-block:1.9rem 7rem}
 .foglio>.dentro{display:grid;gap:2.7rem}

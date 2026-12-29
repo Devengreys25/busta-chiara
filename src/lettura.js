@@ -51,6 +51,15 @@ const TOTALI = ['totComp', 'totTratt', 'netto'];
 const UNITA = /^(?:giorni|ore|gg|hh|h|mese|mesi|nr|n|km)$/;
 
 // «* * F02010 IRPEF lorda» → «IRPEF lorda»
+// Il livello esce solo se è uno di quelli della tabella del contratto riconosciuto; la qualifica solo se è una di queste.
+const LAVORI = [['impiegato', /^(?:qualifica )?(?:impiegat[oaie]|quadr[oi])$/], ['operaio', /^(?:qualifica )?operai[oae]?$/], ['apprendista', /^(?:qualifica )?apprendist[aie]$/]];
+const ROMANI = { i: '1', ii: '2', iii: '3', iv: '4', v: '5', vi: '6', vii: '7', viii: '8' };
+const chiaveLivello = t => { const n = norma(t).replace(/\b(?:livello|liv|categoria|cat)\b/g, '').replace(/\bsuper\b/g, 's').replace(/\bjunior\b/g, 'j').replace(/\bquadro\b/g, 'q').trim(); return (ROMANI[n] || n).replace(/ /g, ''); };
+function livelloNoto(ccnl, visti) {
+  const p = CONTRATTI[ccnl]?.paghe; if (!p) return null;
+  const trovati = new Set(visti.map(t => p.ordine.find(l => chiaveLivello(l) === chiaveLivello(t))).filter(Boolean));
+  return trovati.size === 1 ? [...trovati][0] : null;
+}
 const senzaCodice = t => t.replace(/^[*\s]+/, '').replace(/^[A-Z]{0,3}\d{3,6} +(?=\D)/, '');
 
 // Quanto due pezzi devono essere alla stessa altezza dipende dal modulo: si prova, e vince la lettura in cui i conti tornano.
@@ -68,8 +77,8 @@ export function leggi(pezzi) {
 
 function leggiCon(pezzi, tolleranza) {
   const righe = inRighe(pezzi, tolleranza);
-  const esito = { mese: null, anno: null, ccnl: null, agenzia: false, finora: null, ratei: [], ore: false, voci: [], campi: {} };
-  const campi = {}, annuale = {};
+  const esito = { mese: null, anno: null, ccnl: null, agenzia: false, livello: null, qualifica: null, finora: null, ratei: [], ore: false, voci: [], campi: {} };
+  const campi = {}, annuale = {}, livelli = [], lavori = new Set();
   let colonne = null, pagina = 0, pezziUsati = 0;
   for (const r of righe) if (annuale[r.pag] === undefined && r.celle.some(c => ANNUALE.test(norma(c.t)))) annuale[r.pag] = r.y + 8;
 
@@ -90,6 +99,15 @@ function leggiCon(pezzi, tolleranza) {
     for (const c of r.celle) for (const p of c.t.split(/[^A-Za-z0-9]+/)) if (Object.hasOwn(CONTRATTI, p)) {
       if (AGENZIE.includes(p)) { esito.agenzia = true; esito.ccnl ??= p; } else if (utilizzatrice || !esito.ccnl || AGENZIE.includes(esito.ccnl)) esito.ccnl = p;
     }
+    r.celle.forEach((c, j) => {
+      const n = norma(c.t); for (const [id, re] of LAVORI) if (re.test(n)) lavori.add(id);
+      const m = c.t.match(/\b(?:livello|liv\.?|categoria)\s*:?\s*([0-9IVX]{1,4}|[A-Z][0-9]?|[0-9][A-Z])[°ª]?((?:\s+(?:super|plus|bis|junior))?)(?=$|[\s,;-])/i) || c.t.match(/^([0-9IVX]{1,4})[°ª]?\s*livello((?:\s+(?:super|bis|junior))?)$/i);
+      if (m) livelli.push(m[1] + m[2]);
+      else if (/^(?:livello|liv|categoria|inquadramento|livello inquadramento)$/.test(n)) for (let k = i; k < righe.length && righe[k].pag === r.pag && r.y - righe[k].y < 20; k++) {
+        const sotto = k === i ? r.celle[j + 1] : righe[k].celle.find(d => d.x0 < c.x1 + 12 && d.x1 > c.x0 - 12);
+        if (sotto && sotto.t.length <= 12) livelli.push(sotto.t);
+      }
+    });
     const rateo = unRateo(r); if (rateo) { esito.ratei.push(rateo); pezziUsati += 5; colonne = null; return; }
     if (r.celle.some(c => c.t.trim() === 'H')) esito.ore = true;
     // caselle: il numero è subito a destra, oppure subito sotto e prima della casella accanto
@@ -132,6 +150,7 @@ function leggiCon(pezzi, tolleranza) {
     });
   });
   completa(esito, campi);
+  esito.livello = livelloNoto(esito.ccnl, livelli); esito.qualifica = lavori.size === 1 ? [...lavori][0] : null;
   esito.coperti = contaCoperti(righe, pezziUsati);
   return esito;
 }

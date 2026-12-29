@@ -13,7 +13,7 @@ const uno = a => a[caso(a.length)];
 const PAROLE = ['Premio', 'Ferie', 'Netto', 'Stipendio', 'Mario', 'Contributi IVS', 'Quota sindacale', 'De Rossi', 'IT60X0542811101000000123456', 'RSSMRA80A01H501U', 'Totale competenze', 'Via Roma 3', '00123', '1.234,56', '01/01/1980', 'IRPEF', 'CCNL H011', 'H0119', 'constructor', 'CNEL V212', 'FERIE : Matur. 1,000 Goduto 1,000 Saldo 2,000', 'Mario : Matur. 1,000 Goduto Saldo 2,000', 'Ottobre', '2026', 'mario@example.it', '333 1234567', 'Novembre 2026', 'Competenze', 'Trattenute', 'Imponibile INPS'];
 
 function soloPermesso(o) {
-  const chiavi = new Set(['agenzia', 'finora', 'ratei', 'ore', 'ccnl', 'mese', 'anno', 'voci', 'campi', 'coperti']);
+  const chiavi = new Set(['agenzia', 'finora', 'ratei', 'ore', 'ccnl', 'mese', 'anno', 'voci', 'campi', 'coperti', 'livello', 'qualifica']);
   for (const k of Object.keys(o)) assert.ok(chiavi.has(k), k);
   for (const v of o.voci) for (const [k, x] of Object.entries(v)) {
     if (k === 'id') assert.ok(x === null || PER_ID[x], 'id sconosciuto: ' + x);
@@ -24,6 +24,7 @@ function soloPermesso(o) {
   assert.equal(typeof o.agenzia, 'boolean'); assert.equal(typeof o.ore, 'boolean'); assert.ok(o.finora === null || typeof o.finora === 'number');
   for (const x of o.ratei) for (const [k, v] of Object.entries(x)) k === 'id' ? assert.ok(RATEI.some(r => r.id === v)) : assert.equal(typeof v, 'number');
   assert.ok(o.ccnl === null || Object.hasOwn(CONTRATTI, o.ccnl));
+  assert.ok(o.livello === null || CONTRATTI[o.ccnl]?.paghe?.ordine.includes(o.livello), 'livello fuori tabella'); assert.ok([null, 'impiegato', 'operaio', 'apprendista'].includes(o.qualifica));
   assert.ok(o.mese === null || Number.isInteger(o.mese));
   assert.ok(o.anno === null || Number.isInteger(o.anno));
 }
@@ -47,6 +48,14 @@ test('nessuna voce resta senza perché', () => {
   assert.deepEqual(Object.keys(PERCHE).sort(), VOCI.map(v => v.id).sort());
   for (const [id, p] of Object.entries(PERCHE)) { assert.ok(CHI[p.chi], id); assert.ok(p.perche && p.controlla, id); if (p.chi === 'contratto') assert.ok(p.cerca, id + ': che capitolo cerco?'); }
   for (const c of Object.values(CONTRATTI)) for (const id of Object.keys(c.articoli || {})) assert.ok(PER_ID[id], id);
+});
+test('livello e qualifica: solo se noti, e nel dubbio niente', () => {
+  const foglio = (...righe) => leggi(righe.map((t, i) => ({ t, x: 40, y: 700 - i * 14, w: t.length * 5, h: 8, pag: 1 })));
+  const l = (...r) => { const o = foglio(...r); soloPermesso(o); return [o.livello, o.qualifica]; };
+  assert.deepEqual(l('CCNL H011', 'Livello 4', 'Impiegato'), ['4', 'impiegato']); assert.deepEqual(l('CCNL H011', 'Livello IV'), ['4', null]); assert.deepEqual(l('CCNL C011', 'Livello C3', 'Operai'), ['C3', 'operaio']);
+  assert.deepEqual(l('CCNL I100', 'Livello 3 Super'), ['3S', null]); assert.deepEqual(l('CCNL C011', 'Livello 4'), [null, null], 'non è un livello di quel contratto');
+  assert.deepEqual(l('CCNL H011', 'Livello 4', 'Livello 3'), [null, null], 'due livelli diversi: non scelgo'); assert.deepEqual(l('Livello 4', 'Operaio Mario', 'LIVELLO ROSSI'), [null, null]);
+  assert.deepEqual(l('CCNL H011', 'Impiegato', 'Operaio'), [null, null]);
 });
 test('trattenute non lette: si dicono, non diventano «altre»', () => {
   const x = ogniCento({ campi: { totComp: 3000, totTratt: 1000, netto: 2000 }, voci: [] });

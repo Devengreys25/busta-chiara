@@ -13,6 +13,7 @@ Apri il PDF della busta paga e la pagina ti dice:
 - **che busta aspettarti**: dal livello o dalla RAL a un anno di buste, con scatti di anzianità, cambio di livello e aumenti già firmati (per ora CCNL Commercio e Autostrade).
 - **il tuo cedolino rifatto semplice**: un foglio A4 chiaro, in PDF o immagine, senza nome né azienda;
 - **se conviene la partita IVA**: quanto fatturare per stare come da dipendente, contando TFR e pensione;
+- **la tua RAL**, stimata dalla busta, con il confronto con chi ha la tua età e un cursore per scatti e livelli;
 - **più contratti**: minimi di 13 CCNL, dai metalmeccanici ai bar; per gli altri scrivi tu il minimo e funziona tutto;
 - **mi pagano il giusto**, quanto torna a fine anno, quale offerta vale di più, cosa spetta se vai via, quanto vale un'ora in più, quanto TFR hai;
 - **a che punto sei**: rispetto a chi ha la tua età (dati Istat) e nella scala del tuo contratto.

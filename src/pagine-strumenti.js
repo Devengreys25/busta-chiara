@@ -31,6 +31,7 @@ export function paginaGiusto({ barra, piede, s, copia }) {
   const paghe = CONTRATTI[s?.ccnl]?.paghe;
   Object.assign(G, { quando: s?.mese && s.anno ? `${s.anno}-${String(s.mese).padStart(2, '0')}-01` : oggi(), nota: '' });
   if (paghe && G.ccnl !== s.ccnl) Object.assign(G, { ccnl: s.ccnl, livello: paghe.solito });
+  if (paghe && s.livello) G.livello = s.livello;
   if (s?.ccnl && !paghe) Object.assign(G, { ccnl: A_MANO, livello: 'mio' });
   if (paghe) {
     const ora = s.ore && s.voci.find(v => v.id === 'paga' && v.base > 0), fisse = s.voci.filter(v => ['paga', 'contingenza', 'edr', 'superminimo', 'scatti'].includes(v.id)).reduce((t, v) => t + v.comp, 0);
@@ -106,6 +107,7 @@ export function paginaUscita({ barra, piede, s, dato }) {
   U.data ||= oggi(); if (dato?.ral) U.ral = String(Math.round(dato.ral));
   const paghe = CONTRATTI[s?.ccnl]?.paghe;
   if (paghe) { if (U.ccnl !== s.ccnl) U.livello = paghe.solito; U.ccnl = s.ccnl; U.mensilita = paghe.mensilita; }
+  if (paghe && s.livello) U.livello = s.livello;
   if (s?.ore && s.ratei?.length) U.ferie = String(Math.max(0, Math.round(s.ratei.reduce((t, r) => t + r.saldo, 0))));
   return strumento(barra, piede, U, c => { const x = CONTRATTI[U.ccnl]?.paghe, coi = x?.preavviso; return [
     c.scelta('Come finisce?', 'caso', [['dimissioni', 'Mi dimetto'], ['scadenza', 'Scade il contratto a termine'], ['licenziamento', 'Mi licenziano'], ['causa', 'Mi dimetto per giusta causa']], 'Giusta causa vuol dire un motivo grave, per esempio stipendi non pagati. Fatti aiutare prima.', true),

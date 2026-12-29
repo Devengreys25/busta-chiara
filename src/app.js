@@ -11,6 +11,8 @@ import { paginaPartitaIva } from './pagina-partita-iva.js';
 import { paginaPosizione } from './pagina-posizione.js';
 import { paginaConguaglio, paginaGiusto, paginaOfferte, paginaOraExtra, paginaTfr, paginaUscita } from './pagine-strumenti.js';
 import { paginaSemplice } from './pagina-semplice.js';
+import { paginaStipendio } from './pagina-stipendio.js';
+import { ralDaBusta } from './stipendio.js';
 import { paginaSimula } from './pagina-simula.js';
 import { disegnaCopia, testoCopia } from './copia.js';
 import { blocco, campoBlu, el, foglio, marca, perc, peso, pizza, riga } from './pezzi.js';
@@ -71,19 +73,20 @@ const STRUMENTI = {
   tfr: ['Quanto TFR ho?', 'In azienda o nel fondo pensione.', apriPagina(paginaTfr)],
 };
 const voci = (ids, scegliFile) => el('div', { className: 'elenco' }, ids.map(id => { const [n, sotto, fa] = STRUMENTI[id]; return el('button', { className: 'vai', onclick: fa || scegliFile }, el('span', {}, n, el('small', {}, sotto))); }));
+const stipendio = () => { entra(); mostra(paginaStipendio({ barra, piede, s, simula, indietro: () => apriRisultato() })); scrollTo(0, 0); };
 const elenco = (titolo, ids) => blocco(titolo, voci(ids));
 async function leggiFile(file) {
   const letti = [];
   for (const f of file) { try { letti.push(leggi(await pezziDaPdf(new Uint8Array(await f.arrayBuffer())))); } catch { /* un file che non si apre non ferma gli altri */ } }
   return letti;
 }
-const simula = () => { entra(); mostra(paginaSimula(barra, piede, s?.ccnl, posiziona, piva)); scrollTo(0, 0); };
+const simula = () => { entra(); mostra(paginaSimula(barra, piede, s?.ccnl, posiziona, piva, s?.livello)); scrollTo(0, 0); };
 const posiziona = dato => { entra(); mostra(paginaPosizione(barra, piede, dato?.ral ? dato : dalCedolino())); scrollTo(0, 0); };
 const piva = dato => { entra(); mostra(paginaPartitaIva(barra, piede, dato?.ral ? dato : dalCedolino())); scrollTo(0, 0); };
-// Se la paga è a ore e il contratto è noto, il lordo annuo si ricava dalla tariffa: 40 ore per 52 settimane, più le mensilità in più.
+// Gli altri strumenti partono dalla stessa stima.
 function dalCedolino() {
-  const p = CONTRATTI[s?.ccnl]?.paghe, v = s?.ore && s.voci.find(x => x.id === 'paga' && x.ore > 0 && x.base > 0);
-  return p && v ? { ral: v.base * (p.ore || 40) * 52 / 12 * p.mensilita, nota: 'Stimato dalla tariffa oraria del tuo cedolino, a tempo pieno. Correggilo se non torna.' } : null;
+  const r = ralDaBusta(s);
+  return r && r.modo !== 'lordo' ? { ral: r.ral, apprendista: s.qualifica === 'apprendista', nota: 'Stimato dalla tua busta. Correggilo se non torna.' } : null;
 }
 const piede = () => el('p', { className: 'tenue' }, 'Prototipo con le regole 2026 per i dipendenti privati. Aiuta a capire, non sostituisce un consulente del lavoro, un CAF o un sindacato. ', el('a', { href: 'https://github.com/Devengreys25/busta-chiara', target: '_blank', rel: 'noopener noreferrer' }, 'Il codice è pubblico'), '.');
 
@@ -170,7 +173,7 @@ function risultato(avviso) {
 const testa = (titolo, frase) => campoBlu(barra(), el('div', { className: 'intro' }, el('h1', {}, titolo), frase && el('p', { className: 'frase' }, frase)));
 
 function vistaRiassunto({ avviso, parti, netto, tot, chiedi, ok }) {
-  const mese = s.mese ? MESI[s.mese - 1] : '', c = Number.isFinite(netto), ignote = parti?.find(p => p.id === 'ignote')?.euro || 0;
+  const ral = ralDaBusta(s), mese = s.mese ? MESI[s.mese - 1] : '', c = Number.isFinite(netto), ignote = parti?.find(p => p.id === 'ignote')?.euro || 0;
   return [campoBlu(barra(), el('div', { className: 'intro due-colonne' },
     el('div', { className: 'intro', style: 'padding-top:0' },
       origine === 'esempio' && el('p', { className: 'tenue' }, 'Esempio: persona, azienda e numeri sono inventati.'),
@@ -185,7 +188,7 @@ function vistaRiassunto({ avviso, parti, netto, tot, chiedi, ok }) {
         : ok.length > 0 && el('button', { className: 'vai', onclick: () => vaiA('controlli') }, el('span', {}, 'I conti tornano', el('small', {}, `${ok.length} controlli fatti, spiegati uno per uno.`))),
       parti && c && el('button', { className: 'vai', onclick: () => { mostra(paginaSemplice(barra, piede, s, origine === 'mano', () => apriRisultato())); scrollTo(0, 0); } }, el('span', {}, 'Rifammelo semplice', el('small', {}, 'Un foglio chiaro da salvare in PDF.'))),
       el('button', { className: 'vai', onclick: () => vaiA('righe') }, el('span', {}, 'Le righe, una per una', el('small', {}, 'Cos\'è, perché c\'è, chi l\'ha deciso.'))),
-      el('button', { className: 'vai', onclick: () => posiziona() }, el('span', {}, 'A che punto sei?', el('small', {}, 'Rispetto a chi ha la tua età e un lavoro simile.'))),
+      ral && el('button', { className: 'vai', onclick: stipendio }, el('span', {}, `La tua RAL è circa ${(Math.round(ral.ral / 100) * 100).toLocaleString('it-IT', { useGrouping: 'always' })} €`, el('small', {}, 'Confrontala con gli altri e guarda quanto salirà.'))),
       s.mese && c && origine === 'tuo' && el('label', { className: 'scegli vai' }, el('span', {}, 'Perché è cambiato? Confronta un altro mese', el('small', {}, 'Scegli il PDF di un mese diverso.')), el('input', { type: 'file', accept: 'application/pdf,.pdf', multiple: true, onchange: e => apriTanti([...e.target.files], [s]) }))),
     accumuli(), parti && condividi(parti), s.coperti && copertura(), piede())];
 }
@@ -270,7 +273,7 @@ function spiegazione(voce) {
 function rapporto() {
   const v = s.voci, c = s.campi, t = lato => v.reduce((n, x) => n + x[lato], 0);
   const torna = (lato, k) => c[k] === undefined ? 'totale non trovato' : Math.abs(t(lato) - c[k]) <= 0.05 ? 'torna' : 'non torna';
-  return ['Busta Chiara 0.13', `Contratto: ${s.ccnl || 'codice non trovato'}`, `Righe lette: ${v.length}, capite: ${v.filter(x => x.id).length}`, `Mese trovato: ${s.mese ? 'sì' : 'no'}`,
+  return ['Busta Chiara 0.14', `Contratto: ${s.ccnl || 'codice non trovato'}`, `Righe lette: ${v.length}, capite: ${v.filter(x => x.id).length}`, `Mese trovato: ${s.mese ? 'sì' : 'no'}`,
     `Somma guadagnato: ${torna('comp', 'totComp')}`, `Somma trattenute: ${torna('tratt', 'totTratt')}`,
     `Caselle non trovate: ${CAMPI.filter(k => c[k.id] === undefined).map(k => k.nome).join(', ') || 'nessuna'}`].join('\n');
 }

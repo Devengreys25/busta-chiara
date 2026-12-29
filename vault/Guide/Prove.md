@@ -6,6 +6,7 @@
 | `prove/censura.test.js` | 20.000 fogli a caso: escono solo id della lista e numeri |
 | `prove/confronta.test.js` | il confronto: ore, tariffa e somma esatta su tutte le coppie |
 | `prove/posizione.test.js` | il confronto con gli altri: fasce, part-time, conti a mano |
+| `prove/stipendio.test.js` | la RAL dalla busta e i prossimi anni |
 | `prove/pizza.test.js` | le fette sono larghe quanto le percentuali |
 | `prove/tabelle.test.js` | ogni tabella è completa, sale nel tempo e coincide con i valori delle fonti |
 | `prove/strumenti.test.js` | i sei strumenti contati a mano |

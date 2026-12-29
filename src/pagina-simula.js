@@ -11,8 +11,9 @@ const st = { modo: 'livello', ccnl: 'H011', livello: '4', anni: 0, extra: '', or
 const num = t => { const p = String(t).trim().replace(/[€%\s]/g, ''); return p ? Number(p.includes(',') || /^\d{1,3}(\.\d{3})+$/.test(p) ? p.replace(/\./g, '').replace(',', '.') : p) : 0; };
 const data = d => { const [a, m, g] = d.split('-'); return `${+g === 1 ? '1°' : +g} ${MESI[m - 1]} ${a}`; };
 
-export function paginaSimula(barra, piede, ccnl, posiziona, piva) {
+export function paginaSimula(barra, piede, ccnl, posiziona, piva, livello) {
   if (CONTRATTI[ccnl]?.paghe && st.ccnl !== ccnl) { st.ccnl = ccnl; st.livello = CONTRATTI[ccnl].paghe.solito; }
+  if (livello && CONTRATTI[ccnl]?.paghe) st.livello = livello;
   if (ccnl && !CONTRATTI[ccnl]?.paghe) { st.ccnl = A_MANO; st.livello = 'mio'; }
   const risposta = el('div', { className: 'intro', ariaLive: 'polite' }), esito = el('div', { style: 'display:grid;gap:2.7rem' }), modulo = el('div', { className: 'blocco' });
   const oggi = new Date(), quando = `${oggi.getFullYear()}-${String(oggi.getMonth() + 1).padStart(2, '0')}-${String(oggi.getDate()).padStart(2, '0')}`;
