@@ -15,6 +15,8 @@ Raccolto il 29 dicembre 2026. Nel codice: `src/scelta-contratto.js`. Schermata: 
 ## Da dove viene la paga
 `src/origine.js` divide i pezzi fissi per chi li ha decisi: contratto nazionale, anzianità, accordo in più, non lo so. «Integrazioni» sta fra gli accordi: non è fra i pezzi dell'articolo 32. Se l'accordo sia aziendale o personale la busta non lo dice, e la pagina nemmeno. Una sigla che non conosciamo resta «non so dirtelo».
 
+Autostrade, letto il 29 dicembre 2026 nel testo del 18 luglio 2023: l'I.D.R. (articolo 75) è un importo per livello, pagato 14 volte l'anno e utile per il TFR dal 1° gennaio 2024; per B1 è 28,55 €. L'elemento differenziato del 1997 (tabella C) per B1 è 40,28 €. Certi programmi paga li stampano come «INDS» ed «EAR»: l'IDR lo riconosciamo dall'importo, non dalla sigla.
+
 Il «TOTALE» del riquadro in alto diventa la paga del mese solo se è la somma dei pezzi.
 
 - [ ] Paga oraria con un'agenzia: su un cedolino vero è la paga del mese diviso 173,33, mentre il contratto Autostrade usa 167. Per le ore ordinarie, a 40 ore, su un anno il totale è lo stesso. Da capire quale vale per gli straordinari.

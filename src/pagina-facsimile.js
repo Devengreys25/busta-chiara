@@ -1,5 +1,6 @@
 // Un fac-simile di cedolino con i numeri letti: serve a orientarsi, non a sostituire quello vero.
 // Nome, codice fiscale e azienda non li abbiamo e non li chiediamo: al loro posto c'è la nostra trama.
+import { TESTO_IDR, eIdr } from './origine.js';
 import { CONTRATTI } from './contratti.js';
 import { cifra, contiTasse, contoVoce } from './conti.js';
 import { giroContabile } from './controlli.js';
@@ -40,9 +41,9 @@ export function facsimile({ s, apri = {}, spiega, scegliVoce }) {
       ['EDR', w.edr || undefined, 'Elemento distinto della retribuzione: pochi euro fissi, uguali per tutti.'], ['EAR', w.ear || undefined, 'Un\'altra parte fissa prevista dal contratto. Si somma al minimo.'],
       ['Superminimo', oltre || undefined, `Quello che l'azienda ti dà in più del minimo.${w.superAss ? ' Il tuo è assorbibile: quando il minimo sale, può scendere della stessa cifra e la paga resta uguale.' : ''}`, ['superminimo', 'Guarda come funziona']],
       ['Integrazioni', w.integrazioni || undefined, 'Soldi in più rispetto al contratto nazionale. Vengono da un accordo dell\'azienda o da uno fatto con te: la busta non dice quale. In «Contratto» trovi la domanda da fare.'], ['Scatti di anzianità', w.scatti || undefined, 'Aumenti che arrivano con gli anni nella stessa azienda. Quanto e ogni quanto lo dice il contratto.'],
-      [oltre || w.integrazioni || w.scatti ? 'Altre voci fisse' : 'Il resto', resto > 0.05 ? resto : undefined, 'Quello che prendi oltre al minimo: può essere superminimo, scatti o altre voci fisse.', ['superminimo', 'Cos\'è il superminimo?']], ['Paga di un mese', s.mensile || undefined, `La retribuzione mensile: la somma dei pezzi fissi. ${mens ? `Moltiplicata per ${mens} mensilità dà la RAL.` : 'Moltiplicata per le mensilità dà la RAL.'}`],
+      eIdr(s, resto) ? ['IDR', resto, TESTO_IDR] : [oltre || w.integrazioni || w.scatti ? 'Altre voci fisse' : 'Il resto', resto > 0.05 ? resto : undefined, 'Quello che prendi oltre al minimo: può essere superminimo, scatti o altre voci fisse.', ['superminimo', 'Cos\'è il superminimo?']], ['Paga di un mese', s.mensile || undefined, `La retribuzione mensile: la somma dei pezzi fissi. ${mens ? `Moltiplicata per ${mens} mensilità dà la RAL.` : 'Moltiplicata per le mensilità dà la RAL.'}`],
       ['Paga di un giorno', s.giornaliera || undefined, 'La paga del mese divisa per i giorni che il contratto conta in un mese, spesso 26. Serve per ferie, festività e assenze.'], ['Paga di un\'ora', s.oraria || undefined, 'La paga del mese divisa per il divisore orario del contratto. Da qui si calcolano gli straordinari.']),
-    minimo > 0 && s.mensile > 0 && passi([{ titolo: 'Paga di un mese', passi: [['Paga base', w.base], ['Contingenza', w.contingenza], ['EDR', w.edr], ['EAR', w.ear], ['Superminimo', oltre], ['Integrazioni', w.integrazioni], ['Scatti di anzianità', w.scatti], ['Altre voci fisse', resto]].filter(x => x[1] > 0.05).map(([t, v]) => [t, cifra(v)]), fa: s.mensile, torna: null }]));
+    minimo > 0 && s.mensile > 0 && passi([{ titolo: 'Paga di un mese', passi: [['Paga base', w.base], ['Contingenza', w.contingenza], ['EDR', w.edr], ['EAR', w.ear], ['Superminimo', oltre], ['Integrazioni', w.integrazioni], ['Scatti di anzianità', w.scatti], [eIdr(s, resto) ? 'IDR' : 'Altre voci fisse', resto]].filter(x => x[1] > 0.05).map(([t, v]) => [t, cifra(v)]), fa: s.mensile, torna: null }]));
 
   const carta = el('div', { className: 'cedolino' }, el('span', { className: 'timbro', ariaHidden: 'true' }, 'FAC-SIMILE'),
     parte('Chi paga e chi lavora', 'Qui c\'è scritto chi sei e con che regole lavori. Tocca una casella per volta.', null,

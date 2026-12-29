@@ -24,4 +24,6 @@ test('da dove viene la paga: pezzi, gruppi, e il totale solo se è la somma', as
   const s = leggi(foglio('2748,92')); assert.equal(s.mensile, 2748.92); assert.equal(leggi(foglio('2700,00')).mensile, null);
   const p = pezziPaga(s); assert.deepEqual(p.map(x => [x.id, x.euro, x.gruppo]), [['base', 2000, 'contratto'], ['contingenza', 500, 'contratto'], ['edr', 10.33, 'contratto'], ['ear', 40, 'contratto'], ['scatti', 28.59, 'tempo'], ['integrazioni', 150, 'accordo'], ['altro', 20, 'boh']]);
   assert.match(p[4].testo, /corrisponde a uno scatto del tuo livello/); assert.match(p[5].testo, /articolo 32/); assert.ok(!JSON.stringify([s, p]).includes('XYZK')); assert.match(domandaOrigine(p), /«Integrazioni» \(150,00 €\) e gli altri 20,00 € fissi\. Da quale accordo vengono/); assert.equal(domandaOrigine(p.slice(0, 2)), null); assert.deepEqual(pezziPaga(null), []);
+  const q = pezziPaga({ ...s, mensile: 2757.47 }); assert.deepEqual(q.map(x => x.id), ['base', 'contingenza', 'edr', 'ear', 'idr', 'scatti', 'integrazioni']); assert.equal(q[4].gruppo, 'contratto'); assert.match(domandaOrigine(q), /accordo viene\? E in caso di aumento del contratto resta uguale/);
+  assert.equal(pezziPaga({ ...s, livello: 'C', mensile: 2757.47 }).at(-1).id, 'altro');
 });
