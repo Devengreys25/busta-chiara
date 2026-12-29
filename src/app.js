@@ -8,6 +8,7 @@ import { CHI, PAROLE, PERCHE } from './perche.js';
 import { confronta, netto as nettoDi, perchéNo } from './confronta.js';
 import { paginaConfronta } from './pagina-confronta.js';
 import { paginaPosizione } from './pagina-posizione.js';
+import { paginaSemplice } from './pagina-semplice.js';
 import { paginaSimula } from './pagina-simula.js';
 import { disegnaCopia, testoCopia } from './copia.js';
 import { blocco, campoBlu, cento, el, foglio, marca, perc, peso, riga } from './pezzi.js';
@@ -163,6 +164,7 @@ function vistaRiassunto({ avviso, parti, netto, tot, chiedi, ok }) {
     el('div', { className: 'azioni' },
       chiedi.length ? el('button', { className: 'vai chiede', onclick: () => vaiA('controlli') }, el('span', {}, chiedi.length === 1 ? 'Una cosa da chiedere' : `${chiedi.length} cose da chiedere`, el('small', {}, 'Con la domanda già scritta per l\'ufficio paghe.')))
         : ok.length > 0 && el('button', { className: 'vai', onclick: () => vaiA('controlli') }, el('span', {}, 'I conti tornano', el('small', {}, `${ok.length} controlli fatti, spiegati uno per uno.`))),
+      parti && c && el('button', { className: 'vai', onclick: () => { mostra(paginaSemplice(barra, piede, s, origine === 'mano', () => apriRisultato())); scrollTo(0, 0); } }, el('span', {}, 'Rifammelo semplice', el('small', {}, 'Un foglio chiaro da salvare in PDF.'))),
       el('button', { className: 'vai', onclick: () => vaiA('righe') }, el('span', {}, 'Le righe, una per una', el('small', {}, 'Cos\'è, perché c\'è, chi l\'ha deciso.'))),
       el('button', { className: 'vai', onclick: () => posiziona() }, el('span', {}, 'A che punto sei?', el('small', {}, 'Rispetto a chi ha la tua età e un lavoro simile.'))),
       s.mese && c && origine === 'tuo' && el('label', { className: 'scegli vai' }, el('span', {}, 'Perché è cambiato? Confronta un altro mese', el('small', {}, 'Scegli il PDF di un mese diverso.')), el('input', { type: 'file', accept: 'application/pdf,.pdf', multiple: true, onchange: e => apriTanti([...e.target.files], [s]) }))),
@@ -249,7 +251,7 @@ function spiegazione(voce) {
 function rapporto() {
   const v = s.voci, c = s.campi, t = lato => v.reduce((n, x) => n + x[lato], 0);
   const torna = (lato, k) => c[k] === undefined ? 'totale non trovato' : Math.abs(t(lato) - c[k]) <= 0.05 ? 'torna' : 'non torna';
-  return ['Busta Chiara 0.8', `Contratto: ${s.ccnl || 'codice non trovato'}`, `Righe lette: ${v.length}, capite: ${v.filter(x => x.id).length}`, `Mese trovato: ${s.mese ? 'sì' : 'no'}`,
+  return ['Busta Chiara 0.9', `Contratto: ${s.ccnl || 'codice non trovato'}`, `Righe lette: ${v.length}, capite: ${v.filter(x => x.id).length}`, `Mese trovato: ${s.mese ? 'sì' : 'no'}`,
     `Somma guadagnato: ${torna('comp', 'totComp')}`, `Somma trattenute: ${torna('tratt', 'totTratt')}`,
     `Caselle non trovate: ${CAMPI.filter(k => c[k.id] === undefined).map(k => k.nome).join(', ') || 'nessuna'}`].join('\n');
 }
