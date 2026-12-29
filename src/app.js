@@ -18,6 +18,8 @@ import { paginaFirma } from './pagina-firma.js';
 import { paginaPizza } from './pagina-pizza.js';
 import { paginaSuperminimo } from './pagina-superminimo.js';
 import { origine as originePaga } from './pagina-origine.js';
+import { comanda } from './pagina-essenziali.js';
+import { scegliContratto } from './essenziali.js';
 import { riposo } from './riposo.js';
 import { DOMANDA_CONTRATTO, PERCHE_TIPO, passi } from './scelta-contratto.js';
 import { ralDaBusta } from './stipendio.js';
@@ -153,7 +155,7 @@ function mostraConfronto(mesi) {
 }
 
 function aMano(avviso) {
-  s = { ccnl: null, mese: null, anno: 2026, voci: [], campi: {}, coperti: null, ratei: [] }; origine = 'mano'; entra();
+  s = { ccnl: null, livello: null, mese: null, anno: 2026, mensile: null, ore: false, voci: [], campi: {}, coperti: null, ratei: [] }; origine = 'mano'; entra();
   mostra(campoBlu(barra(), el('div', { className: 'intro' }, el('h1', {}, 'Scrivi quello che trovi'), el('p', { className: 'frase' }, 'Bastano i primi tre numeri. Con gli altri controllo anche contributi e tasse.'))), foglio('stretto', avviso && el('p', { role: 'alert' }, avviso), modulo(), piede()));
   scrollTo(0, 0);
 }
@@ -228,6 +230,7 @@ function vistaRiassunto({ avviso, parti, netto, tot, chiedi, ok }) {
       origine !== 'mano' && s.voci.length > 0 && piatto({ id: 'pezzi', titolo: 'Smontala', sotto: 'Tocca ogni pezzo della busta.', fa: () => vaiA('righe') }),
       parti && c && piatto({ id: 'semplice', titolo: 'Rifammela facile', sotto: 'Un foglio chiaro, in PDF.', fa: () => { mostra(paginaSemplice(barra, piede, s, origine === 'mano', () => apriRisultato())); scrollTo(0, 0); } }),
       s.mese && c && origine === 'tuo' && piatto({ id: 'mesi', titolo: 'Cos\'è cambiato?', sotto: 'Confronta un altro mese.', file: f => apriTanti(f, [s]) })),
+    comanda(s, aggiorna, { chiusa: origine === 'esempio' }),
     s.fuori?.length > 0 && blocco('In più, fuori dal netto', el('div', { className: 'righe' }, s.fuori.map(v => riga(PER_ID[v.id].nome, el('b', {}, euro(v.comp)), v.giorni > 0 && v.base > 0 && el('p', {}, el('b', {}, `${v.giorni.toLocaleString('it-IT')} da ${euro(v.base)} l'uno.`)), el('p', {}, v.id === 'mensa' ? 'Li ricevi a parte, di solito su una tessera o un\'app: per questo non sono nel bonifico. Controlla che ci siano tutti.' : PER_ID[v.id].spiega)))), el('p', { className: 'tenue' }, 'Sono scritti sulla busta, ma non arrivano sul conto con lo stipendio.')),
     parti && c && !ignote && !serio(s.voci) && blocco('In cucina, su 100 €', cucina(parti, 'La pizza grande è tua. Ogni altro oggetto è un euro su 100: toccali.', DETTAGLI)),
     accumuli(), s.coperti && copertura(), piede())];
@@ -273,9 +276,9 @@ function percheQuesto(c, agenzia, soloAgenzia) {
 function vistaContratto() {
   const c = CONTRATTI[s.ccnl], sit = SITUAZIONI[situazione], art = c?.situazioni?.[situazione], soloAgenzia = AGENZIE.includes(s.ccnl), agenzia = s.agenzia || soloAgenzia || situazione === 'agenzia';
   const letto = CLAUSOLE[s.ccnl]?.(s.livello), scelte = el('details', { className: 'altro', open: !c }, el('summary', {}, el('span', {}, c ? 'Non è il tuo? Cambia contratto' : 'Scegli il tuo contratto', el('small', {}, 'O dimmi se sei apprendista, part-time, a termine.'))), el('div', { className: 'blocco' },
-    el('label', { className: 'campo' }, 'Contratto', el('select', { onchange: e => { s.ccnl = e.target.value || null; aggiorna(); } }, el('option', { value: '' }, 'Non lo so, o non è in elenco'), Object.entries(CONTRATTI).filter(([k]) => k !== A_MANO).sort((a, b) => a[1].nome.localeCompare(b[1].nome)).map(([k, x]) => el('option', { value: k, selected: k === s.ccnl }, `${x.nome}, ${k}`)))),
+    el('label', { className: 'campo' }, 'Contratto', el('select', { onchange: e => { scegliContratto(s, e.target.value); aggiorna(); } }, el('option', { value: '' }, 'Non lo so, o non è in elenco'), Object.entries(CONTRATTI).filter(([k]) => k !== A_MANO).sort((a, b) => a[1].nome.localeCompare(b[1].nome)).map(([k, x]) => el('option', { value: k, selected: k === s.ccnl }, `${x.nome}, ${k}`)))),
     el('label', { className: 'campo' }, 'La tua situazione', el('select', { onchange: e => { situazione = e.target.value; aggiorna(); } }, el('option', { value: '' }, 'Scegli, se una di queste è la tua'), Object.entries(SITUAZIONI).map(([k, x]) => el('option', { value: k, selected: k === situazione }, x.nome))))));
-  const lui = parla(soloAgenzia ? 'Questo è il contratto dell\'agenzia. Per paga e ferie conta quello dell\'azienda dove lavori: se lo conosci, sceglilo.' : c ? `Codice ${s.ccnl}, scritto sulla busta. ${letto ? 'Ho raccolto le cose principali nella carta qui sotto.' : 'Decide paga minima, ferie e straordinari.'}` : 'È il CCNL, il regolamento del tuo settore. Sulla busta non trovo il codice, tipo H011: se lo conosci, sceglilo.');
+  const lui = parla(soloAgenzia ? 'Questo è il contratto dell\'agenzia. Per paga e ferie conta quello dell\'azienda dove lavori: se lo conosci, sceglilo.' : c ? `Codice ${s.ccnl}${s.daNome ? ': l\'ho capito dal nome sulla busta, controlla che sia il tuo' : ''}. ${letto ? 'Ho raccolto le cose principali nella carta qui sotto.' : 'Decide paga minima, ferie e straordinari.'}` : 'È il CCNL, il regolamento del tuo settore. Sulla busta non trovo il codice, tipo H011: se lo conosci, sceglilo.');
   return [campoBlu(barra(), el('div', { className: 'intro' }, el('h1', {}, c ? c.nome : 'Il tuo contratto'), lui.nodo)),
     foglio('largo', el('div', { className: 'righe-scelte' }, c && percheQuesto(c, agenzia, soloAgenzia), scelte),
       sit && el('div', { className: 'righe' }, riga(`${sit.nome}: cosa cambia`, null, sit.testo.map(t => el('p', {}, t)), art && el('p', {}, el('b', {}, 'Nel tuo CCNL: '), `${diArticoli(art)}.`))),
@@ -320,7 +323,7 @@ function spiegazione(voce) {
 function rapporto() {
   const v = s.voci, c = s.campi, t = lato => v.reduce((n, x) => n + x[lato], 0);
   const torna = (lato, k) => c[k] === undefined ? 'totale non trovato' : Math.abs(t(lato) - c[k]) <= 0.05 ? 'torna' : 'non torna';
-  return ['Busta Chiara 0.34.1', `Contratto: ${s.ccnl || 'codice non trovato'}`, `Righe lette: ${v.length}, capite: ${v.filter(x => x.id).length}`, `Mese trovato: ${s.mese ? 'sì' : 'no'}`,
+  return ['Busta Chiara 0.35', `Contratto: ${s.ccnl || 'codice non trovato'}`, `Righe lette: ${v.length}, capite: ${v.filter(x => x.id).length}`, `Mese trovato: ${s.mese ? 'sì' : 'no'}`,
     `Somma guadagnato: ${torna('comp', 'totComp')}`, `Somma trattenute: ${torna('tratt', 'totTratt')}`,
     `Caselle non trovate: ${CAMPI.filter(k => c[k.id] === undefined).map(k => k.nome).join(', ') || 'nessuna'}`].join('\n');
 }

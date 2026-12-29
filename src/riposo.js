@@ -20,10 +20,10 @@ export function riposo(s) {
   griglia.append(...['L', 'M', 'M', 'G', 'V'].map(t => el('span', { ariaHidden: 'true' }, t)), ...celle);
   let scelto = null;
   const righe = info.map(r => {
-    const tot = r.residuo + r.maturato, usate = tot > 0 && r.goduto >= 0 ? `usate ${f(s.ore ? r.goduto / 8 : r.goduto)} su ${f(s.ore ? tot / 8 : tot)}` : '';
+    const tot = r.residuo + r.maturato, usate = !r.aMano && tot > 0 && r.goduto >= 0 ? `usate ${f(s.ore ? r.goduto / 8 : r.goduto)} su ${f(s.ore ? tot / 8 : tot)}` : '';
     const b = el('button', { type: 'button', className: 'contatore', ariaPressed: 'false', onclick: () => {
       scelto = scelto === r.id ? null : r.id; for (const x of righe) x.ariaPressed = String(x.dataset.id === scelto); for (const c of celle) c.classList.toggle('spento', !!scelto && !(c.dataset.id || '').split(' ').includes(scelto));
-      if (!scelto) lui.di(inizio); else lui.di(el('b', {}, `${r.x.nome}. `), r.x.spiega, ` Quest'anno ne hai maturate ${f(r.maturato)}${s.ore ? ' ore' : ''} e usate ${f(r.goduto)}${r.residuo ? `. Dall'anno scorso ne avevi ${f(r.residuo)}: le vecchie possono scadere, chiedi quando` : ''}.`);
+      if (!scelto) lui.di(inizio); else lui.di(el('b', {}, `${r.x.nome}. `), r.x.spiega, r.aMano ? ' Il numero l\'hai scritto tu.' : ` Quest'anno ne hai maturate ${f(r.maturato)}${s.ore ? ' ore' : ''} e usate ${f(r.goduto)}${r.residuo ? `. Dall'anno scorso ne avevi ${f(r.residuo)}: le vecchie possono scadere, chiedi quando` : ''}.`);
     } }, el('i', { style: `background:${COLORE[r.id]}` }), el('span', {}, el('b', {}, r.x.nome), usate && el('small', {}, usate)), el('strong', {}, f(s.ore ? r.saldo / 8 : r.saldo), el('small', {}, s.ore ? ' giorni' : ''))); b.dataset.id = r.id; return b;
   });
   return el('div', { className: 'sala tavolo' }, lui.nodo, el('div', { className: 'calendario' }, el('div', { className: 'anelli', ariaHidden: 'true' }, [0, 1, 2, 3].map(() => el('i', {}))),

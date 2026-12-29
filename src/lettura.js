@@ -1,6 +1,8 @@
 // Dal PDF ai numeri. Entra testo con la sua posizione, esce SOLO: id di voci note, importi, mese e anno.
 // Nessuna stringa del documento lascia questo file: lo prova prove/censura.test.js.
 import { AGENZIE, CONTRATTI } from './contratti.js';
+import { daNome } from './nomi-contratti.js';
+import { tabellaRatei } from './ratei.js';
 import { CAMPI, MESI, MINORI, RATEI, campoLargo, canone, norma, riconosci, riconosciLargo } from './voci.js';
 
 const IMPORTO = /^-?(?:\d{1,3}(?:\.\d{3})+|\d{1,6}),\d{2,5}-?$/;
@@ -85,9 +87,9 @@ export function leggi(pezzi) {
 
 function leggiCon(pezzi, tolleranza) {
   const righe = inRighe(pezzi, tolleranza);
-  const esito = { mese: null, anno: null, ccnl: null, agenzia: false, livello: null, qualifica: null, finora: null, mensile: null, giornaliera: null, oraria: null, scritto: null, aParte: null, ratei: [], ore: false, voci: [], fuori: [], dedotti: [], campi: {} };
+  const esito = { mese: null, anno: null, ccnl: null, daNome: false, agenzia: false, livello: null, livelloPer: {}, qualifica: null, finora: null, mensile: null, giornaliera: null, oraria: null, scritto: null, aParte: null, ratei: [], ore: false, voci: [], fuori: [], dedotti: [], campi: {} };
   const candidati = { totComp: [], totTratt: [], netto: [] }, campi = {}, annuale = {}, livelli = [], lavori = new Set();
-  let colonne = null, pagina = 0, pezziUsati = 0;
+  let colonne = null, pagina = 0, pezziUsati = 0, nome = null;
   for (const r of righe) if (annuale[r.pag] === undefined && r.celle.some(c => ANNUALE.test(norma(c.t)))) annuale[r.pag] = r.y + 8;
 
   righe.forEach((r, i) => {
@@ -108,11 +110,17 @@ function leggiCon(pezzi, tolleranza) {
     for (const c of r.celle) for (const p of c.t.split(/[^A-Za-z0-9]+/)) if (Object.hasOwn(CONTRATTI, p)) {
       if (AGENZIE.includes(p)) { esito.agenzia = true; esito.ccnl ??= p; } else if (utilizzatrice || !esito.ccnl || AGENZIE.includes(esito.ccnl)) esito.ccnl = p;
     }
+    // senza codice, il nome: vale solo accanto a «CCNL» o «contratto»
+    if (!nome) r.celle.forEach((c, j) => {
+      const m = norma(c.t).match(/^(?:tipo |codice )?(?:ccnl|c c n l|contratto(?: collettivo| ccnl| applicato| nazionale| di lavoro)*)(?: |$)(.*)$/); if (!m || nome) return;
+      const giu = righe.slice(i + 1, i + 4).filter(x => x.pag === r.pag && r.y - x.y < 16).flatMap(x => x.celle).find(d => d.x0 < c.x1 + 12 && d.x1 > c.x0 - 12);
+      nome = daNome(m[1]) || (r.celle[j + 1] && daNome(norma(r.celle[j + 1].t))) || (giu && daNome(norma(giu.t))) || null;
+    });
     r.celle.forEach((c, j) => {
       const n = norma(c.t); for (const [id, re] of LAVORI) if (re.test(n)) lavori.add(id);
-      const m = c.t.match(/\b(?:livello|liv\.?|categoria)\s*:?\s*([0-9IVX]{1,4}|[A-Z][0-9]?|[0-9][A-Z])[°ª]?((?:\s+(?:super|plus|bis|junior))?)(?=$|[\s,;-])/i) || c.t.match(/^([0-9IVX]{1,4})[°ª]?\s*livello((?:\s+(?:super|bis|junior))?)$/i);
+      const m = c.t.match(/\b(?:livello|liv\.?|categoria|inquadramento)\s*:?\s*([0-9IVX]{1,4}|[A-Z][0-9]?|[0-9][A-Z])[°ª]?((?:\s*(?:super|plus|bis|junior))?)(?=$|[\s,;-])/i) || c.t.match(/^([0-9IVX]{1,4})[°ª]?\s*livello((?:\s+(?:super|bis|junior))?)$/i);
       if (m) livelli.push(m[1] + m[2]);
-      else if (/^(?:livello|liv|categoria|inquadramento|livello inquadramento)$/.test(n)) for (let k = i; k < righe.length && righe[k].pag === r.pag && r.y - righe[k].y < 20; k++) {
+      else if (/^(?:livello|liv|categoria|cat|inquadramento|liv inq|livello (?:inquadramento|ccnl|categoria|contrattuale)|qualifica livello)$/.test(n)) for (let k = i; k < righe.length && righe[k].pag === r.pag && r.y - righe[k].y < 20; k++) {
         const sotto = k === i ? r.celle[j + 1] : righe[k].celle.find(d => d.x0 < c.x1 + 12 && d.x1 > c.x0 - 12);
         if (sotto && sotto.t.length <= 12) livelli.push(sotto.t);
       }
@@ -120,6 +128,8 @@ function leggiCon(pezzi, tolleranza) {
     if (esito.mensile === null) Object.assign(esito, pagaMensile(righe, i));
     if (!colonne && !esito.scritto) { const m = minimoScritto(righe, i); if (m) { esito.scritto = m.out; esito.mensile ??= m.mensile; } }
     const griglia = ratei(righe, i); if (griglia.length) { esito.ratei.push(...griglia); esito.ore ||= r.celle.some(c => /\(ORE\)/i.test(c.t)); pezziUsati += griglia.length * 4; colonne = null; return; }
+    const tab = tabellaRatei(righe, i, eImporto, numero);
+    if (tab) { for (const x of tab.ratei) if (!esito.ratei.some(y => y.id === x.id)) esito.ratei.push(x); esito.ore ||= tab.ore; pezziUsati += tab.ratei.length * 4; colonne = null; return; }
     const aParte = imposta(righe, i); if (aParte) campi.aParte ??= aParte;
     const rateo = unRateo(r); if (rateo) { esito.ratei.push(rateo); pezziUsati += 5; colonne = null; return; }
     if (r.celle.some(c => c.t.trim() === 'H')) esito.ore = true;
@@ -183,6 +193,8 @@ function leggiCon(pezzi, tolleranza) {
   }
   completa(esito, campi, candidati, righe);
   for (const v of [...esito.voci, ...esito.fuori]) { delete v.conta; delete v.pag; delete v.sub; }
+  if (nome && (!esito.ccnl || (AGENZIE.includes(esito.ccnl) && !AGENZIE.includes(nome)))) { esito.ccnl = nome; esito.daNome = true; if (AGENZIE.includes(nome)) esito.agenzia = true; }
+  for (const k of Object.keys(CONTRATTI)) { const l = livelloNoto(k, livelli); if (l) esito.livelloPer[k] = l; }
   esito.livello = livelloNoto(esito.ccnl, livelli); esito.qualifica = lavori.size === 1 ? [...lavori][0] : null;
   esito.coperti = contaCoperti(righe, pezziUsati);
   return esito;
@@ -224,6 +236,8 @@ function minimoScritto(righe, i) {
   } else if (r.celle.some(c => quale(c.t) === 'base')) {
     const sotto = righe[i + 1]; if (!sotto || sotto.pag !== r.pag || r.y - sotto.y > 14) return null;
     for (const d of sotto.celle) if (eImporto(d.t)) { const k = quale(r.celle.findLast(c => c.x0 <= d.x0 + 4)?.t || ''); if (k) out[k] ||= numero(d.t); }
+    // «TOTALE» in fondo alla riga dei nomi: vale se il suo numero è la somma degli altri
+    if (norma(r.celle.at(-1).t) === 'totale') { const n = sotto.celle.filter(d => eImporto(d.t)).map(d => numero(d.t)); if (n.length > 1 && Math.abs(n.slice(0, -1).reduce((a, b) => a + b, 0) - n.at(-1)) <= 0.02) mensile = n.at(-1); }
   }
   return out.base >= 500 ? { out, mensile } : null; // sotto è una paga a ore o a giorni, o un part-time molto piccolo: meglio niente
 }

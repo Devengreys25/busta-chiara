@@ -10,15 +10,16 @@ import { PER_ID, RATEI, VOCI, riconosci } from '../src/voci.js';
 let seme = 20261229;
 const caso = n => (seme = (seme * 1103515245 + 12345) % 2147483648) % n;
 const uno = a => a[caso(a.length)];
-const PAROLE = ['Premio', 'Ferie', 'Netto', 'Stipendio', 'Mario', 'Contributi IVS', 'Quota sindacale', 'De Rossi', 'IT60X0542811101000000123456', 'RSSMRA80A01H501U', 'Totale competenze', 'Via Roma 3', '00123', '1.234,56', '01/01/1980', 'IRPEF', 'CCNL H011', 'H0119', 'constructor', 'CNEL V212', 'FERIE : Matur. 1,000 Goduto 1,000 Saldo 2,000', 'Mario : Matur. 1,000 Goduto Saldo 2,000', 'Ottobre', '2026', 'mario@example.it', '333 1234567', 'Novembre 2026', 'FERIE (ORE)', 'PERMESSI RIDUZIONE ORARIO (ORE)', 'Maturati', 'Residui totali', 'U.D.', 'Paga base', 'Contingenza', 'Superm. assor.', 'Integrazioni', 'Scatti Anzianita', 'Retribuzione mensile', 'Retribuzione oraria', 'Imposta sostitutiva', 'Imponibile', 'Imposta', 'Competenze', 'Trattenute', 'Imponibile INPS'];
+const PAROLE = ['Premio', 'Ferie', 'Netto', 'Stipendio', 'Mario', 'Contributi IVS', 'Quota sindacale', 'De Rossi', 'IT60X0542811101000000123456', 'RSSMRA80A01H501U', 'Totale competenze', 'Via Roma 3', '00123', '1.234,56', '01/01/1980', 'IRPEF', 'CCNL H011', 'H0119', 'CCNL', 'CCNL Terziario Mario', 'Contratto Metalmeccanici', 'Livello 4', 'Inquadramento', 'Ferie', 'ROL', 'Maturato', 'Goduto', 'Saldo', 'Residuo AP', 'Ferie residue', 'Ferie godute', 'Ferie maturate', 'constructor', 'CNEL V212', 'FERIE : Matur. 1,000 Goduto 1,000 Saldo 2,000', 'Mario : Matur. 1,000 Goduto Saldo 2,000', 'Ottobre', '2026', 'mario@example.it', '333 1234567', 'Novembre 2026', 'FERIE (ORE)', 'PERMESSI RIDUZIONE ORARIO (ORE)', 'Maturati', 'Residui totali', 'U.D.', 'Paga base', 'Contingenza', 'Superm. assor.', 'Integrazioni', 'Scatti Anzianita', 'Retribuzione mensile', 'Retribuzione oraria', 'Imposta sostitutiva', 'Imponibile', 'Imposta', 'Competenze', 'Trattenute', 'Imponibile INPS'];
 
 function soloPermesso(o) {
-  const chiavi = new Set(['agenzia', 'finora', 'mensile', 'giornaliera', 'oraria', 'scritto', 'aParte', 'ratei', 'ore', 'fuori', 'dedotti', 'ccnl', 'mese', 'anno', 'voci', 'campi', 'coperti', 'livello', 'qualifica']);
+  const chiavi = new Set(['daNome', 'livelloPer', 'agenzia', 'finora', 'mensile', 'giornaliera', 'oraria', 'scritto', 'aParte', 'ratei', 'ore', 'fuori', 'dedotti', 'ccnl', 'mese', 'anno', 'voci', 'campi', 'coperti', 'livello', 'qualifica']);
   for (const k of Object.keys(o)) assert.ok(chiavi.has(k), k);
   for (const v of [...o.voci, ...o.fuori]) for (const [k, x] of Object.entries(v)) {
     if (k === 'id') assert.ok(x === null || PER_ID[x], 'id sconosciuto: ' + x);
     else { assert.ok(['comp', 'tratt', 'base', 'aliq', 'ore', 'giorni'].includes(k), k); assert.equal(typeof x, 'number'); }
   }
+  assert.equal(typeof o.daNome, 'boolean'); for (const [k, l] of Object.entries(o.livelloPer)) assert.ok(CONTRATTI[k]?.paghe?.ordine.includes(l), l);
   assert.ok(o.dedotti.every(k => ['totComp', 'totTratt', 'netto'].includes(k)));
   for (const x of Object.values(o.campi)) assert.equal(typeof x, 'number');
   for (const x of Object.values(o.coperti)) assert.equal(typeof x, 'number');

@@ -8,7 +8,7 @@ const FISSE = ['paga', 'contingenza', 'edr', 'superminimo', 'scatti'], DENTRO = 
 // Tre strade, dalla più solida alla più larga. Null se nella busta non c'è niente da cui partire.
 export function ralDaBusta(s) {
   if (!s) return null;
-  const p = CONTRATTI[s.ccnl]?.paghe, mensilita = p?.mensilita || 13, oraria = s.ore && s.voci.find(v => v.id === 'paga' && v.ore > 0 && v.base > 0);
+  const p = CONTRATTI[s.ccnl]?.paghe, mensilita = p?.mensilita || 13, oraria = s.ore && s.voci.find(v => v.id === 'paga' && v.ore > 0 && v.base > 0 && v.base < 60);
   const somma = ids => s.voci.filter(v => ids.includes(v.id)).reduce((t, v) => t + v.comp, 0);
   let mese, modo;
   if (s.mensile > 0) { mese = s.mensile; modo = 'mese'; }

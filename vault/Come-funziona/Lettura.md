@@ -26,3 +26,14 @@ Dalla 0.32 la lettura ha un secondo tentativo, dopo quello preciso.
 - **Due copie nello stesso file, subtotali, fogli girati, punto e virgola scambiati:** gestiti.
 
 `prove/impaginazioni.test.js` combina a caso nomi, colonne e posizioni su 600 buste inventate e misura quanto si capisce. Non sono moduli veri: dice che la lettura è elastica, non che un certo programma funziona.
+
+## I dati che contano
+Dalla 0.35 nove dati vengono prima degli altri, perché da lì partono tutti i conti: mese, netto, lordo, contributi, tasse, contratto, livello, paga fissa, ferie rimaste. Stanno in `src/essenziali.js`.
+
+1. **Si leggono**, in più modi possibili. Il contratto anche dal nome (`src/nomi-contratti.js`), ferie e permessi da tre tipi di tabella (`src/ratei.js`).
+2. **Si ricavano**, se il foglio dà i pezzi e non il totale. La pagina dice «ricavata dalle righe».
+3. **Si chiedono**, con una riga da toccare. Quello che scrivi entra nello stesso posto di quello letto, e spariscono tutti e due quando chiudi la pagina.
+
+Un contratto trovato dal nome va sempre confermato: molti nomi si somigliano. Un contatore delle ferie i cui numeri non tornano fra loro non si mostra: si chiede.
+
+`prove/essenziali.test.js` li misura su 500 buste inventate. Le ha scritte chi ha scritto la lettura: dicono che le forme previste funzionano, non quante ne esistono.

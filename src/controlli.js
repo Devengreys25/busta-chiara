@@ -38,6 +38,7 @@ export function controlla(s) {
   }
 
   for (const x of s.ratei || []) {
+    if (x.aMano) continue; // scritto dalla persona: non c'è niente da confrontare
     const nome = RATEI.find(r => r.id === x.id).nome, n = Math.round((x.residuo + x.maturato - x.goduto) * 1000) / 1000, f = v => v.toLocaleString('it-IT', { maximumFractionDigits: 3 });
     if (vicino(n, x.saldo, 0.02)) di('rateo-' + x.id, `Il saldo di ${nome}`, 'ok', `${f(x.residuo)} dell'anno scorso, più ${f(x.maturato)} maturate, meno ${f(x.goduto)} usate, fa ${f(n)}: come scritto.`);
     else di('rateo-' + x.id, `Il saldo di ${nome}`, 'chiedi', `A me viene ${f(n)}, il cedolino scrive ${f(x.saldo)}.`, { domanda: `Per ${nome} leggo ${f(x.residuo)} residue, ${f(x.maturato)} maturate e ${f(x.goduto)} godute: il saldo dovrebbe essere ${f(n)}, ma trovo ${f(x.saldo)}. Da cosa dipende?` });
