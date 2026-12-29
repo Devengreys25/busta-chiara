@@ -8,8 +8,17 @@ const H011 = {
   malattia: 'da 184 a 196 (malattia e infortunio)', congedo: 'da 197 a 201 (maternità, paternità e congedo parentale)', permessi104: 'da 166 a 176 (congedi e permessi)',
   sindacato: '34 (contributi sindacali)', sanitaria: '104 (Fondo Est)', fondopensione: '107 (Fon.Te.)', bilaterale: 'da 19 a 23 (enti bilaterali)', assenzepagate: 'da 158 a 165 (permessi e ferie)',
 };
+// Lordo al mese a tempo pieno: paga base + contingenza (per i Quadri anche l'indennità di funzione). Fonti in vault/Regole/Contratti.md.
+const PAGHE_H011 = {
+  mensilita: 14, mese14: 7,
+  tabelle: [
+    { dal: '2026-11-01', livelli: { Q: 3044.98, 1: 2558.80, 2: 2280.93, 3: 2022.31, 4: 1816.68, 5: 1689.63, 6: 1568.09, 7: 1420.20 } },
+    { dal: '2027-02-01', livelli: { Q: 3114.42, 1: 2621.36, 2: 2335.04, 3: 2068.56, 4: 1856.68, 5: 1725.77, 6: 1600.53, 7: 1447.98 } },
+  ],
+  scatti: { ogniAnni: 3, massimo: 10, importo: { Q: 25.46, 1: 24.84, 2: 22.83, 3: 21.95, 4: 20.66, 5: 20.30, 6: 19.73, 7: 19.47 } },
+};
 export const CONTRATTI = {
-  H011: { nome: 'Commercio e terziario (Confcommercio)', articoli: H011, situazioni: { apprendista: 'da 46 a 69', parttime: 'da 80 a 102; il 94 parla delle ore in più', termine: 'da 71 a 79' } },
+  H011: { nome: 'Commercio e terziario (Confcommercio)', articoli: H011, paghe: PAGHE_H011, situazioni: { apprendista: 'da 46 a 69', parttime: 'da 80 a 102; il 94 parla delle ore in più', termine: 'da 71 a 79' } },
   C011: { nome: 'Metalmeccanici industria (Federmeccanica)' },
   C030: { nome: 'Metalmeccanici artigiani' },
   H052: { nome: 'Turismo (Federalberghi, Faita)' },

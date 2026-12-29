@@ -13,5 +13,16 @@ Numeri degli articoli presi dall'**indice** del [testo integrato con il rinnovo 
 - [ ] Leggere gli articoli uno per uno e restringere gli intervalli.
 - [ ] Dal 2026 può esserci un testo più nuovo: un sito parla del 3 febbraio 2026. Controllare che la numerazione non sia cambiata.
 
+### Minimi e scatti
+| Dato | Valore | Fonte |
+|---|---|---|
+| Minimi dal 1° novembre 2026 e dal 1° febbraio 2027 | in `src/contratti.js` | [sindacato.it](https://www.sindacato.it/ccnl/commercio-terziario-confcommercio) e [leggeinchiaro.it](https://leggeinchiaro.it/ccnl-commercio-guida-completa-2026-2027/), concordi |
+| Scatti | uno ogni 3 anni, massimo 10, importo per livello | [sindacato.it](https://www.sindacato.it/ccnl/commercio-terziario-confcommercio/scatti-di-anzianita), art. 205 |
+| Cambio di livello | gli scatti già presi si ricalcolano al nuovo importo solo allo scatto successivo | stessa pagina |
+
+- [ ] Sono siti di guide: confermare sulle tabelle firmate.
+- [ ] Il «terzo elemento» cambia per provincia (2,07 € in alcune tabelle): non è nel conto.
+- [ ] Le percentuali di paga degli apprendisti: non ancora inserite, l'app chiede il livello con cui si è pagati ora.
+
 ## Gli altri
 C011, C030 e H052: solo il nome. L'app dice quale capitolo cercare, non inventa numeri.

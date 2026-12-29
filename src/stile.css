@@ -59,3 +59,7 @@ pre{white-space:pre-wrap;font:inherit;font-size:.95rem;color:var(--tenue);border
 dl{margin:0 0 .9rem 1.2rem}dt{font-weight:700;font-size:.95rem;color:var(--blu);margin-top:.6rem}dd{margin:.1rem 0 0}
 label.campo{display:grid;gap:.3rem;margin:.9rem 0;font-weight:600}label.campo select{font-weight:400}
 .nota{background:var(--foglio);border:1px solid var(--riga);border-radius:.8rem;padding:.4rem 1rem;margin:1rem 0}
+label.campo input,label.campo small{font-weight:400}label.campo input{text-align:left}small{font-size:.95rem;color:var(--tenue);line-height:1.45}
+.spunta{display:flex;gap:.7rem;align-items:center;min-height:2.9rem;font-weight:600}.spunta input{width:1.4rem;height:1.4rem;accent-color:var(--blu)}
+.anno{list-style:none;margin:1rem 0;padding:0}.anno li{display:grid;grid-template-columns:5.6rem 1fr 4.8rem;gap:.1rem .6rem;align-items:center;padding:.28rem 0}.anno b{text-align:right}.anno small{grid-column:2/4}
+.barra{display:flex;gap:2px;height:1rem}.barra i{border-radius:3px}

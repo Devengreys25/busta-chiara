@@ -5,7 +5,7 @@ L'ordine viene da quello che un giovane vuole capire quando arriva la busta paga
 1. ~~**Cosa vuol dire ogni riga, e dove sta scritto nel CCNL**~~ (0.3)
 2. **Perché il netto è cambiato**: due cedolini a confronto, voce per voce.
 3. **Mi pagano il giusto?** Minimo per livello, apprendistato, ore in più. Si comincia dal Commercio.
-4. **Quanto prenderò davvero**: da un'offerta in lordo al netto al mese.
+4. ~~**Quanto prenderò davvero**: dalla RAL o dal livello alle buste di un anno, con scatti e aumenti~~ (0.4)
 5. **Cosa sto accumulando**: ferie, permessi, TFR.
 
 ## Intanto, sempre

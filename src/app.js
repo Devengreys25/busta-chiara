@@ -5,6 +5,7 @@ import { controlla, euro, giroContabile, ogniCento } from './controlli.js';
 import { CAMPI, MESI, PER_ID, VOCI } from './voci.js';
 import { ARCHIVIO_CNEL, CONTRATTI, SITUAZIONI, diArticoli } from './contratti.js';
 import { CHI, PAROLE, PERCHE } from './perche.js';
+import { paginaSimula } from './pagina-simula.js';
 import { disegnaCopia, testoCopia, GRUPPI } from './copia.js';
 
 const app = document.getElementById('app');
@@ -36,6 +37,7 @@ function inizio(errore) {
     errore && el('p', { role: 'alert' }, errore),
     el('div', { className: 'azioni' },
       el('label', { className: 'scegli primo' }, 'Scegli il PDF del cedolino', file),
+      el('button', { onclick: () => { mostra(paginaSimula(el, testata, piede)); scrollTo(0, 0); } }, 'Simula che busta aspettarti'),
       el('div', { className: 'azioni due', style: 'margin:0' },
         el('button', { onclick: () => apri(esempio.slice().buffer, 'esempio') }, 'Guarda un esempio'),
         el('button', { onclick: aMano }, 'Scrivo i numeri a mano'))),
@@ -177,7 +179,7 @@ function copertura() {
 function rapporto() {
   const v = s.voci, c = s.campi, t = lato => v.reduce((n, x) => n + x[lato], 0);
   const torna = (lato, k) => c[k] === undefined ? 'totale non trovato' : Math.abs(t(lato) - c[k]) <= 0.05 ? 'torna' : 'non torna';
-  return ['Busta Chiara 0.3', `Contratto: ${s.ccnl || 'codice non trovato'}`, `Righe lette: ${v.length}, capite: ${v.filter(x => x.id).length}`, `Mese trovato: ${s.mese ? 'sì' : 'no'}`,
+  return ['Busta Chiara 0.4', `Contratto: ${s.ccnl || 'codice non trovato'}`, `Righe lette: ${v.length}, capite: ${v.filter(x => x.id).length}`, `Mese trovato: ${s.mese ? 'sì' : 'no'}`,
     `Somma guadagnato: ${torna('comp', 'totComp')}`, `Somma trattenute: ${torna('tratt', 'totTratt')}`,
     `Caselle non trovate: ${CAMPI.filter(k => c[k.id] === undefined).map(k => k.nome).join(', ') || 'nessuna'}`].join('\n');
 }

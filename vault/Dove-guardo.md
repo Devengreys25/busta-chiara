@@ -4,6 +4,8 @@
 |---|---|
 | Cos'è una voce | `src/voci.js` |
 | Perché c'è, chi l'ha deciso, cosa controllare | `src/perche.js`, con [il tono giusto](Decisioni/Il-tono.md) |
+| Il simulatore | `src/simula.js` per i conti, `src/pagina-simula.js` per la pagina: [come funziona](Come-funziona/Simulatore.md) |
+| Minimi e scatti | `src/contratti.js` e [Contratti](Regole/Contratti.md) |
 | Gli articoli del CCNL | `src/contratti.js` e [Contratti](Regole/Contratti.md) |
 | Una voce che non viene riconosciuta | [Aggiungere una voce](Guide/Aggiungere-una-voce.md) |
 | Aliquote, soglie, detrazioni | `src/regole.js`, insieme a [2026](Regole/2026.md) |
