@@ -27,6 +27,12 @@ test('cambio di livello: gli scatti presi restano al vecchio importo; sopra il Q
   assert.equal(su.livello, '3'); vicino(su.lordoMese, 2022.31 + 2 * 20.66);
   assert.ok(!daLivello({ ccnl: 'H011', livello: 'Q', quando: '2026-12-29' }).casi.some(c => c.id === 'livello'));
 });
+test('autostrade: totale di tabella, scatti ogni due anni, aumento di gennaio', () => {
+  const n = daLivello({ ccnl: 'I192', livello: 'B1', anni: 2, quando: '2026-12-29' });
+  vicino(n.minimo, 2832.00, 0.01); assert.equal(n.scatti, 1); vicino(n.oggi.lordoMese, 2832 + 28.59, 0.02);
+  vicino(n.casi.find(c => c.id === 'aumento').lordoMese - n.oggi.lordoMese, 74.22, 0.02); assert.equal(n.casi.find(c => c.id === 'livello').livello, 'B1 plus');
+  assert.equal(daLivello({ ccnl: 'I192', livello: 'D', anni: 35, quando: '2026-12-29' }).scatti, 9);
+});
 test('la tabella giusta per la data', () => {
   assert.equal(tabella('H011', '2027-01-31').dal, '2026-11-01'); assert.equal(tabella('H011', '2027-02-01').dal, '2027-02-01');
   assert.ok(!daLivello({ ccnl: 'H011', livello: '4', quando: '2027-03-01' }).casi.some(c => c.id === 'aumento'));

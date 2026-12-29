@@ -26,5 +26,15 @@ Fac-simile pubblicati da studi e software house, **guardati** il 29 dicembre 202
 - **JOB**: il grafico è giusto (86, 7, 7), confrontato con i totali del modulo.
 - **Zucchetti**: totali giusti, trattenute non riconosciute. Corretto nella 0.2 su un'imitazione, **da riprovare sull'originale**.
 
+## Zucchetti a griglia, usato dalle agenzie per il lavoro
+Visto su un cedolino vero, con il permesso della persona. Nel repository c'è solo l'imitazione: `prove/cedolini/agenzia-giusto.pdf`.
+- Etichette minuscole («C O M P E T E N Z E» con le lettere staccate) e dati a spaziatura fissa.
+- Una tabella sola divisa da **tre intestazioni**: voci, contributi, addizionali. Ognuna cambia le colonne.
+- Mese e anno in due caselle. Netto con gli asterischi davanti. «Emolumenti correnti» è l'imponibile fiscale.
+- I ratei sono righe di testo: `FERIE : Matur. … Goduto … Res.AP … Saldo …`.
+- «PROGR. IMPON. FISCALE» dice quanto si è guadagnato finora: rende più stretta la stima delle detrazioni.
+- **Due codici CNEL**: agenzia (V212) e azienda utilizzatrice. Per la paga conta il secondo.
+- Chi è a tempo indeterminato con l'agenzia riceve anche un foglio quasi vuoto, senza netto. L'app lo riconosce e lo dice.
+
 ## Non ancora visti da vicino
 TeamSystem, ADP, INAZ, NoiPA.

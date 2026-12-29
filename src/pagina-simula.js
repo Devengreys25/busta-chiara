@@ -1,7 +1,7 @@
 import { CONTRATTI } from './contratti.js';
 import { euro } from './controlli.js';
 import { MESI } from './voci.js';
-import { ORDINE, anno, daLivello } from './simula.js';
+import { anno, daLivello } from './simula.js';
 
 const tondo = n => Math.round(n).toLocaleString('it-IT', { useGrouping: 'always' }) + ' €';
 const piu = n => (n >= 0 ? '+' : '−') + tondo(Math.abs(n));
@@ -9,10 +9,11 @@ const st = { modo: 'livello', ccnl: 'H011', livello: '4', anni: 0, extra: '', or
 const num = t => { const p = String(t).trim().replace(/[€%\s]/g, ''); return p ? Number(p.includes(',') || /^\d{1,3}(\.\d{3})+$/.test(p) ? p.replace(/\./g, '').replace(',', '.') : p) : 0; };
 const data = d => { const [a, m, g] = d.split('-'); return `${+g === 1 ? '1°' : +g} ${MESI[m - 1]} ${a}`; };
 
-export function paginaSimula(el, testata, piede) {
+export function paginaSimula(el, testata, piede, ccnl) {
+  if (CONTRATTI[ccnl]?.paghe && st.ccnl !== ccnl) { st.ccnl = ccnl; st.livello = CONTRATTI[ccnl].paghe.solito; }
   const esito = el('div', { ariaLive: 'polite' }), modulo = el('div');
   const oggi = new Date(), quando = `${oggi.getFullYear()}-${String(oggi.getMonth() + 1).padStart(2, '0')}-${String(oggi.getDate()).padStart(2, '0')}`;
-  const p = CONTRATTI[st.ccnl].paghe;
+  let p = CONTRATTI[st.ccnl].paghe;
   const campo = (nome, k, aiuto, prop = {}) => el('label', { className: 'campo' }, nome, el('input', { type: 'text', inputMode: 'decimal', value: st[k], oninput: e => { st[k] = e.target.value; conta(); }, ...prop }), aiuto && el('small', {}, aiuto));
   const spunta = () => el('label', { className: 'spunta' }, el('input', { type: 'checkbox', checked: st.apprendista, onchange: e => { st.apprendista = e.target.checked; conta(); } }), 'Sono apprendista');
 
@@ -20,10 +21,10 @@ export function paginaSimula(el, testata, piede) {
     const scheda = (id, nome) => el('button', { type: 'button', ariaPressed: String(st.modo === id), className: st.modo === id ? 'primo' : '', onclick: () => { st.modo = id; disegnaModulo(); conta(); } }, nome);
     modulo.replaceChildren(el('div', { className: 'coppia', style: 'margin:1.2rem 0' }, scheda('livello', 'So il livello'), scheda('ral', 'So la RAL')),
       ...(st.modo === 'livello' ? [
-        el('p', { className: 'tenue' }, `Per ora solo ${CONTRATTI[st.ccnl].nome}. Il livello è scritto in alto sul cedolino o nella lettera di assunzione.`),
-        el('label', { className: 'campo' }, 'Livello', el('select', { onchange: e => { st.livello = e.target.value; conta(); } }, ORDINE.map(l => el('option', { value: l, selected: l === st.livello }, l === 'Q' ? 'Quadro' : `${l}° livello`)))),
+        el('label', { className: 'campo' }, 'Contratto', el('select', { onchange: e => { st.ccnl = e.target.value; p = CONTRATTI[st.ccnl].paghe; st.livello = p.solito; disegnaModulo(); conta(); } }, Object.entries(CONTRATTI).filter(([, c]) => c.paghe).map(([k, c]) => el('option', { value: k, selected: k === st.ccnl }, `${c.nome}, ${k}`))), el('small', {}, 'Lavori tramite agenzia? Scegli quello dell\'azienda dove lavori.')),
+        el('label', { className: 'campo' }, 'Livello', el('select', { onchange: e => { st.livello = e.target.value; conta(); } }, p.ordine.map(l => el('option', { value: l, selected: l === st.livello }, p.etichetta(l))), el('small', {}, 'È scritto in alto sul cedolino o nella lettera di assunzione.'))),
         el('label', { className: 'campo' }, 'Anni compiuti in questa azienda', el('select', { onchange: e => { st.anni = +e.target.value; conta(); } }, Array.from({ length: 36 }, (_, i) => el('option', { value: i, selected: i === st.anni }, i === 0 ? 'Meno di uno' : i)))),
-        campo('Superminimo, se ce l\'hai', 'extra', 'Quello che ti danno in più del minimo, lordo al mese a tempo pieno.', { placeholder: '0' }),
+        campo('Superminimo, se ce l\'hai', 'extra', 'Tutto quello che ti danno in più del minimo, ogni mese: superminimo, integrazioni, indennità fisse. Lordo, a tempo pieno.', { placeholder: '0' }),
         campo('Orario in percentuale', 'orario', '100 è tempo pieno, 50 è metà.'), spunta(),
         st.apprendista && el('small', { className: 'tenue' }, 'Scegli il livello con cui ti pagano adesso: può essere più basso di quello a cui arriverai.')].filter(Boolean)
         : [campo('RAL, cioè il lordo di tutto l\'anno', 'ral', 'È la cifra che ti dicono al colloquio.', { placeholder: 'Per esempio 24000' }),
@@ -45,26 +46,26 @@ export function paginaSimula(el, testata, piede) {
       el('p', {}, `Il lordo al mese è ${euro(o.lordoMese)}, per ${o.mensilita} mensilità: una RAL di ${tondo(o.ral)}.`),
       r && el('p', { className: 'tenue' }, r.scatti ? `Dentro ci sono ${r.scatti === 1 ? 'uno scatto' : `${r.scatti} scatti`} di anzianità.` : 'Ancora nessuno scatto di anzianità: arrivano con gli anni.'),
       el('h2', {}, 'Il tuo anno, busta per busta'), calendario(o),
-      o.mensilita > 12 && el('p', { className: 'tenue' }, `La ${o.mensilita === 14 ? 'tredicesima e la quattordicesima sono più leggere' : 'tredicesima è più leggera'} di un mese normale: gli sconti sulle tasse li hai già usati negli altri dodici mesi.`),
+      o.mensilita > 12 && el('p', { className: 'tenue' }, `${o.mensilita === 14 ? 'Le mensilità in più sono più leggere' : 'La tredicesima è più leggera'} di un mese normale: gli sconti sulle tasse li hai già usati negli altri dodici mesi.`),
       ...(r ? cambia(r) : []),
       el('div', { className: 'nota' }, el('p', {}, el('b', {}, 'Prendila come una stima, non come una promessa.')),
         el('p', {}, 'Mancano le tasse di Regione e Comune: al primo anno di lavoro di solito non ci sono, poi tolgono ancora qualcosa ogni mese. Non conto altri redditi, familiari a carico, straordinari o fondi.'),
-        el('p', {}, `Vale per un anno intero di lavoro, con le regole fiscali 2026.${r ? ` Minimi in vigore dal ${data(r.dal)}, senza il «terzo elemento», che cambia da provincia a provincia.` : ''}`)),
+        el('p', {}, `Vale per un anno intero di lavoro, con le regole fiscali 2026.${r ? ` Minimi in vigore dal ${data(r.dal)}, ${p.avviso}.` : ''}`)),
     ].filter(Boolean));
   }
 
   function calendario(o) {
     const max = o.mese + o.extra;
     return el('ol', { className: 'anno' }, MESI.map((m, i) => {
-      const nome = o.mensilita === 14 && i === p.mese14 - 1 ? 'quattordicesima' : o.mensilita > 12 && i === 11 ? 'tredicesima' : '';
+      const nome = o.mensilita === 14 && i === (st.modo === 'ral' ? 7 : p.mese14) - 1 ? (st.modo === 'ral' ? 'quattordicesima' : p.nome14) : o.mensilita > 12 && i === 11 ? 'tredicesima' : '';
       const x = nome ? o.extra : 0;
-      return el('li', {}, el('span', {}, m[0].toUpperCase() + m.slice(1)), el('span', { className: 'barra', ariaHidden: 'true' }, el('i', { className: 'netto', style: `width:${o.mese / max * 100}%` }), x > 0 && el('i', { className: 'contributi', style: `width:${x / max * 100}%` })), el('b', {}, tondo(o.mese + x)), nome && el('small', {}, `con la ${nome}`));
+      return el('li', {}, el('span', {}, m[0].toUpperCase() + m.slice(1)), el('span', { className: 'barra', ariaHidden: 'true' }, el('i', { className: 'netto', style: `width:${o.mese / max * 100}%` }), x > 0 && el('i', { className: 'contributi', style: `width:${x / max * 100}%` })), el('b', {}, tondo(o.mese + x)), nome && el('small', {}, nome === 'premio annuo' ? 'con il premio annuo' : `con la ${nome}`));
     }));
   }
 
   function cambia(r) {
-    const testo = c => c.id === 'scatto' ? ['Prossimo scatto di anzianità', `${c.fra === 1 ? 'Entro un anno' : `Fra ${c.fra} anni o meno`}. È il numero ${c.numero} su ${p.scatti.massimo}: ne arriva uno ogni ${p.scatti.ogniAnni} anni. Sta scritto all'articolo 205.`]
-      : c.id === 'livello' ? [`Passaggio al ${c.livello === 'Q' ? 'livello Quadro' : `${c.livello}° livello`}`, 'Non arriva da solo: dipende dalle mansioni che fai. Se hai un superminimo assorbibile, l\'aumento può mangiarselo.']
+    const testo = c => c.id === 'scatto' ? ['Prossimo scatto di anzianità', `${c.fra === 1 ? 'Entro un anno' : `Fra ${c.fra} anni o meno`}. È il numero ${c.numero} su ${p.scatti.massimo}: ne arriva uno ogni ${p.scatti.ogniAnni} anni. ${p.scatti.dove}`]
+      : c.id === 'livello' ? [`Se passi a: ${p.etichetta(c.livello)}`, 'Non arriva da solo: dipende dalle mansioni che fai. Se hai un superminimo assorbibile, l\'aumento può mangiarselo.']
       : [`Aumento del contratto dal ${data(c.dal)}`, 'È già firmato e vale per tutti. Il netto è calcolato con le tasse 2026: quelle nuove potrebbero cambiarlo.'];
     return [el('h2', {}, 'Cosa ti fa salire la busta'), el('p', { className: 'tenue' }, 'Netto in più in un mese normale, rispetto a oggi.'),
       ...r.casi.map(c => el('details', {}, el('summary', {}, el('span', {}, testo(c)[0]), el('b', { className: 'piu' }, piu(c.mese - r.oggi.mese))), el('p', {}, testo(c)[1]), el('p', {}, `Lordo al mese ${euro(c.lordoMese)}, RAL ${tondo(c.ral)}, netto circa ${tondo(c.mese)}.`)))];

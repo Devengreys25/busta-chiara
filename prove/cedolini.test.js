@@ -16,7 +16,8 @@ for (const [nome, a] of Object.entries(attesi)) test(nome, async () => {
   assert.deepEqual(controlla(s).filter(c => c.stato === 'chiedi').map(c => c.id), a.chiedi);
   assert.equal(ogniCento(s).reduce((t, p) => t + p.su100, 0), 100);
   if (!a.ignote && !a.chiedi.includes('sommaTratt')) assert.equal(ogniCento(s).find(p => p.id === 'ignote').euro, 0, 'trattenute non riconosciute');
-  assert.equal(s.ccnl, /^(zucchetti|job)/.test(nome) ? 'C011' : 'H011');
+  assert.equal(s.ccnl, /^(zucchetti|job)/.test(nome) ? 'C011' : /^agenzia/.test(nome) ? 'I192' : 'H011');
+  if (/^agenzia/.test(nome)) { assert.ok(s.agenzia && s.ore); assert.deepEqual(s.ratei.map(r => [r.id, r.saldo]), [['ferie', 21], ['exfest', 30.5], ['rol', 12]]); assert.ok(s.finora > 0); }
   assert.equal(s.coperti.cf, 1); assert.equal(s.coperti.iban, 1);
   // solo i valori: «netto» è anche il nome di una nostra casella
   const valori = o => o && typeof o === 'object' ? Object.values(o).flatMap(valori) : [String(o)];

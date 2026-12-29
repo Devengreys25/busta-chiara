@@ -6,7 +6,7 @@ L'ordine viene da quello che un giovane vuole capire quando arriva la busta paga
 2. **Perché il netto è cambiato**: due cedolini a confronto, voce per voce.
 3. **Mi pagano il giusto?** Minimo per livello, apprendistato, ore in più. Si comincia dal Commercio.
 4. ~~**Quanto prenderò davvero**: dalla RAL o dal livello alle buste di un anno, con scatti e aumenti~~ (0.4)
-5. **Cosa sto accumulando**: ferie, permessi, TFR.
+5. ~~**Cosa sto accumulando**: ferie, ex festività, ROL~~ (0.5). Manca il TFR.
 
 ## Intanto, sempre
 - Cedolini veri: ognuno prova il suo e manda solo il rapporto di lettura.

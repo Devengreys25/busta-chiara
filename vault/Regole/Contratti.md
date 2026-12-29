@@ -24,5 +24,24 @@ Numeri degli articoli presi dall'**indice** del [testo integrato con il rinnovo 
 - [ ] Il «terzo elemento» cambia per provincia (2,07 € in alcune tabelle): non è nel conto.
 - [ ] Le percentuali di paga degli apprendisti: non ancora inserite, l'app chiede il livello con cui si è pagati ora.
 
+## Autostrade e trafori, I192
+| Dato | Fonte |
+|---|---|
+| Minimi della Sezione 1, quattro decorrenze fino al 1° gennaio 2028 | [zhrexpert.it](https://zhrexpert.it/rinnovi-ccnl/rinnovato-il-ccnl-autostrade-e-trafori-concessionari) |
+| Contingenza, E.D.R., elemento aggiuntivo, scatti | [kitech.it](https://www.kitech.it/Retribuzione-stipendio-ccnl.aspx?CodiceCateg=37) |
+| Scatti: uno ogni 2 anni, massimo 9 | [lavoro-economia.it](https://www.lavoro-economia.it/ccnl/ccnl.aspx?c=37) |
+| Articoli della parte generale; con il cambio di livello gli scatti si conservano (art. 5) | [testo del CCNL 18 luglio 2023](https://www.ebinat.org/allegati/CCNL-AUTOSTRADE-E-TRAFORI.pdf) |
+| Tredicesima a dicembre e premio annuo a giugno | [ilccnl.it](https://ilccnl.it/contratto/ccnl/autostrade-e-trafori) |
+
+La tabella è stata confrontata con un cedolino vero: coincide.
+
+- [ ] Mancano le sezioni da 2 a 5 e gli articoli della Sezione 1.
+
+## Agenzie per il lavoro, V212 e V213
+In missione vale la parità di trattamento con i dipendenti dell'azienda utilizzatrice (D.Lgs. 81/2015, art. 35). Disponibilità: 1.000 € lordi al mese a tempo pieno ([leggeinchiaro.it](https://leggeinchiaro.it/ccnl-agenzie-per-il-lavoro-somministrazione-tabelle-retributive/)).
+
+## Feste
+Dal 2026 il 4 ottobre è festa nazionale: legge 151/2025 ([IPSOA](https://www.ipsoa.it/documents/quotidiano/2025/10/13/4-ottobre-festa-nazionale-cambia-busta-paga-2026)).
+
 ## Gli altri
 C011, C030 e H052: solo il nome. L'app dice quale capitolo cercare, non inventa numeri.

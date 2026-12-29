@@ -3,8 +3,6 @@ import { REGOLE } from './regole.js';
 import { CONTRATTI } from './contratti.js';
 
 const c2 = n => Math.round(n * 100) / 100;
-// dal più alto al più basso (in un oggetto JavaScript le chiavi numeriche passerebbero davanti a Q)
-export const ORDINE = ['Q', '1', '2', '3', '4', '5', '6', '7'];
 export const ANNO_REGOLE = 2026;
 
 function irpefAnno(R, imponibile) {
@@ -38,10 +36,10 @@ export function daLivello({ ccnl, livello, anni = 0, extra = 0, orario = 100, ap
   const n = scattiMaturati(p, anni), scatto = p.scatti.importo;
   const conto = lordo => anno({ ral: lordo * orario / 100 * p.mensilita, mensilita: p.mensilita, apprendista });
   const base = t.livelli[livello] + n * scatto[livello] + extra, oggi = conto(base);
-  const sopra = ORDINE[ORDINE.indexOf(livello) - 1];
+  const sopra = p.ordine[p.ordine.indexOf(livello) - 1];
   const casi = [];
   if (n < p.scatti.massimo) casi.push({ id: 'scatto', fra: p.scatti.ogniAnni - anni % p.scatti.ogniAnni, numero: n + 1, ...conto(base + scatto[livello]) });
-  // Gli scatti già presi restano al vecchio importo fino allo scatto successivo.
+  // Gli scatti già presi restano al vecchio importo, almeno fino allo scatto successivo.
   if (sopra) casi.push({ id: 'livello', livello: sopra, ...conto(t.livelli[sopra] + n * scatto[livello] + extra) });
   if (dopo) casi.push({ id: 'aumento', dal: dopo.dal, ...conto(dopo.livelli[livello] + n * scatto[livello] + extra) });
   return { oggi, casi, scatti: n, minimo: t.livelli[livello], dal: t.dal };

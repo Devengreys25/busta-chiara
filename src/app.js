@@ -2,7 +2,7 @@ import esempio from '../prove/cedolini/esempio.pdf';
 import { pezziDaPdf } from './pdf.js';
 import { leggi } from './lettura.js';
 import { controlla, euro, giroContabile, ogniCento } from './controlli.js';
-import { CAMPI, MESI, PER_ID, VOCI } from './voci.js';
+import { CAMPI, MESI, PER_ID, RATEI, VOCI } from './voci.js';
 import { ARCHIVIO_CNEL, CONTRATTI, SITUAZIONI, diArticoli } from './contratti.js';
 import { CHI, PAROLE, PERCHE } from './perche.js';
 import { paginaSimula } from './pagina-simula.js';
@@ -59,6 +59,8 @@ async function apri(dati, da) {
     return inizio(e?.name === 'PasswordException' ? 'Il PDF è protetto da password. Aprilo, salvane una copia senza password e riprova.' : 'Non riesco ad aprire questo file. Controlla che sia il PDF del cedolino, oppure scrivi i numeri a mano.');
   }
   origine = da;
+  if (s.agenzia && s.campi.totComp === undefined) return inizio('Questo è il foglio del tuo rapporto con l\'agenzia, e non ha un netto: è normale. Cerca l\'altro cedolino dello stesso mese, quello dell\'assegnazione. È lì che ci sono le voci di paga.');
+  situazione = s.agenzia ? 'agenzia' : situazione === 'agenzia' ? '' : situazione;
   if (!s.voci.length && !Object.keys(s.campi).length) return inizio('Ho aperto il PDF, ma non riconosco questa impaginazione. Puoi scrivere i numeri a mano: li trovi quasi tutti in fondo al cedolino.');
   risultato(); scrollTo(0, 0);
 }
@@ -113,6 +115,7 @@ function risultato() {
     contratto(),
     s.voci.length && origine !== 'mano' ? [el('h2', {}, 'Riga per riga, senza dare niente per scontato'), el('p', { className: 'tenue' }, 'Tocca una riga: ti dico cos\'è, perché c\'è e dove controllare.'),
       s.voci.map(rigaVoce)] : null,
+    accumuli(),
     el('h2', {}, 'I conti tornano?'),
     el('p', {}, [ok.length && n(ok.length, 'controllo torna', 'controlli tornano'), chiedi.length && n(chiedi.length, 'cosa da chiedere', 'cose da chiedere'), boh.length && `${boh.length} che da qui non posso verificare`].filter(Boolean).join(', ') + '.'),
     chiedi.map(x => el('div', { className: 'chiedi' }, el('h3', {}, 'Da chiedere: ' + x.titolo.charAt(0).toLowerCase() + x.titolo.slice(1)), el('p', {}, x.testo),
@@ -138,14 +141,23 @@ function aggiorna() {
   scrollTo(0, y);
 }
 
+function accumuli() {
+  if (!s.ratei?.length) return null;
+  const f = n => n.toLocaleString('it-IT', { maximumFractionDigits: 1 }), u = s.ore ? ' ore' : '';
+  return [el('h2', {}, 'Cosa hai da parte'), el('p', { className: 'tenue' }, s.ore ? 'Sono ore. Tra parentesi le giornate, contando 8 ore al giorno.' : 'Il cedolino non dice se sono ore o giorni: di solito, se superano la trentina, sono ore.'),
+    s.ratei.map(x => { const r = RATEI.find(t => t.id === x.id); return el('details', {}, el('summary', {}, el('span', {}, r.nome), el('b', {}, `${f(x.saldo)}${u}${s.ore ? ` (${f(x.saldo / 8)})` : ''}`)), el('p', {}, r.spiega), el('p', {}, `Quest'anno: ${f(x.maturato)} maturate e ${f(x.goduto)} usate. Dall'anno scorso ne avevi ${f(x.residuo)}. Quelle vecchie possono avere una scadenza, o essere pagate: chiedi quando.`)); })];
+}
+
 function contratto() {
   const c = CONTRATTI[s.ccnl], sit = SITUAZIONI[situazione], art = c?.situazioni?.[situazione];
   return [el('h2', {}, 'Il tuo contratto'),
     el('p', {}, c ? `Le regole del tuo lavoro stanno nel CCNL ${c.nome}, codice ${s.ccnl}. ${c.articoli ? 'In ogni riga ti dico a che articolo guardare.' : 'Gli articoli precisi di questo contratto non li ho ancora: in ogni riga ti dico quale capitolo cercare.'}`
       : 'CCNL vuol dire contratto collettivo nazionale: il regolamento del tuo settore, che decide paga minima, ferie e straordinari. Dal 1° maggio 2026 il suo codice deve stare sul cedolino, tipo H011. Qui non l\'ho trovato: se lo conosci, sceglilo.'),
+    c && s.agenzia && el('p', {}, ['V212', 'V213'].includes(s.ccnl) ? 'Questo però è il contratto dell\'agenzia. Per la paga conta quello dell\'azienda dove lavori: se lo conosci, sceglilo.' : 'È il contratto dell\'azienda dove lavori: per la paga conta questo, non quello dell\'agenzia.'),
     el('label', { className: 'campo' }, 'Contratto', el('select', { onchange: e => { s.ccnl = e.target.value || null; aggiorna(); } }, el('option', { value: '' }, 'Non lo so, o non è in elenco'), Object.entries(CONTRATTI).map(([k, x]) => el('option', { value: k, selected: k === s.ccnl }, `${x.nome}, ${k}`)))),
     el('label', { className: 'campo' }, 'La tua situazione', el('select', { onchange: e => { situazione = e.target.value; aggiorna(); } }, el('option', { value: '' }, 'Scegli, se una di queste è la tua'), Object.entries(SITUAZIONI).map(([k, x]) => el('option', { value: k, selected: k === situazione }, x.nome)))),
     sit && el('div', { className: 'nota' }, sit.testo.map(t => el('p', {}, t)), art && el('p', {}, el('b', {}, 'Nel tuo CCNL: '), `${diArticoli(art)}.`)),
+    c?.paghe && el('button', { onclick: () => { mostra(paginaSimula(el, testata, piede, s.ccnl)); scrollTo(0, 0); } }, 'Simula scatti e livelli di questo contratto'),
     el('p', { className: 'tenue' }, 'Il testo completo dei contratti è gratis nell\'', el('a', { href: ARCHIVIO_CNEL, target: '_blank', rel: 'noopener noreferrer' }, 'archivio del CNEL'), '.')];
 }
 
@@ -179,7 +191,7 @@ function copertura() {
 function rapporto() {
   const v = s.voci, c = s.campi, t = lato => v.reduce((n, x) => n + x[lato], 0);
   const torna = (lato, k) => c[k] === undefined ? 'totale non trovato' : Math.abs(t(lato) - c[k]) <= 0.05 ? 'torna' : 'non torna';
-  return ['Busta Chiara 0.4', `Contratto: ${s.ccnl || 'codice non trovato'}`, `Righe lette: ${v.length}, capite: ${v.filter(x => x.id).length}`, `Mese trovato: ${s.mese ? 'sì' : 'no'}`,
+  return ['Busta Chiara 0.5', `Contratto: ${s.ccnl || 'codice non trovato'}`, `Righe lette: ${v.length}, capite: ${v.filter(x => x.id).length}`, `Mese trovato: ${s.mese ? 'sì' : 'no'}`,
     `Somma guadagnato: ${torna('comp', 'totComp')}`, `Somma trattenute: ${torna('tratt', 'totTratt')}`,
     `Caselle non trovate: ${CAMPI.filter(k => c[k.id] === undefined).map(k => k.nome).join(', ') || 'nessuna'}`].join('\n');
 }

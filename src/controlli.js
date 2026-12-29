@@ -1,7 +1,7 @@
 // I controlli. Ognuno dice: torna, da chiedere, oppure non lo so controllare (e perché).
 // Mai «l'azienda ha sbagliato»: una differenza spesso ha una ragione che dal cedolino non si vede.
 import { FONTI, REGOLE, irpefLordaMese } from './regole.js';
-import { PER_ID } from './voci.js';
+import { PER_ID, RATEI } from './voci.js';
 
 export const euro = n => n.toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: 'always' }) + ' €';
 const somma = (a, f) => a.reduce((s, x) => s + f(x), 0);
@@ -31,6 +31,12 @@ export function controlla(s) {
     if (vicino(n, c.netto, 1)) di('netto', 'Il netto', 'ok', `${euro(c.totComp)} meno ${euro(c.totTratt)} fa ${euro(n)}${vicino(n, c.netto, .005) ? '' : ': la differenza di pochi centesimi è l\'arrotondamento'}.`);
     else di('netto', 'Il netto', 'chiedi', `Guadagnato meno tolto fa ${euro(n)}, ma il netto scritto è ${euro(c.netto)}.`,
       { domanda: `Competenze meno trattenute fa ${euro(n)}, ma il netto in busta è ${euro(c.netto)}. Mi spiegate la differenza?` });
+  }
+
+  for (const x of s.ratei || []) {
+    const nome = RATEI.find(r => r.id === x.id).nome, n = Math.round((x.residuo + x.maturato - x.goduto) * 1000) / 1000, f = v => v.toLocaleString('it-IT', { maximumFractionDigits: 3 });
+    if (vicino(n, x.saldo, 0.02)) di('rateo-' + x.id, `Il saldo di ${nome}`, 'ok', `${f(x.residuo)} dell'anno scorso, più ${f(x.maturato)} maturate, meno ${f(x.goduto)} usate, fa ${f(n)}: come scritto.`);
+    else di('rateo-' + x.id, `Il saldo di ${nome}`, 'chiedi', `A me viene ${f(n)}, il cedolino scrive ${f(x.saldo)}.`, { domanda: `Per ${nome} leggo ${f(x.residuo)} residue, ${f(x.maturato)} maturate e ${f(x.goduto)} godute: il saldo dovrebbe essere ${f(n)}, ma trovo ${f(x.saldo)}. Da cosa dipende?` });
   }
 
   const R = REGOLE[s.anno];
@@ -85,7 +91,10 @@ export function controlla(s) {
 
     // Il reddito dell'anno non è scritto: lo stimo fra 12 e 14 mensilità come questa.
     const giorni = new Date(s.anno, s.mese, 0).getDate();
-    const redditi = Array.from({ length: 21 }, (_, i) => c.impFisc * (12 + i / 10));
+    // Se il cedolino dice quanto hai guadagnato finora, la stima è molto più stretta: mancano questi mesi, più una o due mensilità in più.
+    const resto = c.impFisc * (12 - s.mese), preciso = s.finora >= c.impFisc;
+    const da = preciso ? s.finora + resto : c.impFisc * 12, a = preciso ? da + c.impFisc * (s.mese < 6 ? 2 : 1) : c.impFisc * 14;
+    const redditi = Array.from({ length: 21 }, (_, i) => da + (a - da) * i / 20);
     const fra = f => { const x = redditi.map(f); return [Math.min(...x), Math.max(...x)]; };
     const stima = `fra ${euro(redditi[0]).replace(/,\d\d/, '')} e ${euro(redditi.at(-1)).replace(/,\d\d/, '')} l'anno`;
     const sconto = (id, titolo, campo, f, margine, seManca, fonte, nome) => {

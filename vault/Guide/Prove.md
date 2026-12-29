@@ -2,12 +2,12 @@
 
 | Prova | Cosa controlla |
 |---|---|
-| `prove/cedolini.test.js` | 20 cedolini inventati: numeri letti giusti, errori trovati, nessun falso allarme |
+| `prove/cedolini.test.js` | 22 cedolini inventati: numeri letti giusti, errori trovati, nessun falso allarme |
 | `prove/censura.test.js` | 20.000 fogli a caso: escono solo id della lista e numeri |
 | `prove/simula.test.js` | il simulatore: somme, scatti, livelli, date |
 | `prove/pagina.py` | la pagina in un browser vero, senza rete, chiara e scura; poi prova a collegarsi e deve fallire |
 | `scripts/controlla_vault.py` | questo quaderno |
 
-I cedolini li fa `scripts/cedolini_finti.py`, in cinque impaginazioni, due imitate da [moduli veri](../Come-funziona/Moduli.md). Contengono trappole: il signor **Netto**, la ditta **Premio Presenza**, una voce col nome dentro, l'IBAN spezzato su due righe.
+I cedolini li fa `scripts/cedolini_finti.py`, in sei impaginazioni, tre imitate da [moduli veri](../Come-funziona/Moduli.md). Contengono trappole: il signor **Netto**, la ditta **Premio Presenza**, una voce col nome dentro, l'IBAN spezzato su due righe.
 
 `prove/pagina.py` salva le schermate in una cartella non pubblicata. **Guardale**: vedi [gli errori già fatti](../Problemi/Errori-gia-fatti.md).

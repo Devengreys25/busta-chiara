@@ -1,5 +1,9 @@
 # Errori già fatti
 
+**Il primo cedolino vero non si leggeva quasi per niente** (29 dicembre 2026). 20 prove su 20 passavano, ma il modulo delle agenzie è fatto in un altro modo. Una prova inventata da noi dice solo che leggiamo quello che ci immaginiamo.
+
+**«TFR» chiudeva la tabella** (29 dicembre 2026). È il titolo di un riquadro, ma anche un pezzo di «Festività no TFR». Ora un titolo vale solo se sulla riga non ci sono importi.
+
 **«Altre trattenute 34 €» quando non avevamo capito niente** (29 dicembre 2026). Sul fac-simile Zucchetti originale le voci non venivano riconosciute e finivano tutte lì, senza avvisare. Ora c'è un gruppo «Non riconosciute», un avviso in alto e un rapporto di lettura senza dati personali.
 
 **Provare solo su cedolini immaginati da noi** (29 dicembre 2026). La prima versione passava 13 prove su 13, ma aveva un'idea sbagliata: che tutto stesse in una tabella. Guardando due [moduli veri](../Come-funziona/Moduli.md) sono emersi diversi errori di lettura.

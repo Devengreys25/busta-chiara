@@ -8,11 +8,12 @@ Apri il PDF della busta paga e la pagina ti dice:
 - **se i conti tornano**: somme, netto, contributi, IRPEF e detrazioni. Se qualcosa non torna, trovi la domanda già scritta per l'ufficio paghe;
 - **cosa vuol dire ogni riga**: cos'è, perché c'è, chi l'ha deciso e a che punto del contratto collettivo sta scritto.
 
-- **che busta aspettarti**: dal livello o dalla RAL a un anno di buste, con scatti di anzianità, cambio di livello e aumenti già firmati (per ora CCNL Commercio).
+- **cosa hai da parte**: ferie, ex festività e permessi;
+- **che busta aspettarti**: dal livello o dalla RAL a un anno di buste, con scatti di anzianità, cambio di livello e aumenti già firmati (per ora CCNL Commercio e Autostrade).
 
 Pensata per chi è al primo lavoro: non dà niente per scontato.
 
-> **Stato: prototipo.** Provato solo su cedolini inventati, due dei quali imitano i moduli Zucchetti e JOB. Sui cedolini veri l'impaginazione può non essere riconosciuta: in quel caso si scrivono i numeri a mano.
+> **Stato: prototipo.** Provato su cedolini inventati, alcuni dei quali imitano moduli Zucchetti e JOB, e su un cedolino vero. Sui cedolini veri l'impaginazione può non essere riconosciuta: in quel caso si scrivono i numeri a mano.
 
 ## La privacy
 
