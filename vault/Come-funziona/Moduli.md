@@ -46,5 +46,18 @@ Visto su un cedolino vero, con il permesso della persona. Nel repository c'è so
 - **Due codici CNEL**: agenzia (V212) e azienda utilizzatrice. Per la paga conta il secondo.
 - Chi è a tempo indeterminato con l'agenzia riceve anche un foglio quasi vuoto, senza netto. L'app lo riconosce e lo dice.
 
+## Letti nelle guide pubblicate (30 dicembre 2026, versione 0.36)
+Solo guide e fac-simile con dati inventati. Le buste di persone vere finite online non si aprono e non si usano. Le imitazioni, con numeri nostri, stanno in `prove/moduli.test.js`.
+
+| Modulo | Fonte | Cosa ha di diverso |
+|---|---|---|
+| Con i due punti | [fac-simile «Rossi Mario»](https://it.scribd.com/document/670591561/fac-simile-cedolino-standard), visto intero | `PAGA BASE : 1.500,00` in riga; contributi e tasse nella tabella, sotto un totale parziale in «Dato base»; ferie e permessi affiancati, distinti da «maturate» e «maturati» |
+| Zucchetti, quattro viste dei ratei | [guida di Nexum](https://nexumstp.it/wp-content/uploads/2019/01/comprendere-il-cedolino-paga-con-zucchetti.pdf) | «Spettante» al posto di «Maturato», «Residuo» o «Saldo», numeri col punto, `//` per le caselle vuote |
+| Zucchetti, artigiani | [CNA Bergamo](https://bergamo.cna.it/wp-content/uploads/2024/01/come-leggere-un-cedolino-paga-cna-bergamo-1.pdf), viste le immagini | elementi della paga su più righe, totale in fondo al riquadro |
+| Ratei a sei colonne | [Studio Miazzo](https://www.studiomiazzo.it/come-si-legge-la-busta-paga/) | «Annuale spettante» c'è ma non serve al saldo |
+| Poste | [guida Failp](https://failp.it/wp-content/uploads/2022/10/GuidaFailpBustaPaga2022.pdf), solo le etichette | voci numerate, ferie in elenco: «Residuo Ferie A.P.», «Spett. Ferie A.C.», «Ferie fruite» |
+
+Di Poste conosciamo i nomi delle caselle, non la loro posizione: l'imitazione è un'ipotesi.
+
 ## Non ancora visti da vicino
-TeamSystem, ADP, INAZ, NoiPA.
+TeamSystem, ADP, INAZ: nelle guide trovate le etichette ci sono, un foglio intero leggibile no. NoiPA: solo la struttura delle pagine.

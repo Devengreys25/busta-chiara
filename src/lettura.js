@@ -8,6 +8,8 @@ import { CAMPI, MESI, MINORI, RATEI, campoLargo, canone, norma, riconosci, ricon
 const IMPORTO = /^-?(?:\d{1,3}(?:\.\d{3})+|\d{1,6}),\d{2,5}-?$/;
 const pulisci = t => t.replace(/[€%\s]/g, '').replace(/^\*+/, '');
 const eImporto = t => IMPORTO.test(pulisci(t));
+// nei contatori delle ferie c'è chi scrive «17.4166»
+const eNumero = t => eImporto(t) || /^-?\d{1,3}\.\d{2,5}$/.test(t);
 export function numero(t) {
   const p = pulisci(t), n = parseFloat(p.replace(/-/g, '').replace(/\./g, '').replace(',', '.'));
   return p.includes('-') ? -n : n;
@@ -128,7 +130,7 @@ function leggiCon(pezzi, tolleranza) {
     if (esito.mensile === null) Object.assign(esito, pagaMensile(righe, i));
     if (!colonne && !esito.scritto) { const m = minimoScritto(righe, i); if (m) { esito.scritto = m.out; esito.mensile ??= m.mensile; } }
     const griglia = ratei(righe, i); if (griglia.length) { esito.ratei.push(...griglia); esito.ore ||= r.celle.some(c => /\(ORE\)/i.test(c.t)); pezziUsati += griglia.length * 4; colonne = null; return; }
-    const tab = tabellaRatei(righe, i, eImporto, numero);
+    const tab = tabellaRatei(righe, i, eNumero, t => (eImporto(t) ? numero(t) : +t));
     if (tab) { for (const x of tab.ratei) if (!esito.ratei.some(y => y.id === x.id)) esito.ratei.push(x); esito.ore ||= tab.ore; pezziUsati += tab.ratei.length * 4; colonne = null; return; }
     const aParte = imposta(righe, i); if (aParte) campi.aParte ??= aParte;
     const rateo = unRateo(r); if (rateo) { esito.ratei.push(rateo); pezziUsati += 5; colonne = null; return; }
@@ -142,7 +144,9 @@ function leggiCon(pezzi, tolleranza) {
       casella = true;
       const destra = r.celle[j + 1];
       let val = destra && eImporto(destra.t) ? destra : null;
-      if (!val || TOTALI.includes(campo.id)) chiude = true;
+      // un totale parziale scritto nella colonna «dato base» non chiude la tabella: sotto ci sono ancora contributi e tasse
+      const lontano = h => Math.min(Math.abs(h.x1 - val.x1), Math.abs(h.x0 + h.x1 - val.x0 - val.x1) / 2), inBase = val && colonne?.length > 0 && colonne[0].filter(h => h.col !== 'desc').sort((a, b) => lontano(a) - lontano(b))[0]?.col === 'base';
+      if (!val || (TOTALI.includes(campo.id) && !inBase)) chiude = true;
       const fino = destra ? destra.x0 - 1 : c.x1 + 90;
       for (let k = i + 1; !val && k < righe.length && righe[k].pag === r.pag && r.y - righe[k].y < 20; k++) {
         // «U.D. 84,00  190,00» in una casella sola: il primo numero è l'ulteriore detrazione, non lo sconto per chi lavora
@@ -221,24 +225,30 @@ function pagaMensile(righe, i) {
   return null;
 }
 // Il riquadro in alto con i pezzi della paga: «Paga base 1.500,00 Contingenza 520,00», oppure i nomi sopra e i numeri sotto.
-const PEZZI = [['base', /^(?:retr(?:ibuzione)? base|paga base|minimo(?: tabellare| contrattuale)?)$/], ['contingenza', /^(?:ind(?:ennita)? )?conting(?:enza)?$/], ['edr', /^e ?d ?r$/], ['ear', /^e ?a ?r$/], ['superAss', /^superm\w*(?: ind\w*)? ass\w*$/], ['superNo', /^superm\w*(?: ind\w*)? n(?:on)? ass\w*$/], ['super', /^(?:superm\w*|s minimo)(?: ind\w*)?$/], ['integrazioni', /^integrazion[ei](?: aziendal[ei])?$/], ['scatti', /^scatti(?: di)?(?: anzianita)?$/]];
+const PEZZI = [['base', /^(?:retr(?:ibuzione)? base|paga base|minimo(?: tabellare| contrattuale)?)$/], ['contingenza', /^(?:ind(?:ennita)? )?conting(?:enza)?$/], ['edr', /^e ?d ?r$/], ['ear', /^e ?a ?r$/], ['superAss', /^sup(?:erm\w*)?(?: ind\w*)? ass\w*$/], ['superNo', /^superm\w*(?: ind\w*)? n(?:on)? ass\w*$/], ['super', /^(?:superm\w*|s minimo)(?: ind\w*)?$/], ['integrazioni', /^integrazion[ei](?: aziendal[ei])?$/], ['scatti', /^scatti(?: di)?(?: anz\w*(?: ta)?)?$/]];
+const TOTALE_PAGA = /^(?:\d\d )?totale(?: (?:elementi|retribuzione|paga|mensile)(?: della retribuzione| mensile)?)?$/;
 function minimoScritto(righe, i) {
-  const r = righe[i], out = { base: 0, contingenza: 0, edr: 0, ear: 0, superAss: 0, superNo: 0, super: 0, integrazioni: 0, scatti: 0 }, quale = t => PEZZI.find(([, re]) => re.test(norma(t)))?.[0];
-  let mensile = null;
+  const r = righe[i], out = { base: 0, contingenza: 0, edr: 0, ear: 0, superAss: 0, superNo: 0, super: 0, integrazioni: 0, scatti: 0 }, quale = t => PEZZI.find(([, re]) => re.test(norma(t).replace(/^\d\d /, '')))?.[0];
+  if (!r.celle.some(c => quale(c.t) === 'base')) return null;
+  const vicine = righe.slice(i, i + 16).filter(x => x.pag === r.pag && r.y - x.y < 110); let somma = 0;
+  const metti = (nome, n) => { const k = quale(nome); if (k) out[k] ||= n; somma += n; };
   if (r.celle.some(c => eImporto(c.t.split(' ')[0]))) { // accanto: nome, numero, nome, numero
-    // il riquadro può occupare più righe: si leggono anche le tre sotto, se sono vicine
-    if (!r.celle.some(c => quale(c.t) === 'base')) return null;
-    let somma = 0;
-    for (const x of righe.slice(i, i + 4).filter(x => x.pag === r.pag && r.y - x.y < 36)) for (const m of x.celle.map(c => c.t).join(' ').matchAll(/([A-Za-z][A-Za-z.' ]*?)\s+(\d[\d.]*,\d{2,5})(?=\s|$)/g)) { const k = quale(m[1]); if (k) out[k] ||= numero(m[2]); somma += numero(m[2]); }
-    // «TOTALE» poco sotto: vale solo se è davvero la somma dei pezzi
-    const vicine = righe.slice(i + 1, i + 8).filter(x => x.pag === r.pag && r.y - x.y < 60);
-    if (vicine.some(x => x.celle.some(c => norma(c.t) === 'totale'))) mensile = vicine.flatMap(x => x.celle).filter(c => eImporto(c.t)).map(c => numero(c.t)).find(x => Math.abs(x - somma) <= 0.02) ?? null;
-  } else if (r.celle.some(c => quale(c.t) === 'base')) {
-    const sotto = righe[i + 1]; if (!sotto || sotto.pag !== r.pag || r.y - sotto.y > 14) return null;
-    for (const d of sotto.celle) if (eImporto(d.t)) { const k = quale(r.celle.findLast(c => c.x0 <= d.x0 + 4)?.t || ''); if (k) out[k] ||= numero(d.t); }
-    // «TOTALE» in fondo alla riga dei nomi: vale se il suo numero è la somma degli altri
-    if (norma(r.celle.at(-1).t) === 'totale') { const n = sotto.celle.filter(d => eImporto(d.t)).map(d => numero(d.t)); if (n.length > 1 && Math.abs(n.slice(0, -1).reduce((a, b) => a + b, 0) - n.at(-1)) <= 0.02) mensile = n.at(-1); }
+    // il riquadro può occupare più righe: si leggono anche quelle sotto, finché sono vicine e non arriva il totale
+    for (const x of vicine.slice(0, 5)) {
+      if (r.y - x.y >= 40) break;
+      const coppie = [...x.celle.map(c => c.t).join(' ').matchAll(/([A-Za-z][A-Za-z.' ]*?)\s*:?\s+(\d[\d.]*,\d{2,5})(?=\s|$)/g)];
+      if (coppie.some(m => TOTALE_PAGA.test(norma(m[1])))) break;
+      for (const m of coppie) metti(m[1], numero(m[2]));
+    }
+  } else { // una riga di nomi e sotto una di numeri, anche più volte
+    for (let k = 0; k < 6 && vicine[k + 1]; k += 2) {
+      const nomi = vicine[k], sotto = vicine[k + 1]; if (nomi.y - sotto.y > 14) { if (!k) return null; break; }
+      if (k && !nomi.celle.some(c => quale(c.t))) break;
+      for (const d of sotto.celle) if (eImporto(d.t)) { const nome = nomi.celle.findLast(c => c.x0 <= d.x0 + 4)?.t || ''; if (!TOTALE_PAGA.test(norma(nome))) metti(nome, numero(d.t)); }
+    }
   }
+  // «TOTALE» vicino: vale solo se è davvero la somma dei pezzi
+  const mensile = vicine.some(x => x.celle.some(c => TOTALE_PAGA.test(norma(c.t)))) ? vicine.flatMap(x => x.celle).filter(c => eImporto(c.t)).map(c => numero(c.t)).find(x => Math.abs(x - somma) <= 0.02 && somma > out.base - 0.01) ?? null : null;
   return out.base >= 500 ? { out, mensile } : null; // sotto è una paga a ore o a giorni, o un part-time molto piccolo: meglio niente
 }
 // Ferie e permessi in una griglia: i titoli sopra, «Maturati, Goduti, Residui totali» sotto, i numeri ancora sotto.

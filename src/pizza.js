@@ -8,10 +8,10 @@ const CROSTA = ['#c47a33', '#e2a257', '#b0662a'];
 const n1 = n => Math.round(n * 10) / 10;
 const punto = (r, a) => { const t = (a - 90) * Math.PI / 180; return [r * Math.cos(t), r * Math.sin(t)]; };
 const cerchio = (x, y, r) => `M${n1(x - r)} ${n1(y)}a${n1(r)} ${n1(r)} 0 1 0 ${n1(2 * r)} 0a${n1(r)} ${n1(r)} 0 1 0 ${n1(-2 * r)} 0Z`;
-function spicchio(r, a, b) {
+function spicchio(r, a, b, [u, v] = [0, 0]) {
   if (b - a > 359.9) return cerchio(0, 0, r);
-  const [x, y] = punto(r, a), [X, Y] = punto(r, b);
-  return `M0 0L${n1(x)} ${n1(y)}A${r} ${r} 0 ${b - a > 180 ? 1 : 0} 1 ${n1(X)} ${n1(Y)}Z`;
+  const [x, y] = punto(r, a).map((n, i) => n + [u, v][i]), [X, Y] = punto(r, b).map((n, i) => n + [u, v][i]);
+  return `M${n1(u)} ${n1(v)}L${n1(x)} ${n1(y)}A${r} ${r} 0 ${b - a > 180 ? 1 : 0} 1 ${n1(X)} ${n1(Y)}Z`;
 }
 function foglia(x, y, l, giro) {
   const c = Math.cos(giro), s = Math.sin(giro), p = (u, v) => `${n1(x + u * c - v * s)} ${n1(y + u * s + v * c)}`;
@@ -34,18 +34,25 @@ export function fette(parti) {
   if (!mia) a = 0;
   const ordine = [...vive.filter(p => p.id !== 'netto'), ...vive.filter(p => p.id === 'netto')];
   return ordine.map(({ id, su100 }) => {
-    const da = a, fa = da + su100 / tot * 360, largo = fa - da, [base, bordo] = GUSTI[id], forme = [], posti = [];
+    const da = a, fa = da + su100 / tot * 360, largo = fa - da, [base, bordo] = GUSTI[id], forme = [];
     a = fa;
     const metti = (d, c) => forme.push({ d, c });
-    metti(spicchio(100, da, fa), CROSTA[0]); metti(spicchio(97.5, da, fa), CROSTA[1]); metti(spicchio(85.5, da, fa), bordo); metti(spicchio(83.5, da, fa), base);
-    for (let i = 0; i < Math.floor(largo / 11); i++) { const [x, y] = punto(caso(88.5, 95), caso(da + 2, fa - 2)); metti(cerchio(x, y, caso(1, 2.2)), CROSTA[2]); }
-    const posto = m => { for (let i = 0; i < 200; i++) {
+    // la tua parte è già tagliata, come una pizza vera: spicchi uguali di circa un ottavo, con un filo di spazio in mezzo
+    const tagli = id === 'netto' && largo > 60 && largo < 359 ? Math.round(largo / 45) : 1, passo = largo / tagli;
+    const spicchi = Array.from({ length: tagli }, (_, i) => { const d = da + i * passo, f = d + passo; return { da: d, fa: f, via: tagli > 1 ? punto(3.4, (d + f) / 2) : [0, 0], posti: [] }; });
+    for (const q of spicchi) {
+      for (const [r, c] of [[100, CROSTA[0]], [97.5, CROSTA[1]], [85.5, bordo], [83.5, base]]) metti(spicchio(r, q.da, q.fa, q.via), c);
+      for (let i = 0; i < Math.floor(passo / 11); i++) { const [x, y] = punto(caso(88.5, 95), caso(q.da + 2, q.fa - 2)); metti(cerchio(x + q.via[0], y + q.via[1], caso(1, 2.2)), CROSTA[2]); }
+    }
+    // gli ingredienti si danno uno spicchio per volta, così nessuno finisce sotto il coltello
+    let turno = 0;
+    const posto = m => { const q = spicchi[turno++ % tagli]; for (let i = 0; i < 200; i++) {
       const r = caso(Math.min(24, 14 + m), 81 - m), marg = r > m + 2 ? Math.asin((m + 2) / r) * 180 / Math.PI : 90;
-      if (largo < 359 && largo <= 2 * marg) continue;
-      const [x, y] = punto(r, largo > 359 ? caso(0, 360) : caso(da + marg, fa - marg));
-      if (posti.every(([u, v, n]) => Math.hypot(x - u, y - v) > m + n + 1.5)) { posti.push([x, y, m]); return [x, y]; }
+      if (passo < 359 && passo <= 2 * marg) continue;
+      const [x, y] = punto(r, passo > 359 ? caso(0, 360) : caso(q.da + marg, q.fa - marg));
+      if (q.posti.every(([u, v, n]) => Math.hypot(x - u, y - v) > m + n + 1.5)) { q.posti.push([x, y, m]); return [x + q.via[0], y + q.via[1]]; }
     } return null; };
-    const spargi = (quanti, m, fai) => { for (let i = 0; i < quanti; i++) { const p = posto(m); if (p) fai(...p); } };
+    const spargi = (quanti, m, fai) => { turno = 0; for (let i = 0; i < quanti; i++) { const p = posto(m); if (p) fai(...p); } };
     const grande = largo > 60, k = largo / 360;
     if (id === 'netto') {
       spargi(Math.max(1, Math.round(17 * k)), grande ? 11 : 7, (x, y) => {
@@ -61,7 +68,7 @@ export function fette(parti) {
   });
 }
 // Di quanto si stacca una fetta, verso fuori. Quella tua resta al suo posto.
-export const stacca = (f, quanto = 9) => (f.id === 'netto' || f.largo > 359 ? [0, 0] : punto(quanto, f.medio).map(n1));
+export const stacca = (f, quanto = 15) => (f.id === 'netto' || f.largo > 359 ? [0, 0] : punto(quanto, f.medio).map(n1));
 export const versoFuori = (f, r) => punto(r, f.medio);
 
 export function pizzaSuTela(g, parti, x, y, raggio) {

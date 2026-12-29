@@ -25,3 +25,7 @@ test('la pizza del mese, e quando non si scherza', () => {
   assert.equal(pizzaDelMese([]), null);
   for (const id of ['tredicesima', 'quattordicesima', 'premio', 'smart', 'straordinario', 'maggiorazioni', 'ferie', 'malattia', 'congedo', 'permessi104', 'pignoramento']) assert.ok(VOCI.some(v => v.id === id), id);
 });
+test('la tua parte è già tagliata in spicchi uguali, le altre fette restano intere', () => {
+  const croste = p => fette(p).map(f => [f.id, f.forme.filter(s => s.c === '#c47a33').length]);
+  assert.deepEqual(croste(P(['netto', 75], ['contributi', 9], ['irpef', 16])), [['contributi', 1], ['irpef', 1], ['netto', 6]]); assert.deepEqual(croste(P(['netto', 100])), [['netto', 1]]); assert.deepEqual(croste(P(['netto', 10], ['irpef', 90])), [['irpef', 1], ['netto', 1]]);
+});

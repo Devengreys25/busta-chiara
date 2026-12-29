@@ -32,18 +32,19 @@ export function pizza(parti, invito, { legenda = true, netto } = {}) {
   let scelto = null;
   const scegli = id => {
     scelto = scelto === id ? null : id;
-    for (const f of dati) f.nodo.style.transform = sposta(stacca(f, f.id === scelto ? 20 : 9));
+    for (const f of dati) f.nodo.style.transform = sposta(stacca(f, f.id === scelto ? 24 : 15));
     for (const b of tasti) b.ariaPressed = String(b.dataset.id === scelto);
     lui.di(scelto ? GRUPPI[scelto].spiega : invito);
   };
   const tasto = (id, prop, ...x) => { const b = el('button', { type: 'button', ariaPressed: 'false', onclick: () => scegli(id), ...prop }, x); b.dataset.id = id; return b; };
   for (const f of dati) { f.nodo = nodo('g', { class: 'fetta' }, ...f.forme.map(s => nodo('path', { d: s.d, fill: s.c }))); f.nodo.style.transform = sposta(stacca(f)); f.nodo.addEventListener('click', () => scegli(f.id)); }
-  const svg = nodo('svg', { viewBox: '-122 -122 244 238', role: 'img', 'aria-label': 'La paga divisa in fette: ' + vive.map(p => `${GRUPPI[p.id].nome} ${p.su100}%`).join(', ') }, nodo('ellipse', { cx: 1.5, cy: 5, rx: 105, ry: 104, class: 'piatto' }), ...dati.map(f => f.nodo));
-  // Cartelli: uno sulla tua fetta, e uno per le due fette più grandi degli altri, distanziati perché non si coprano. Il resto si legge sotto.
-  const altre = dati.filter(f => f.id !== 'netto' && f.su100 >= 5).sort((a, b) => b.su100 - a.su100).slice(0, 2).map(f => ({ f, x: (versoFuori(f, 100)[0] + 122) / 2.44, y: (versoFuori(f, 100)[1] + 122) / 2.38 })).sort((a, b) => a.x - b.x);
-  if (altre.length === 2 && altre[1].x - altre[0].x < 42) { const c = Math.max(39, Math.min(61, (altre[0].x + altre[1].x) / 2)); altre[0].x = c - 21; altre[1].x = c + 21; }
-  const cartello = (f, x, y) => tasto(f.id, { className: f.id === 'netto' ? 'cartello mio' : 'cartello', style: `left:${Math.max(18, Math.min(82, x))}%;top:${Math.max(4, y)}%` }, `${GRUPPI[f.id].nome} ${f.su100}%`);
-  const mia = dati.find(f => f.id === 'netto'), etichette = [...altre.map(a => cartello(a.f, a.x, a.y)), ...(mia ? [cartello(mia, 50, 73)] : [])];
+  const svg = nodo('svg', { viewBox: '-122 -162 244 286', role: 'img', 'aria-label': 'La paga divisa in fette: ' + vive.map(p => `${GRUPPI[p.id].nome} ${p.su100}%`).join(', ') }, nodo('ellipse', { cx: 1.5, cy: 5, rx: 105, ry: 104, class: 'piatto' }), ...dati.map(f => f.nodo));
+  // Cartelli fuori dalla pizza, con un filo che arriva alla fetta: così le fette si vedono intere. Il resto si legge sotto.
+  const altre = dati.filter(f => f.id !== 'netto' && f.su100 >= 5).sort((a, b) => b.su100 - a.su100).slice(0, 2).map(f => ({ f, punta: versoFuori(f, 108), x: versoFuori(f, 108)[0] })).sort((a, b) => a.x - b.x);
+  if (altre.length === 2 && altre[1].x - altre[0].x < 112) { const c = Math.max(-12, Math.min(12, (altre[0].x + altre[1].x) / 2)); altre[0].x = c - 56; altre[1].x = c + 56; }
+  for (const k of altre) { k.x = Math.max(-72, Math.min(72, k.x)); svg.append(nodo('path', { d: `M${k.x} -142L${k.punta[0]} ${k.punta[1]}`, class: 'filo' }), nodo('circle', { cx: k.punta[0], cy: k.punta[1], r: 3.2, class: 'puntale' })); }
+  const cartello = (f, x, y) => tasto(f.id, { className: f.id === 'netto' ? 'cartello mio' : 'cartello', style: `left:${(x + 122) / 2.44}%;top:${(y + 162) / 2.86}%` }, `${GRUPPI[f.id].nome} ${f.su100}%`);
+  const mia = dati.find(f => f.id === 'netto'), etichette = [...altre.map(k => cartello(k.f, k.x, -143)), ...(mia ? [cartello(mia, 0, 103)] : [])];
   // Lo scontrino: guadagnato, meno tolto, uguale quello che resta. Ogni riga tolta si tocca, come la sua fetta.
   const mio = vive.find(p => p.id === 'netto'), tolte = parti.filter(p => p.id !== 'netto' && p.euro > 0).sort((a, b) => b.euro - a.euro), tutto = parti.reduce((t, p) => t + p.euro, 0);
   const righe = legenda ? tolte.map(p => tasto(p.id, { className: 'tolta' }, el('span', {}, GRUPPI[p.id].nome, el('small', {}, p.su100 ? `${p.su100}%` : 'meno di 1%')), el('b', {}, `− ${euro(p.euro)}`))) : [];
