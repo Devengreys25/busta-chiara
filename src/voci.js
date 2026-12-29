@@ -88,6 +88,8 @@ export const RATEI = [
 ].map(([id, re, nome, spiega]) => ({ id, re, nome, spiega }));
 
 export const MESI = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'];
+// Un mese già finito: quei soldi «ti sono arrivati», non «ti arrivano».
+export const giaPassato = ({ mese, anno }, oggi = new Date()) => !!(mese && anno) && anno * 12 + mese < oggi.getFullYear() * 12 + oggi.getMonth() + 1;
 
 export const norma = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 export const riconosci = testo => { const n = norma(testo); return VOCI.filter(x => x.re.test(n)); };

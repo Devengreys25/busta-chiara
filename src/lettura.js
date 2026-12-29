@@ -77,7 +77,7 @@ export function leggi(pezzi) {
 
 function leggiCon(pezzi, tolleranza) {
   const righe = inRighe(pezzi, tolleranza);
-  const esito = { mese: null, anno: null, ccnl: null, agenzia: false, livello: null, qualifica: null, finora: null, mensile: null, scritto: null, aParte: null, ratei: [], ore: false, voci: [], campi: {} };
+  const esito = { mese: null, anno: null, ccnl: null, agenzia: false, livello: null, qualifica: null, finora: null, mensile: null, giornaliera: null, oraria: null, scritto: null, aParte: null, ratei: [], ore: false, voci: [], campi: {} };
   const campi = {}, annuale = {}, livelli = [], lavori = new Set();
   let colonne = null, pagina = 0, pezziUsati = 0;
   for (const r of righe) if (annuale[r.pag] === undefined && r.celle.some(c => ANNUALE.test(norma(c.t)))) annuale[r.pag] = r.y + 8;
@@ -108,7 +108,7 @@ function leggiCon(pezzi, tolleranza) {
         if (sotto && sotto.t.length <= 12) livelli.push(sotto.t);
       }
     });
-    esito.mensile ??= pagaMensile(righe, i);
+    if (esito.mensile === null) Object.assign(esito, pagaMensile(righe, i));
     if (!colonne) esito.scritto ??= minimoScritto(righe, i);
     const griglia = ratei(righe, i); if (griglia.length) { esito.ratei.push(...griglia); esito.ore ||= r.celle.some(c => /\(ORE\)/i.test(c.t)); pezziUsati += griglia.length * 4; colonne = null; return; }
     const aParte = imposta(righe, i); if (aParte) campi.aParte ??= aParte;
@@ -177,7 +177,10 @@ function pagaMensile(righe, i) {
   const r = righe[i], c = r.celle.find(x => norma(x.t) === 'retribuzione mensile');
   if (!c || !r.celle.some(x => /^retribuzione (?:oraria|giornaliera)$/.test(norma(x.t)))) return null;
   for (let k = i + 1; k < righe.length && righe[k].pag === r.pag && r.y - righe[k].y < 20; k++) {
-    const v = righe[k].celle.find(d => eImporto(d.t) && d.x0 > c.x0 - 12); if (v) return numero(v.t);
+    if (!righe[k].celle.some(d => eImporto(d.t) && d.x0 > c.x0 - 12)) continue;
+    const out = {};
+    for (const d of righe[k].celle) if (eImporto(d.t)) { const m = norma(r.celle.findLast(x => x.x0 <= d.x0 + 4)?.t || '').match(/^retribuzione (mensile|giornaliera|oraria)$/); if (m) out[m[1]] ??= numero(d.t); }
+    return out;
   }
   return null;
 }

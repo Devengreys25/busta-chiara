@@ -20,7 +20,7 @@ for (const [nome, a] of Object.entries(attesi)) test(nome, async () => {
   assert.equal(s.ccnl, /^(zucchetti|job)/.test(nome) ? 'C011' : /^agenzia/.test(nome) ? 'I192' : 'H011');
   if (/^agenzia/.test(nome)) { assert.ok(s.agenzia && s.ore); assert.deepEqual(s.ratei.map(r => [r.id, r.saldo]), [['ferie', 21], ['exfest', 30.5], ['rol', 12]]); assert.ok(s.finora > 0); assert.deepEqual(s.scritto, { base: 1900, contingenza: 500, edr: 0, ear: 40 }); }
   if (/^job-asterischi/.test(nome)) {
-    assert.deepEqual(s.scritto, { base: 1500, contingenza: 520, edr: 0, ear: 0 }); assert.equal(s.mensile, 2080); assert.equal(s.aParte, 118); assert.ok(s.ore && s.finora > s.campi.impFisc * 7 && s.campi.ultDetr > 0);
+    assert.deepEqual(s.scritto, { base: 1500, contingenza: 520, edr: 0, ear: 0 }); assert.equal(s.mensile, 2080); assert.equal(s.giornaliera, 80); assert.equal(s.oraria, 12.38095); assert.equal(s.aParte, 118); assert.ok(s.ore && s.finora > s.campi.impFisc * 7 && s.campi.ultDetr > 0);
     assert.deepEqual(s.ratei, [{ id: 'ferie', maturato: 120, goduto: 125.5, residuo: 0, saldo: -5.5 }, { id: 'rol', maturato: 20, goduto: 16, residuo: 4, saldo: 8 }]);
     const paga = s.voci.find(v => v.id === 'paga'); assert.equal(paga.giorni, 24); assert.equal(paga.ore, undefined); assert.equal(ralDaBusta(s).mese, 2080);
     assert.equal(controlla(s).find(c => c.id === 'impFisc').stato, 'ok'); assert.ok(!s.voci.some(v => v.id === 'mensa'), 'il buono pasto senza asterisco non entra nei conti');

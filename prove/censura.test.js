@@ -13,7 +13,7 @@ const uno = a => a[caso(a.length)];
 const PAROLE = ['Premio', 'Ferie', 'Netto', 'Stipendio', 'Mario', 'Contributi IVS', 'Quota sindacale', 'De Rossi', 'IT60X0542811101000000123456', 'RSSMRA80A01H501U', 'Totale competenze', 'Via Roma 3', '00123', '1.234,56', '01/01/1980', 'IRPEF', 'CCNL H011', 'H0119', 'constructor', 'CNEL V212', 'FERIE : Matur. 1,000 Goduto 1,000 Saldo 2,000', 'Mario : Matur. 1,000 Goduto Saldo 2,000', 'Ottobre', '2026', 'mario@example.it', '333 1234567', 'Novembre 2026', 'FERIE (ORE)', 'PERMESSI RIDUZIONE ORARIO (ORE)', 'Maturati', 'Residui totali', 'U.D.', 'Paga base', 'Contingenza', 'Retribuzione mensile', 'Retribuzione oraria', 'Imposta sostitutiva', 'Imponibile', 'Imposta', 'Competenze', 'Trattenute', 'Imponibile INPS'];
 
 function soloPermesso(o) {
-  const chiavi = new Set(['agenzia', 'finora', 'mensile', 'scritto', 'aParte', 'ratei', 'ore', 'ccnl', 'mese', 'anno', 'voci', 'campi', 'coperti', 'livello', 'qualifica']);
+  const chiavi = new Set(['agenzia', 'finora', 'mensile', 'giornaliera', 'oraria', 'scritto', 'aParte', 'ratei', 'ore', 'ccnl', 'mese', 'anno', 'voci', 'campi', 'coperti', 'livello', 'qualifica']);
   for (const k of Object.keys(o)) assert.ok(chiavi.has(k), k);
   for (const v of o.voci) for (const [k, x] of Object.entries(v)) {
     if (k === 'id') assert.ok(x === null || PER_ID[x], 'id sconosciuto: ' + x);
@@ -21,7 +21,7 @@ function soloPermesso(o) {
   }
   for (const x of Object.values(o.campi)) assert.equal(typeof x, 'number');
   for (const x of Object.values(o.coperti)) assert.equal(typeof x, 'number');
-  assert.equal(typeof o.agenzia, 'boolean'); assert.equal(typeof o.ore, 'boolean'); for (const k of ['finora', 'mensile', 'aParte']) assert.ok(o[k] === null || typeof o[k] === 'number', k);
+  assert.equal(typeof o.agenzia, 'boolean'); assert.equal(typeof o.ore, 'boolean'); for (const k of ['finora', 'mensile', 'giornaliera', 'oraria', 'aParte']) assert.ok(o[k] === null || typeof o[k] === 'number', k);
   for (const x of o.ratei) for (const [k, v] of Object.entries(x)) k === 'id' ? assert.ok(RATEI.some(r => r.id === v)) : assert.equal(typeof v, 'number');
   if (o.scritto) for (const [k, v] of Object.entries(o.scritto)) { assert.ok(['base', 'contingenza', 'edr', 'ear'].includes(k)); assert.equal(typeof v, 'number'); }
   assert.ok(o.ccnl === null || Object.hasOwn(CONTRATTI, o.ccnl));

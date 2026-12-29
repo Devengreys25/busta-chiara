@@ -6,6 +6,7 @@ import { giroContabile } from './controlli.js';
 import { LIVELLI, QUALIFICA } from './livelli.js';
 import { el, perc } from './pezzi.js';
 import { parla } from './pizzeria.js';
+import { sommaScritto } from './strumenti.js';
 import { MESI, PER_ID, RATEI } from './voci.js';
 
 const n2 = n => (n < 0 ? '−' : '') + Math.abs(n).toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: 'always' });
@@ -32,6 +33,15 @@ export function facsimile({ s, apri = {}, spiega, scegliVoce }) {
   const ivs = s.voci.filter(v => ['ivs', 'ivs1'].includes(v.id)).reduce((t, v) => t + v.tratt, 0), netta = c.irpefNetta ?? s.voci.find(v => v.id === 'irpef')?.tratt, f = x => x.toLocaleString('it-IT', { maximumFractionDigits: 2 });
   const comp = c.totComp ?? s.voci.reduce((t, v) => t + v.comp, 0), tratt = c.totTratt ?? s.voci.reduce((t, v) => t + v.tratt, 0), giro = giroContabile(s) > 0;
 
+  // la paga di partenza: i pezzi fissi scritti in alto, prima di giorni, ore e trattenute
+  const w = s.scritto || {}, minimo = sommaScritto(s.scritto), resto = s.mensile > 0 && minimo > 0 ? Math.round((s.mensile - minimo) * 100) / 100 : 0, mens = CONTRATTI[s.ccnl]?.paghe?.mensilita;
+  const partenza = () => (s.mensile > 0 || minimo > 0) && parte('La paga di partenza', 'La tua paga fissa per un mese intero, prima di straordinari, assenze e trattenute. È il numero da guardare quando firmi un contratto o chiedi un aumento: tutto il resto si calcola da qui.', ['stipendio', 'Quanto salirà?'],
+    cifre(['Paga base', w.base, 'Il minimo del tuo livello, deciso dal contratto nazionale. Sale quando il contratto viene rinnovato.'], ['Contingenza', w.contingenza || undefined, 'Una parte fissa nata per seguire il costo della vita. Oggi è ferma, ma fa parte del minimo.'],
+      ['EDR', w.edr || undefined, 'Elemento distinto della retribuzione: pochi euro fissi, uguali per tutti.'], ['EAR', w.ear || undefined, 'Un\'altra parte fissa prevista dal contratto. Si somma al minimo.'],
+      ['Il resto', resto > 0.05 ? resto : undefined, 'Quello che prendi oltre al minimo: superminimo, scatti e altre voci fisse. Se c\'è scritto «assorbibile», può ridursi quando sale il minimo.'], ['Paga di un mese', s.mensile || undefined, `La retribuzione mensile: la somma dei pezzi fissi. ${mens ? `Moltiplicata per ${mens} mensilità dà la RAL.` : 'Moltiplicata per le mensilità dà la RAL.'}`],
+      ['Paga di un giorno', s.giornaliera || undefined, 'La paga del mese divisa per i giorni che il contratto conta in un mese, spesso 26. Serve per ferie, festività e assenze.'], ['Paga di un\'ora', s.oraria || undefined, 'La paga del mese divisa per il divisore orario del contratto. Da qui si calcolano gli straordinari.']),
+    minimo > 0 && s.mensile > 0 && passi([{ titolo: 'Paga di un mese', passi: [['Paga base', w.base], ['Contingenza', w.contingenza], ['EDR', w.edr], ['EAR', w.ear], ['Il resto', resto]].filter(x => x[1] > 0.05).map(([t, v]) => [t, cifra(v)]), fa: s.mensile, torna: null }]));
+
   const carta = el('div', { className: 'cedolino' }, el('span', { className: 'timbro', ariaHidden: 'true' }, 'FAC-SIMILE'),
     parte('Chi paga e chi lavora', 'Qui c\'è scritto chi sei e con che regole lavori. Tocca una casella per volta.', null,
       caselle(['Azienda', null, 'Chi ti assume e ti paga. Con un\'agenzia per il lavoro qui trovi l\'agenzia, non il posto dove vai ogni giorno.'], ['Dipendente', null, 'Sei tu. Controlla che nome e indirizzo siano giusti.'],
@@ -39,6 +49,7 @@ export function facsimile({ s, apri = {}, spiega, scegliVoce }) {
         ['Contratto', s.ccnl ? `${s.ccnl}${CONTRATTI[s.ccnl]?.nome ? `, ${CONTRATTI[s.ccnl].nome}` : ''}` : '—', 'È il CCNL, il contratto collettivo nazionale: le regole del tuo settore, uguali in tutta Italia. Decide paga minima, ferie, straordinari. La sigla è il suo codice.'],
         ['Livello', s.livello ? s.livello.toUpperCase() : '—', `Il tuo gradino nella scala del contratto: decide la paga minima.${LIVELLI[s.ccnl]?.[s.livello] ? ` Chi sta qui: ${LIVELLI[s.ccnl][s.livello][0][0].toLowerCase()}${LIVELLI[s.ccnl][s.livello][0].slice(1)}` : ''}`, ['livelli', 'Guarda tutta la scala']],
         ['Qualifica', s.qualifica ? maiuscola(s.qualifica) : '—', `${QUALIFICA[s.qualifica] || 'Dice che tipo di lavoratore sei: operaio, impiegato, quadro o dirigente.'} Non dice quanto sei bravo e non decide il minimo: per quello c'è il livello.`, ['livelli', 'Livello o qualifica?']])),
+    partenza(),
     s.voci.length > 0 && parte('Le voci del mese', `Il cuore del foglio. A sinistra le competenze, cioè quello che guadagni. A destra le trattenute, cioè quello che ti tolgono. Tocca una riga.${giro ? ' Alcune compaiono da tutte e due le parti e si annullano: è normale.' : ''}`, null,
       el('div', { className: 'voce testata', ariaHidden: 'true' }, el('span', {}, 'Voce'), el('span', {}, 'Competenze'), el('span', {}, 'Trattenute')), s.voci.map(riga)),
     (c.impPrev || ivs > 0) && parte('Contributi INPS', 'L\'INPS è l\'ente pubblico che paga le pensioni, e anche malattia, maternità e disoccupazione. Lo finanziano i contributi di chi lavora e delle aziende, più una parte di tasse.', ['pensione', 'Dove vanno i contributi'],

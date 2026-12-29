@@ -2,7 +2,7 @@ import esempio from '../prove/cedolini/esempio.pdf';
 import { pezziDaPdf } from './pdf.js';
 import { leggi } from './lettura.js';
 import { controlla, euro, giroContabile, ogniCento } from './controlli.js';
-import { CAMPI, MESI, PER_ID, RATEI, VOCI } from './voci.js';
+import { CAMPI, MESI, PER_ID, RATEI, VOCI, giaPassato } from './voci.js';
 import { A_MANO, AGENZIE, ARCHIVIO_CNEL, CONTRATTI, SITUAZIONI, diArticoli } from './contratti.js';
 import { CHI, PAROLE, PERCHE } from './perche.js';
 import { confronta, netto as nettoDi, perchéNo } from './confronta.js';
@@ -200,9 +200,9 @@ function vistaRiassunto({ avviso, parti, netto, tot, chiedi, ok }) {
     el('div', { className: 'intro', style: 'padding-top:0' },
       origine === 'esempio' && el('p', { className: 'tenue' }, 'Esempio: persona, azienda e numeri sono inventati.'),
       avviso && el('p', { role: 'alert' }, avviso),
-      el('h1', {}, el('span', { className: 'prima' }, c ? `${mese ? `${/^[ao]/.test(mese) ? 'Ad' : 'A'} ${mese}` : 'Questo mese'} ti arrivano netti` : 'Il netto'), el('span', { className: 'importo' }, c ? euro(netto) : 'non trovato')),
-      parti && el('p', { className: 'frase' }, 'Il lordo, cioè la paga prima di contributi e tasse, è ', el('b', {}, euro(tot)), `. ${c ? `La differenza, ${euro(Math.max(0, tot - netto))}, non è sparita: ecco chi se l'è mangiata.` : ''}`),),
-    parti && pizza(parti, tipo ? [el('b', {}, `Questo mese: ${tipo.nome}.`), ` ${tipo.perche} Tocca una fetta e ti dico chi l'ha presa.`] : 'Ogni fetta è una parte di quello che hai guadagnato. Toccala per sapere chi l\'ha presa.'))),
+      el('h1', {}, el('span', { className: 'prima' }, c ? `${mese ? `${/^[ao]/.test(mese) ? 'Ad' : 'A'} ${mese}` : 'Questo mese'} ${giaPassato(s) ? 'ti sono arrivati' : 'ti arrivano'} netti` : 'Il netto'), el('span', { className: 'importo' }, c ? euro(netto) : 'non trovato')),
+      parti && el('p', { className: 'frase' }, 'Il lordo, cioè la paga prima di contributi e tasse, ' + (giaPassato(s) ? 'era ' : 'è '), el('b', {}, euro(tot)), `. ${c ? `La differenza, ${euro(Math.max(0, tot - netto))}, non è sparita: ecco chi se l'è mangiata.` : ''}`),),
+    parti && pizza(parti, tipo ? [el('b', {}, `Questo mese: ${tipo.nome}.`), ` ${tipo.perche} Tocca una fetta e ti dico chi l'ha presa.`] : 'Ogni fetta è una parte di quello che hai guadagnato. Toccala per sapere chi l\'ha presa.', { netto: c ? netto : undefined }))),
   foglio('riassunto',
     ignote > 0 && origine !== 'mano' && el('p', { role: 'alert' }, `Ho letto solo una parte del cedolino: non so dirti cosa sono ${euro(ignote)} di trattenute. Il netto e i totali restano validi.`),
     el('div', { className: 'piatti' },
@@ -213,12 +213,13 @@ function vistaRiassunto({ avviso, parti, netto, tot, chiedi, ok }) {
       parti && c && piatto({ id: 'semplice', titolo: 'Rifammela facile', sotto: 'Un foglio chiaro, in PDF.', fa: () => { mostra(paginaSemplice(barra, piede, s, origine === 'mano', () => apriRisultato())); scrollTo(0, 0); } }),
       s.mese && c && origine === 'tuo' && piatto({ id: 'mesi', titolo: 'Cos\'è cambiato?', sotto: 'Confronta un altro mese.', file: f => apriTanti(f, [s]) })),
     parti && c && !ignote && !serio(s.voci) && blocco('In cucina, su 100 €', cucina(parti, 'La pizza grande è tua. Ogni altro oggetto è un euro su 100: toccali.', DETTAGLI)),
-    accumuli(), s.coperti && copertura(), piede())];
+    accumuli(), s.coperti && copertura(),
+    blocco('Altre domande', el('div', { className: 'elenco' }, voci(['piva', 'offerte', 'uscita']), el('button', { className: 'vai', onclick: tutte }, 'Tutte le domande'))), piede())];
 }
 
 function vistaRighe() {
   return [testa('La tua busta', origine === 'esempio' ? 'È un esempio, con numeri inventati. Tocca quello che non capisci.' : 'Un fac-simile con i tuoi numeri: tienilo accanto a quella vera e tocca quello che non capisci.'),
-    foglio('largo', facsimile({ s, spiega: spiegazione, scegliVoce, apri: { livelli: daFac(paginaLivelli), pensione: daFac(paginaPensione), tasse: daFac(paginaTasse) } }),
+    foglio('largo', facsimile({ s, spiega: spiegazione, scegliVoce, apri: { livelli: daFac(paginaLivelli), pensione: daFac(paginaPensione), tasse: daFac(paginaTasse), stipendio } }),
       blocco('Parole date per scontate', el('div', { className: 'righe parole' }, PAROLE.map(([p, t]) => riga(p, null, el('p', {}, t))))), piede())];
 }
 
@@ -295,7 +296,7 @@ function spiegazione(voce) {
 function rapporto() {
   const v = s.voci, c = s.campi, t = lato => v.reduce((n, x) => n + x[lato], 0);
   const torna = (lato, k) => c[k] === undefined ? 'totale non trovato' : Math.abs(t(lato) - c[k]) <= 0.05 ? 'torna' : 'non torna';
-  return ['Busta Chiara 0.28', `Contratto: ${s.ccnl || 'codice non trovato'}`, `Righe lette: ${v.length}, capite: ${v.filter(x => x.id).length}`, `Mese trovato: ${s.mese ? 'sì' : 'no'}`,
+  return ['Busta Chiara 0.29', `Contratto: ${s.ccnl || 'codice non trovato'}`, `Righe lette: ${v.length}, capite: ${v.filter(x => x.id).length}`, `Mese trovato: ${s.mese ? 'sì' : 'no'}`,
     `Somma guadagnato: ${torna('comp', 'totComp')}`, `Somma trattenute: ${torna('tratt', 'totTratt')}`,
     `Caselle non trovate: ${CAMPI.filter(k => c[k.id] === undefined).map(k => k.nome).join(', ') || 'nessuna'}`].join('\n');
 }
