@@ -12,10 +12,12 @@ Raccolte il 29 dicembre 2026. Nel codice: `src/partita-iva.js`.
 | Reddito da dipendente | oltre 35.000 € esclude, salvo rapporto cessato | [Fiscomania](https://fiscomania.com/regime-forfettario/) |
 | Gestione separata | 26,07%, di cui 25% per la pensione; massimale 122.295 € | [INPS, circolare 8 del 3 febbraio 2026](https://www.inps.it/content/dam/inps-site/it/scorporati/circolari-e-messaggi/2026/02/Circolare_15153/Allegati/16573_Circolare-numero-8-del-03-02-2026.pdf) |
 | Detrazione da autonomo | 1.265 € fino a 5.500; poi 500 + 765 × (28.000 − R) / 22.500; poi 500 × (50.000 − R) / 22.000; 50 € in più fra 11.000 e 17.000 | [TUIR, art. 13, comma 5](https://brocardi.it/testo-unico-imposte-redditi/titolo-i/capo-i/art13.html) |
+| Pensione da dipendente | 33% del lordo | [INPS, aliquote contributive](https://www.inps.it/content/inps-site/it/it/inps-comunica/diritti-e-obblighi-in-materia-di-sicurezza-sociale-nell-unione-e/per-le-imprese/aliquote-contributive.html) |
+| TFR | lordo / 13,5, meno lo 0,5% | [Assolombarda](https://assolombarda.it/servizi/fisco/documenti/la-rivalutazione-del-tfr) |
+| Tassa sul TFR | aliquota media sul reddito di riferimento: TFR / anni × 12. Poi l'Agenzia la ricalcola sugli ultimi cinque anni | [PMI.it](https://www.pmi.it/impresa/contabilita-e-fisco/esperto/130855/tassazione-calcolo-tfr.html), art. 19 TUIR |
 
 ## Dal 2027
 La manovra è stata approvata il 29 dicembre 2026; alla raccolta mancava la Gazzetta Ufficiale. Limite a 100.000 € per le tasse e 85.000 per l'IVA, soglia da dipendente ancora a 35.000. Secondo [AiutoTasse](https://aiutotasse.it/regime-forfettario-2027) il secondo scaglione IRPEF arriva a 55.000 €: cambia anche il lato dipendente.
 
 - [ ] Leggere il testo in Gazzetta e aggiornare qui e in [Aggiungere un anno](../Guide/Aggiungere-un-anno.md).
 - [ ] Rileggere l'allegato 4 e la lettera d-ter su Normattiva: il sito non rispondeva.
-- [ ] Trovare la fonte ufficiale del 33% di pensione dei dipendenti e della rivalsa dello 0,5% sul TFR: per ora vengono da conoscenza generale.

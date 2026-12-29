@@ -44,3 +44,7 @@ test('la tabella giusta per la data', () => {
   assert.equal(tabella('H011', '2027-01-31').dal, '2026-11-01'); assert.equal(tabella('H011', '2027-02-01').dal, '2027-02-01');
   assert.ok(!daLivello({ ccnl: 'H011', livello: '4', quando: '2027-03-01' }).casi.some(c => c.id === 'aumento'));
 });
+test('i 65 euro in più fra 25.000 e 35.000 di reddito', () => {
+  // 30.000 − 2.757 = 27.243; IRPEF 6.265,89 − 1.979,29 − 65 − 1.000 = 3.221,60
+  const o = anno({ ral: 30000 }); vicino(o.irpef, 3221.6, 0.02); vicino(o.netto, 24021.4, 0.02);
+});

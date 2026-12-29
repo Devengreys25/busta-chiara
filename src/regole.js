@@ -22,6 +22,8 @@ export const REGOLE = {
       if (r <= 50000) return 1910 * (50000 - r) / 22000;
       return 0;
     },
+    // Comma 1.1: sta a parte perché non tutti i programmi paghe la mettono nella stessa casella.
+    aumentoDetrazione: r => (r > 25000 && r <= 35000 ? 65 : 0),
     ulterioreDetrazione(r) {
       if (r <= 20000 || r > 40000) return 0;
       return r <= 32000 ? 1000 : 1000 * (40000 - r) / 8000;

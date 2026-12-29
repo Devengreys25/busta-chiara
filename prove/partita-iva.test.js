@@ -24,4 +24,6 @@ test('il pareggio pareggia, a ogni reddito e in ogni caso', () => {
     const t = d(p.tasca).tasca, u = d(p.tutto).tutto; assert.ok(t >= -0.01 && t < 2, `tasca ${ral}: ${t}`); assert.ok(u >= -0.01 && u < 2, `tutto ${ral}: ${u}`);
   }
 });
-test('dipendente: TFR e pensione', () => { const d = daDipendente({ ral: 27000 }); vicino(d.tfr, (2000 - 135) * 0.77); vicino(d.pensione, 8910); });
+test('dipendente: TFR e pensione', () => { const d = daDipendente({ ral: 27000 }); vicino(d.tfr, (2000 - 135) * 0.77); vicino(d.pensione, 8910);
+  // 42.000: quota 2.901,11, riferimento 34.813,33, IRPEF 8.688,40, cioè 24,96%
+  vicino(daDipendente({ ral: 42000 }).tfr, 2177.08); });

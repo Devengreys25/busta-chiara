@@ -26,8 +26,9 @@ export function daPartitaIva({ fatturato, spese = 0, nuova = false, ordinario = 
 
 export function daDipendente({ ral, apprendista = false, locali = 0 }) {
   const o = anno({ ral, apprendista });
-  // TFR: un tredicesimo e mezzo del lordo, meno lo 0,5% che va all'INPS. Tolto il 23%, che è la tassa più bassa possibile.
-  return { ral, netto: c2(o.netto - locali), tfr: c2((ral / 13.5 - ral * 0.005) * 0.77), pensione: c2(Math.min(ral, PIVA.massimale) * PENSIONE_DIPENDENTE) };
+  // TFR: un tredicesimo e mezzo del lordo, meno lo 0,5% che va all'INPS. Si tassa a parte, con l'aliquota media su dodici volte la quota di un anno.
+  const quota = ral / 13.5 - ral * 0.005, tassa = irpefAnno(REGOLE[ANNO_REGOLE], quota * 12) / (quota * 12);
+  return { ral, netto: c2(o.netto - locali), tfr: c2(quota * (1 - tassa)), pensione: c2(Math.min(ral, PIVA.massimale) * PENSIONE_DIPENDENTE) };
 }
 
 // Quanto resta in più o in meno, contando anche TFR e pensione che da dipendente si accumulano da soli.

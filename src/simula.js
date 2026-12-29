@@ -11,7 +11,7 @@ const marginale = (R, imponibile) => R.scaglioni.find(([su]) => imponibile <= su
 export function anno({ ral, mensilita = 13, apprendista = false }) {
   const R = REGOLE[ANNO_REGOLE], aliq = apprendista ? 0.0584 : 0.0919;
   const contributi = ral * aliq + Math.max(0, ral - R.sogliaAggiuntivoMese * 12) * 0.01;
-  const imponibile = ral - contributi, lorda = irpefAnno(R, imponibile), detr = R.detrazioneLavoro(imponibile);
+  const imponibile = ral - contributi, lorda = irpefAnno(R, imponibile), detr = R.detrazioneLavoro(imponibile) + R.aumentoDetrazione(imponibile);
   const sconti = detr + R.ulterioreDetrazione(imponibile), irpef = Math.max(0, lorda - sconti);
   const bonus = imponibile * R.quotaSommaEsente(imponibile) + (imponibile <= 15000 && lorda > detr - 75 ? 1200 : 0);
   const netto = ral - contributi - irpef + bonus;
