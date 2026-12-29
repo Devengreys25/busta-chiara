@@ -71,6 +71,13 @@ with sync_playwright() as p:
         pg.click("text=Ricomincia"); pg.click("text=Mi pagano il giusto?"); esige("Scrivi la paga fissa" in testo(), "giusto: vuoto"); pg.get_by_label("Paga fissa lorda").fill("1700"); t = testo()
         esige("C'è una cosa da chiedere" in t and "116,68" in t and "La domanda è pronta" in t and "sbagliato" not in t, "giusto: sotto, una domanda"); entra_schermo("giusto"); foto("giusto")
         pg.get_by_label("Paga fissa lorda").fill("1.900"); esige("Sei sopra il minimo di" in testo() and "83 €" in testo(), "giusto: sopra"); pg.get_by_label("Contratto").select_option("I192"); esige("Livello B1" in pg.text_content("main"), "giusto: cambia contratto")
+        pg.get_by_label("Contratto").select_option("I100"); pg.get_by_label("Livello").select_option("5"); pg.get_by_label("Paga fissa lorda").fill("1761,64"); esige("Sei al minimo del contratto" in testo(), "giusto: logistica")
+        pg.get_by_label("Contratto").select_option("*"); esige("Scrivi il minimo del tuo livello" in testo(), "contratto mio: vuoto"); pg.get_by_label("Minimo del mio livello").fill("1700"); pg.get_by_label("Uno scatto vale").fill("20"); pg.get_by_label("Quanti al massimo").fill("5"); pg.get_by_label("Anni compiuti").select_option("4")
+        t = testo(); esige("Sei sopra il minimo di" in t and "22 €" in t and "li hai scritti tu" in pg.text_content("main"), "contratto mio: controlla con i miei numeri"); entra_schermo("mio"); foto("mio")
+        pg.click("text=Ricomincia"); pg.click("text=Che busta mi aspetta?"); pg.click("text=So il livello"); pg.get_by_label("Contratto").select_option("*"); t = testo(); esige("In un mese normale" in t and "Prossimo scatto" in t and "A che gradino" not in t, "contratto mio: anche nel simulatore")
+        for k in pg.get_by_label("Contratto").locator("option").evaluate_all("o => o.map(x => x.value)"):
+            pg.get_by_label("Contratto").select_option(k); t = testo(); esige("In un mese normale" in t and "NaN" not in t and "undefined" not in t, f"simula {k}: funziona"); entra_schermo(f"simula {k}")
+        pg.get_by_label("Contratto").select_option("T151"); foto("cooperative"); pg.get_by_label("Contratto").select_option("H011")
         pg.click("text=Ricomincia"); pg.click("text=Quanto mi torna"); pg.set_input_files("input[type=file]", [os.path.join(CED, n + ".pdf") for n in ("agenzia-giusto", "agenzia-luglio")]); pg.wait_for_selector("text=Letti: luglio, ottobre"); t = testo()
         esige("stima larga" in t and "Il conto" in t and "Differenza" in t, "conguaglio: da due PDF"); entra_schermo("conguaglio"); foto("conguaglio")
         pg.get_by_role("textbox", name="Mesi compresi").fill("12"); esige("Controlla i numeri" in testo(), "conguaglio: mesi impossibili")

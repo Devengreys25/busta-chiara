@@ -17,8 +17,9 @@ Si legge su GitHub oppure con [Obsidian](https://obsidian.md): *Apri cartella co
 6. [Il confronto fra due mesi](Come-funziona/Confronto.md)
 7. [Il cedolino rifatto semplice](Come-funziona/Foglio-semplice.md)
 8. [Gli altri strumenti](Come-funziona/Strumenti.md)
-9. [Dipendente o partita IVA](Come-funziona/Partita-IVA.md)
-10. [I moduli visti](Come-funziona/Moduli.md)
+9. [Aggiungere un contratto](Guide/Aggiungere-un-contratto.md)
+10. [Dipendente o partita IVA](Come-funziona/Partita-IVA.md)
+11. [I moduli visti](Come-funziona/Moduli.md)
 
 ## Le regole fiscali
 - [2026](Regole/2026.md)

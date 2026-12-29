@@ -4,9 +4,10 @@ L'ordine viene da quello che un giovane vuole capire quando arriva la busta paga
 
 1. ~~**Cosa vuol dire ogni riga, e dove sta scritto nel CCNL**~~ (0.3)
 2. ~~**Perché il netto è cambiato**: due cedolini a confronto~~ (0.6)
-3. ~~**Mi pagano il giusto?** Minimo per livello e scatti~~ (0.11). Mancano apprendistato e altri contratti.
+3. ~~**Mi pagano il giusto?** Minimo per livello e scatti~~ (0.11). Manca l'apprendistato.
 4. ~~**Quanto prenderò davvero**: dalla RAL o dal livello alle buste di un anno, con scatti e aumenti~~ (0.4)
 5. ~~**Cosa sto accumulando**: ferie, ex festività, ROL~~ (0.5), TFR (0.11)
+11. ~~**Più contratti**: 13 tabelle e «scrivo io i numeri»~~ (0.12)
 10. ~~**Conguaglio, dimissioni, due offerte, ora in più**~~ (0.11)
 9. ~~**Dipendente o partita IVA**: quanto fatturare per stare uguale~~ (0.10)
 8. ~~**Il cedolino rifatto semplice**, in PDF~~ (0.9)

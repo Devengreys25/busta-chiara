@@ -25,5 +25,5 @@ export function strumento(barra, piede, st, domande, conta) {
   };
   const disegna = () => modulo.replaceChildren(...domande(c).flat(Infinity).filter(Boolean));
   disegna(); aggiorna();
-  return { pagina: [campoBlu(barra(), risposta), foglio('affianca', modulo, esito, piede())], rifai: () => { disegna(); aggiorna(); } };
+  return { conta: aggiorna, pagina: [campoBlu(barra(), risposta), foglio('affianca', modulo, esito, piede())], rifai: () => { disegna(); aggiorna(); } };
 }

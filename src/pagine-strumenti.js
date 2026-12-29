@@ -1,4 +1,4 @@
-import { CONTRATTI } from './contratti.js';
+import { ARCHIVIO_CNEL, A_MANO, CONTRATTI, conPaghe } from './contratti.js';
 import { euro } from './controlli.js';
 import { blocco, el, perc, peso, riga } from './pezzi.js';
 import { dataLunga, fra, num, oggi, strumento, tondo } from './strumento.js';
@@ -9,9 +9,21 @@ import { MESI } from './voci.js';
 const p = (...x) => el('p', {}, x), tenue = (...x) => el('p', { className: 'tenue' }, x);
 const barre = righe => { const max = Math.max(...righe.map(r => r[1]), 1); return el('div', { className: 'gradini-paga' }, righe.map(([n, v, c = '', nota, testo]) => el('div', { className: c }, el('span', {}, n, nota && el('small', {}, nota)), el('b', {}, testo || tondo(v)), peso(v / max)))); };
 const conto = righe => el('ol', { className: 'tappe' }, righe.filter(Boolean).map(([n, v, nota]) => el('li', {}, el('span', {}, n, nota && el('small', {}, nota)), el('b', {}, v))));
-const PAGHE = Object.entries(CONTRATTI).filter(([, c]) => c.paghe), MENSILITA = [[12, '12'], [13, '13, con la tredicesima'], [14, '14, anche con la quattordicesima']];
+const PAGHE = conPaghe, PAGHE_E_MIO = [...PAGHE.map(([k, q]) => [k, `${q.nome}, ${k}`]), [A_MANO, CONTRATTI[A_MANO].nome]], MENSILITA = [[12, '12'], [13, '13, con la tredicesima'], [13.5, '13 e mezza'], [14, '14, anche con la quattordicesima']];
 const anniScelta = Array.from({ length: 36 }, (_, i) => [i, i ? String(i) : 'Meno di uno']);
 const manca = (titolo, frase) => ({ prima: titolo, frase });
+
+// La tabella scritta a mano: vale per ogni contratto che non abbiamo.
+export function tabellaMia(aggiorna) {
+  const m = CONTRATTI[A_MANO].paghe, scrivi = n => (n ? String(n).replace('.', ',') : '');
+  const campo = (nome, valore, metti, aiuto, esempio) => el('label', { className: 'campo' }, nome, el('input', { type: 'text', inputMode: 'decimal', value: scrivi(valore), placeholder: esempio || '', oninput: e => { const n = num(e.target.value); if (n >= 0 && n < 20000) metti(n); aggiorna(); } }), aiuto && el('small', {}, aiuto));
+  return el('div', { className: 'nota' }, p('Apri il tuo contratto e cerca «tabelle retributive». Si trova gratis nell\'', el('a', { href: ARCHIVIO_CNEL, target: '_blank', rel: 'noopener noreferrer' }, 'archivio del CNEL'), ', con il codice scritto sul cedolino.'),
+    campo('Minimo del mio livello, al mese', m.tabelle[0].livelli.mio, n => { m.tabelle[0].livelli.mio = n; }, 'Lordo, a tempo pieno: paga base più contingenza, se è a parte.', 'Per esempio 1650'),
+    campo('Uno scatto vale, al mese', m.scatti.importo.mio, n => { m.scatti.importo.mio = n; }, 'Lascia vuoto se non lo trovi.', 'Per esempio 20'),
+    el('div', { className: 'coppia' }, campo('Uno ogni quanti anni', m.scatti.ogniAnni, n => { m.scatti.ogniAnni = Math.max(1, Math.round(n)); }), campo('Quanti al massimo', m.scatti.massimo, n => { m.scatti.massimo = Math.round(n); }, null, 'Per esempio 5')),
+    el('div', { className: 'coppia' }, campo('Mensilità', m.mensilita, n => { if (fra(n, 12, 16)) m.mensilita = n; }), campo('Divisore orario', m.divisore, n => { if (fra(n, 100, 200)) m.divisore = n; })),
+    el('small', {}, 'Il divisore dice quante ore fanno un mese. 173 è il più comune a 40 ore. Questi numeri restano sul telefono e spariscono quando chiudi.'));
+}
 
 // ---- Mi pagano il giusto? ----
 const G = { ccnl: 'H011', livello: '4', anni: 0, orario: '100', fissa: '', apprendista: false, quando: '', nota: '' };
@@ -19,33 +31,37 @@ export function paginaGiusto({ barra, piede, s, copia }) {
   const paghe = CONTRATTI[s?.ccnl]?.paghe;
   Object.assign(G, { quando: s?.mese && s.anno ? `${s.anno}-${String(s.mese).padStart(2, '0')}-01` : oggi(), nota: '' });
   if (paghe && G.ccnl !== s.ccnl) Object.assign(G, { ccnl: s.ccnl, livello: paghe.solito });
+  if (s?.ccnl && !paghe) Object.assign(G, { ccnl: A_MANO, livello: 'mio' });
   if (paghe) {
     const ora = s.ore && s.voci.find(v => v.id === 'paga' && v.base > 0), fisse = s.voci.filter(v => ['paga', 'contingenza', 'edr', 'superminimo', 'scatti'].includes(v.id)).reduce((t, v) => t + v.comp, 0);
     G.fissa = ora ? (ora.base * paghe.divisore).toFixed(2).replace('.', ',') : fisse > 0 ? fisse.toFixed(2).replace('.', ',') : '';
     G.nota = ora ? `La tua paga è a ore: ${ora.base.toLocaleString('it-IT', { maximumFractionDigits: 5 })} € per ${paghe.divisore} ore, che per questo contratto fanno un mese.` : fisse > 0 ? 'Presa dal cedolino: paga base, contingenza, scatti e superminimo. Controllala.' : '';
   }
-  return strumento(barra, piede, G, c => { const x = CONTRATTI[G.ccnl].paghe; return [
-    c.scelta('Contratto', 'ccnl', PAGHE.map(([k, q]) => [k, `${q.nome}, ${k}`]), 'Per ora ho le tabelle di questi due. Con un\'agenzia conta il contratto dell\'azienda dove lavori.', true),
-    c.scelta('Livello', 'livello', x.ordine.map(l => [l, x.etichetta(l)]), 'È scritto in alto sul cedolino o nella lettera di assunzione.'),
+  const t = strumento(barra, piede, G, c => { const x = CONTRATTI[G.ccnl].paghe; if (!x.ordine.includes(G.livello)) G.livello = x.solito; return [
+    c.scelta('Contratto', 'ccnl', PAGHE_E_MIO, 'Con un\'agenzia conta il contratto dell\'azienda dove lavori. Il tuo non c\'è? Scegli l\'ultima voce.', true),
+    G.ccnl === A_MANO ? tabellaMia(() => t.conta()) : c.scelta('Livello', 'livello', x.ordine.map(l => [l, x.etichetta(l)]), 'È scritto in alto sul cedolino o nella lettera di assunzione.'),
     c.testo('Paga fissa lorda di un mese', 'fissa', G.nota || 'Somma paga base, contingenza, scatti e superminimo. Non gli straordinari.', 'Per esempio 1850'),
     c.scelta('Anni compiuti in questa azienda', 'anni', anniScelta), c.testo('Orario in percentuale', 'orario', '100 è tempo pieno, 50 è metà.'),
     c.spunta('Sono apprendista', 'apprendista', 'La tua paga può partire più bassa: scegli il livello con cui ti pagano adesso.')]; }, () => {
     const fissa = num(G.fissa), orario = num(G.orario), x = CONTRATTI[G.ccnl].paghe;
     if (!fra(fissa, 100, 20000) || !fra(orario, 10, 100)) return manca('Mi pagano il giusto?', G.fissa ? 'Controlla: la paga è quella lorda di un mese, l\'orario va da 10 a 100.' : 'Scrivi la paga fissa di un mese: la confronto con il minimo del tuo livello.');
-    const r = minimo({ ...G, anni: +G.anni, orario, fissa });
+    if (G.ccnl === A_MANO && !x.tabelle[0].livelli.mio) return manca('Mi pagano il giusto?', 'Scrivi il minimo del tuo livello, preso dalla tabella del contratto.');
+    const r = minimo({ ...G, anni: +G.anni, orario, fissa }), senza = !r?.sa && r?.n > 0;
     if (!r) return manca('Questo mese non lo so', `Non ho la tabella dei minimi in vigore il ${dataLunga(G.quando)}: la mia parte dal ${dataLunga(x.tabelle[0].dal)}.`);
     const domanda = `Buongiorno, vorrei capire come è composta la mia paga fissa. Per il ${x.etichetta(G.livello).toLowerCase()}${orario < 100 ? `, al ${perc(orario)} di orario,` : ''} trovo ${euro(r.base)} lordi al mese di minimo${r.scatti ? ` e ${euro(r.scatti)} di scatti` : ''}, ma sul cedolino ne vedo ${euro(fissa)}. Mi aiutate a capire la differenza?`;
-    const testi = { ok: r.scarto > 1 ? ['Sei sopra il minimo di', tondo(r.scarto), 'Al mese, lordi. Quello in più di solito si chiama superminimo.'] : ['Sei al minimo del contratto', '', 'La paga fissa è quella prevista per il tuo livello.'],
+    const testi = { ok: r.scarto > 1 ? ['Sei sopra il minimo di', tondo(r.scarto), 'Al mese, lordi. Quello in più di solito si chiama superminimo.' + (senza ? ' Dentro ci sono anche gli scatti, che non so quanto valgono.' : '')] : ['Sei al minimo del contratto', '', senza ? 'Il minimo c\'è. Con i tuoi anni potresti avere anche degli scatti: qui non so di quanto, chiedilo.' : 'La paga fissa è quella prevista per il tuo livello.'],
       scatti: ['Controlla gli scatti', '', `Il minimo c'è, ma con ${G.anni} anni di lavoro mi aspettavo anche ${euro(r.scatti)} di scatti.`],
       sotto: ['C\'è una cosa da chiedere', '', `La paga che hai scritto è ${euro(Math.abs(r.scarto))} sotto quella che mi aspettavo. Può esserci un motivo che da qui non vedo.`] }[r.esito];
     return { prima: testi[0], grande: testi[1], frase: testi[2], esito: [
       r.esito !== 'ok' && el('div', { className: 'chiedi' }, el('h3', {}, 'La domanda è pronta'), el('blockquote', {}, domanda), el('button', { onclick: e => copia(domanda, e.currentTarget) }, 'Copia la domanda')),
+      r.vecchia && el('p', { role: 'alert' }, `Dal ${dataLunga(x.incerto)} questi minimi potrebbero essere saliti: la mia tabella è di prima. Quello vero può essere più alto.`),
       blocco('I due numeri', barre([['La tua paga fissa', fissa, 'tu', '', euro(fissa)], ['Il minimo che mi aspetto', r.atteso, '', r.n ? `${r.n === 1 ? 'uno scatto compreso' : `${r.n} scatti compresi`}` : '', euro(r.atteso)]])),
       blocco('Prima di preoccuparti', el('div', { className: 'righe' },
         riga('Il livello è quello giusto?', null, p('È il controllo che conta di più: il livello dipende da quello che fai ogni giorno, non dal nome sul biglietto da visita. Le mansioni di ogni livello sono descritte nel contratto.')),
         riga('Cosa può spiegare una differenza', null, p('Apprendistato, livello d\'ingresso, part-time, scatti che partono da una data diversa, un contratto aziendale. Per questo c\'è una domanda e non un\'accusa.')),
-        riga('Cosa non controllo', null, p(`Minimi in vigore dal ${dataLunga(r.dal)}, ${x.avviso}. Non controllo straordinari, premi e indennità.`)))) ] };
-  }).pagina;
+        riga('Cosa non controllo', null, p(`${G.ccnl === A_MANO ? 'I minimi li hai scritti tu.' : `Minimi in vigore dal ${dataLunga(r.dal)}, ${x.avviso}.`} Non controllo straordinari, premi e indennità.`)))) ] };
+  });
+  return t.pagina;
 }
 
 // ---- Quanto mi torna a fine anno? ----
@@ -151,11 +167,11 @@ export function paginaOraExtra({ barra, piede, s, dato }) {
   const tipi = () => CONTRATTI[E.ccnl]?.paghe?.extra || GENERICI;
   return strumento(barra, piede, E, c => { if (!tipi()[E.tipo]) E.tipo = '0'; return [
     c.scelta('Contratto', 'ccnl', [['', 'Un altro, o non lo so'], ...PAGHE.map(([k, q]) => [k, `${q.nome}, ${k}`])], null, true),
-    c.scelta('Che ora è?', 'tipo', tipi().map(([n, q], i) => [i, E.ccnl ? `${n}: +${q}%` : n]), 'Solo ore di straordinario, oltre il tuo orario pieno. Se sei part-time le regole sono diverse.', true),
-    !E.ccnl && c.testo('Maggiorazione, in percentuale', 'percento', 'È nel tuo contratto, alla voce «straordinario». 15 è solo un esempio.'),
+    c.scelta('Che ora è?', 'tipo', tipi().map(([n, q], i) => [i, CONTRATTI[E.ccnl]?.paghe?.extra ? `${n}: +${q}%` : n]), 'Solo ore di straordinario, oltre il tuo orario pieno. Se sei part-time le regole sono diverse.', true),
+    !CONTRATTI[E.ccnl]?.paghe?.extra && c.testo('Maggiorazione, in percentuale', 'percento', 'È nel tuo contratto, alla voce «straordinario». 15 è solo un esempio.'),
     c.testo('Quante ore?', 'ore', 'In un mese, per esempio.'), c.testo('Lordo di tutto l\'anno (RAL)', 'ral', dato?.ral ? dato.nota : null, 'Per esempio 24000'), c.scelta('Mensilità', 'mensilita', MENSILITA),
     tipi()[E.tipo][2] && c.spunta('Nel 2025 ho guadagnato meno di 40.000 €', 'agevolata', 'Se è così, nel 2026 la maggiorazione di notte e nei festivi è tassata solo al 15%, fino a 1.500 € l\'anno.')]; }, () => {
-    const x = CONTRATTI[E.ccnl]?.paghe, t = tipi()[E.tipo], ral = num(E.ral), ore = num(E.ore), percento = E.ccnl ? t[1] : num(E.percento);
+    const x = CONTRATTI[E.ccnl]?.paghe, t = tipi()[E.tipo], ral = num(E.ral), ore = num(E.ore), percento = x?.extra ? t[1] : num(E.percento);
     if (!(fra(ral, 5000, 300000) && fra(ore, 0.5, 250) && fra(percento, 0, 150))) return manca('Quanto vale un\'ora in più?', E.ral ? 'Controlla: ore fra mezza e 250, maggiorazione fino a 150%.' : 'Lo straordinario sul cedolino sembra tanto. Scrivi il lordo annuo e ti dico quanto te ne resta.');
     const r = oraExtra({ ral, mensilita: +E.mensilita, divisore: x?.divisore || 173, fattore: x?.fattoreExtra || 1, percento, ore, agevolata: !!t[2] && E.agevolata }), n = r.netto / ore, normale = anno1(ral) / 2080;
     return { prima: 'Per ogni ora in più ti restano circa', grande: euro(Math.max(0, n)), frase: `Netti. Per ${ore.toLocaleString('it-IT')} ore fanno ${tondo(r.netto)}, su ${tondo(r.lordo)} lordi.`, esito: [

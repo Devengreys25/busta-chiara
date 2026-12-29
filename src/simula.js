@@ -23,21 +23,26 @@ export function anno({ ral, mensilita = 13, apprendista = false }) {
 
 export const tabella = (ccnl, quando) => CONTRATTI[ccnl].paghe.tabelle.filter(t => t.dal <= quando).at(-1);
 export const prossima = (ccnl, quando) => CONTRATTI[ccnl].paghe.tabelle.find(t => t.dal > quando) || null;
+// L'importo dello scatto può non esserci: allora non si conta, e chi mostra il risultato lo dice.
+export const sappiamoScatto = (p, l) => p.scatti.importo[l] > 0;
 export const scattiMaturati = (p, anni) => Math.min(p.scatti.massimo, Math.floor(anni / p.scatti.ogniAnni));
+export const vecchia = (p, quando) => !!p.incerto && quando >= p.incerto;
 
 // Da livello e anzianità alla busta, e cosa cambia con il prossimo scatto, il livello sopra e l'aumento già firmato.
 export function daLivello({ ccnl, livello, anni = 0, extra = 0, orario = 100, apprendista = false, quando }) {
   const p = CONTRATTI[ccnl].paghe, t = tabella(ccnl, quando), dopo = prossima(ccnl, quando);
-  const n = scattiMaturati(p, anni), scatto = p.scatti.importo;
+  const sa = sappiamoScatto(p, livello), n = sa ? scattiMaturati(p, anni) : 0, scatto = { [livello]: p.scatti.importo[livello] || 0 };
   const conto = lordo => anno({ ral: lordo * orario / 100 * p.mensilita, mensilita: p.mensilita, apprendista });
   const base = t.livelli[livello] + n * scatto[livello] + extra, oggi = conto(base);
-  const sopra = p.ordine[p.ordine.indexOf(livello) - 1];
+  // Il livello sopra è il primo che paga di più, ma solo se la scala è la stessa: dopo un salto all'ingiù comincia un altro elenco.
+  let j = p.ordine.indexOf(livello) - 1; while (j >= 0 && t.livelli[p.ordine[j]] === t.livelli[livello]) j--;
+  const sopra = t.livelli[p.ordine[j]] > t.livelli[livello] ? p.ordine[j] : undefined;
   const casi = [];
-  if (n < p.scatti.massimo) casi.push({ id: 'scatto', fra: p.scatti.ogniAnni - anni % p.scatti.ogniAnni, numero: n + 1, ...conto(base + scatto[livello]) });
+  if (sa && n < p.scatti.massimo) casi.push({ id: 'scatto', fra: p.scatti.ogniAnni - anni % p.scatti.ogniAnni, numero: n + 1, ...conto(base + scatto[livello]) });
   // Gli scatti già presi restano al vecchio importo, almeno fino allo scatto successivo.
   if (sopra) casi.push({ id: 'livello', livello: sopra, ...conto(t.livelli[sopra] + n * scatto[livello] + extra) });
   if (dopo) casi.push({ id: 'aumento', dal: dopo.dal, ...conto(dopo.livelli[livello] + n * scatto[livello] + extra) });
-  return { oggi, casi, scatti: n, minimo: t.livelli[livello], dal: t.dal };
+  return { oggi, casi, scatti: n, sa, minimo: t.livelli[livello], dal: t.dal };
 }
 
 // I prossimi anni restando allo stesso livello: aumenti già firmati e scatti. I rinnovi futuri non si possono sapere.
@@ -45,9 +50,9 @@ export function futuro({ ccnl, livello, anni = 0, extra = 0, orario = 100, appre
   const p = CONTRATTI[ccnl].paghe, [a0, m0] = quando.split('-').map(Number), punti = [];
   for (let k = 0; k <= durata; k++) {
     const m = m0 - 1 + k, data = k ? `${a0 + Math.floor(m / 12)}-${String(m % 12 + 1).padStart(2, '0')}-01` : quando;
-    const t = tabella(ccnl, data), n = scattiMaturati(p, Math.floor((anni * 12 + k) / 12)), u = punti.at(-1);
+    const t = tabella(ccnl, data), n = sappiamoScatto(p, livello) ? scattiMaturati(p, Math.floor((anni * 12 + k) / 12)) : 0, u = punti.at(-1);
     if (u && u.dal === t.dal && u.scatti === n) continue;
-    const c = anno({ ral: (t.livelli[livello] + n * p.scatti.importo[livello] + extra) * orario / 100 * p.mensilita, mensilita: p.mensilita, apprendista });
+    const c = anno({ ral: (t.livelli[livello] + n * (p.scatti.importo[livello] || 0) + extra) * orario / 100 * p.mensilita, mensilita: p.mensilita, apprendista });
     punti.push({ mese: k, data, dal: t.dal, scatti: n, valore: c.mese, lordo: c.lordoMese, motivi: u ? [u.dal !== t.dal && 'aumento del contratto', u.scatti !== n && `scatto numero ${n}`].filter(Boolean) : [] });
   }
   return punti;

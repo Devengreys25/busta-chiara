@@ -43,5 +43,25 @@ In missione vale la parità di trattamento con i dipendenti dell'azienda utilizz
 ## Feste
 Dal 2026 il 4 ottobre è festa nazionale: legge 151/2025 ([IPSOA](https://www.ipsoa.it/documents/quotidiano/2025/10/13/4-ottobre-festa-nazionale-cambia-busta-paga-2026)).
 
-## Gli altri
-C011, C030 e H052: solo il nome. L'app dice quale capitolo cercare, non inventa numeri.
+## Le tabelle di `src/tabelle.js`
+Undici contratti, raccolti il 29 dicembre 2026. Con Commercio e Autostrade fanno 13: circa 8,7 milioni di dipendenti su 15,6 del settore privato, con i numeri della [classifica 2025](https://www.contratticcnl.it/guide/ccnl-piu-diffusi/).
+
+| Codice | Minimi da | Seconda fonte | Dubbi |
+|---|---|---|---|
+| C011 | [ilcalcolostipendionetto.it](https://ilcalcolostipendionetto.it/ccnl/metalmeccanico/) | [contrattometalmeccanici.it](https://www.contrattometalmeccanici.it/ccnl-metalmeccanici-e-aumenti-retributivi-giugno-2026/) | 2027 e 2028 possono salire con l'inflazione |
+| C018 | [dovevalatuaral.com](https://www.dovevalatuaral.com/minimi-ccnl/metalmeccanico-confapi/) | [leggeinchiaro.it](https://leggeinchiaro.it/ccnl-metalmeccanica-confapi-pmi-tabelle-retributive/) | scatti letti solo per le categorie 1-4 |
+| C030 | [ilccnl.it](https://ilccnl.it/ccnl/meccanici-orafi-odontotecnici---artigianato/metalmeccanica---artigianato/tabelleretributive) | [trovanorma.it](https://www.trovanorma.it/fonti/c2e0b2ed-e288-454e-9bd4-ec98028f0caf/ccnl-metalmeccanica-artigianato) | scade a fine 2026; un foglio provinciale parla di scatti da 10 € in certi casi |
+| H05Y | [fisascatcislromaelazio.it](https://fisascatcislromaelazio.it/contratti/pubblici-esercizi) | [cglicenziamenti.it](https://www.cglicenziamenti.it/ccnl/h05y-pubblici-esercizi-e-ristorazione/) | gli scatti non entrano nella quattordicesima: l'app li conta, sovrastima di pochi euro |
+| H052 | [federhotels.it](https://www.federhotels.it/SiteImgs/Il%20nuovo%20CCNL%20Turismo_agg%2005%2007%202024.pdf) | [leggeinchiaro.it](https://leggeinchiaro.it/ccnl-turismo-pubblici-esercizi-tabelle-retributive/) | scatti letti solo per i Quadri, gli altri presi uguali a H05Y; divisore 172 da confermare |
+| I100 | [leggeinchiaro.it](https://leggeinchiaro.it/ccnl-logistica-trasporto-merci-tabelle-retributive-2026/) | [contrattotrasporti.it](https://www.contrattotrasporti.it/tabelle-retributive/) | sugli aumenti 2027 le fonti **non concordano**: non li abbiamo messi, dal 1° gennaio l'app avvisa |
+| T151 | [dovevalatuaral.com](https://www.dovevalatuaral.com/minimi-ccnl/cooperative-sociali/) | [sindacato.it](https://www.sindacato.it/ccnl/cooperative-sociali) | un sito dà minimi più alti da gennaio 2026, ma tutti gli altri no; importo degli scatti non trovato; mese della mezza quattordicesima da confermare |
+| K511 | [cglicenziamenti.it](https://www.cglicenziamenti.it/ccnl/k511-multiservizi-e-imprese-di-pulizia/) | [pagaccnl.com](https://pagaccnl.com/) | scatti diversi fra operai e impiegati: non messi |
+| H442 | [kitech.it](https://www.kitech.it/Retribuzione-stipendio-ccnl.aspx?CodiceCateg=359) | [leggeinchiaro.it](https://leggeinchiaro.it/ccnl-studi-professionali-tabelle-retributive/) | un sito dà cifre diverse per 1°, 2° e 3° super: scartato |
+| E012 | [tuttocalcolo.it](https://tuttocalcolo.it/stipendio-ccnl/alimentare-industria) | [ilccnl.it](https://ilccnl.it/contratto/ccnl/alimentari---industria) | aumento di gennaio 2027 letto solo in parte: l'app avvisa; scatti di 5° e 6° non letti |
+| H008 | [oreora.it](https://oreora.it/ccnl.php?c=H008) | coincide con Commercio più 2,07 € di terzo elemento | una fonte sola; scatti non messi |
+
+- [ ] Confermare ogni tabella sul testo firmato nell'archivio del CNEL.
+- [ ] Mesi della quattordicesima: certi solo per H011, I192 e H442. Altrove l'app dice che può cambiare.
+
+## Solo il nome
+Lavoro domestico, edilizia, banche, chimici, gomma e plastica, tessile, estetica, vigilanza, farmacie. L'app li riconosce e propone «scrivo io i numeri».

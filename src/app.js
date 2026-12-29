@@ -3,7 +3,7 @@ import { pezziDaPdf } from './pdf.js';
 import { leggi } from './lettura.js';
 import { controlla, euro, giroContabile, ogniCento } from './controlli.js';
 import { CAMPI, MESI, PER_ID, RATEI, VOCI } from './voci.js';
-import { AGENZIE, ARCHIVIO_CNEL, CONTRATTI, SITUAZIONI, diArticoli } from './contratti.js';
+import { A_MANO, AGENZIE, ARCHIVIO_CNEL, CONTRATTI, SITUAZIONI, diArticoli } from './contratti.js';
 import { CHI, PAROLE, PERCHE } from './perche.js';
 import { confronta, netto as nettoDi, perchéNo } from './confronta.js';
 import { paginaConfronta } from './pagina-confronta.js';
@@ -80,7 +80,7 @@ const piva = dato => { entra(); mostra(paginaPartitaIva(barra, piede, dato?.ral 
 // Se la paga è a ore e il contratto è noto, il lordo annuo si ricava dalla tariffa: 40 ore per 52 settimane, più le mensilità in più.
 function dalCedolino() {
   const p = CONTRATTI[s?.ccnl]?.paghe, v = s?.ore && s.voci.find(x => x.id === 'paga' && x.ore > 0 && x.base > 0);
-  return p && v ? { ral: v.base * 40 * 52 / 12 * p.mensilita, nota: 'Stimato dalla tariffa oraria del tuo cedolino, a tempo pieno. Correggilo se non torna.' } : null;
+  return p && v ? { ral: v.base * (p.ore || 40) * 52 / 12 * p.mensilita, nota: 'Stimato dalla tariffa oraria del tuo cedolino, a tempo pieno. Correggilo se non torna.' } : null;
 }
 const piede = () => el('p', { className: 'tenue' }, 'Prototipo con le regole 2026 per i dipendenti privati. Aiuta a capire, non sostituisce un consulente del lavoro, un CAF o un sindacato. ', el('a', { href: 'https://github.com/Devengreys25/busta-chiara', target: '_blank', rel: 'noopener noreferrer' }, 'Il codice è pubblico'), '.');
 
@@ -213,7 +213,7 @@ function vistaContratto() {
       el('section', { className: 'blocco' },
         !c && el('p', {}, 'Dal 1° maggio 2026 il suo codice deve stare sul cedolino, tipo H011. Qui non l\'ho trovato: se lo conosci, sceglilo.'),
         c && s.agenzia && el('p', {}, soloAgenzia ? 'Questo però è il contratto dell\'agenzia. Per la paga conta quello dell\'azienda dove lavori: se lo conosci, sceglilo.' : 'È il contratto dell\'azienda dove lavori: per la paga conta questo, non quello dell\'agenzia.'),
-        el('label', { className: 'campo' }, 'Contratto', el('select', { onchange: e => { s.ccnl = e.target.value || null; aggiorna(); } }, el('option', { value: '' }, 'Non lo so, o non è in elenco'), Object.entries(CONTRATTI).map(([k, x]) => el('option', { value: k, selected: k === s.ccnl }, `${x.nome}, ${k}`)))),
+        el('label', { className: 'campo' }, 'Contratto', el('select', { onchange: e => { s.ccnl = e.target.value || null; aggiorna(); } }, el('option', { value: '' }, 'Non lo so, o non è in elenco'), Object.entries(CONTRATTI).filter(([k]) => k !== A_MANO).sort((a, b) => a[1].nome.localeCompare(b[1].nome)).map(([k, x]) => el('option', { value: k, selected: k === s.ccnl }, `${x.nome}, ${k}`)))),
         el('label', { className: 'campo' }, 'La tua situazione', el('select', { onchange: e => { situazione = e.target.value; aggiorna(); } }, el('option', { value: '' }, 'Scegli, se una di queste è la tua'), Object.entries(SITUAZIONI).map(([k, x]) => el('option', { value: k, selected: k === situazione }, x.nome)))),
         sit && el('div', { className: 'nota' }, sit.testo.map(t => el('p', {}, t)), art && el('p', {}, el('b', {}, 'Nel tuo CCNL: '), `${diArticoli(art)}.`))),
       elenco('Cosa puoi fare adesso', ['giusto', 'conguaglio', 'simula', 'ora', 'tfr', 'offerte', 'uscita', 'piva']),
@@ -267,7 +267,7 @@ function spiegazione(voce) {
 function rapporto() {
   const v = s.voci, c = s.campi, t = lato => v.reduce((n, x) => n + x[lato], 0);
   const torna = (lato, k) => c[k] === undefined ? 'totale non trovato' : Math.abs(t(lato) - c[k]) <= 0.05 ? 'torna' : 'non torna';
-  return ['Busta Chiara 0.11', `Contratto: ${s.ccnl || 'codice non trovato'}`, `Righe lette: ${v.length}, capite: ${v.filter(x => x.id).length}`, `Mese trovato: ${s.mese ? 'sì' : 'no'}`,
+  return ['Busta Chiara 0.12', `Contratto: ${s.ccnl || 'codice non trovato'}`, `Righe lette: ${v.length}, capite: ${v.filter(x => x.id).length}`, `Mese trovato: ${s.mese ? 'sì' : 'no'}`,
     `Somma guadagnato: ${torna('comp', 'totComp')}`, `Somma trattenute: ${torna('tratt', 'totTratt')}`,
     `Caselle non trovate: ${CAMPI.filter(k => c[k.id] === undefined).map(k => k.nome).join(', ') || 'nessuna'}`].join('\n');
 }

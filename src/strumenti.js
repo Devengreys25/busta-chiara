@@ -2,7 +2,7 @@
 import { CONTRATTI } from './contratti.js';
 import { quotaTfr } from './partita-iva.js';
 import { REGOLE, irpefAnno } from './regole.js';
-import { ANNO_REGOLE, anno, scattiMaturati, tabella } from './simula.js';
+import { ANNO_REGOLE, anno, sappiamoScatto, scattiMaturati, tabella, vecchia } from './simula.js';
 
 const c2 = n => Math.round(n * 100) / 100, IVS = 0.0919;
 const R = () => REGOLE[ANNO_REGOLE];
@@ -10,10 +10,10 @@ const marginale = imponibile => R().scaglioni.find(([su]) => imponibile <= su)[1
 
 // Mi pagano il giusto? La paga fissa contro il minimo del livello, più gli scatti. Null se per quella data non c'è la tabella.
 export function minimo({ ccnl, livello, anni = 0, orario = 100, fissa, quando }) {
-  const p = CONTRATTI[ccnl].paghe, t = tabella(ccnl, quando); if (!t) return null;
-  const n = scattiMaturati(p, anni), base = c2(t.livelli[livello] * orario / 100), scatti = c2(n * p.scatti.importo[livello] * orario / 100), atteso = c2(base + scatti);
+  const p = CONTRATTI[ccnl].paghe, t = tabella(ccnl, quando); if (!t?.livelli[livello]) return null;
+  const n = scattiMaturati(p, anni), base = c2(t.livelli[livello] * orario / 100), sa = sappiamoScatto(p, livello), scatti = sa ? c2(n * p.scatti.importo[livello] * orario / 100) : 0, atteso = c2(base + scatti);
   const esito = fissa >= atteso - 1 ? 'ok' : fissa >= base - 1 ? 'scatti' : 'sotto';
-  return { esito, base, scatti, n, atteso, scarto: c2(fissa - atteso), dal: t.dal };
+  return { esito, sa, vecchia: vecchia(p, quando), base, scatti, n, atteso, scarto: c2(fissa - atteso), dal: t.dal };
 }
 
 // Il conguaglio: le tasse giuste sull'anno intero contro quelle già tolte. I mesi che mancano si stimano uguali alla media.

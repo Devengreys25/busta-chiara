@@ -1,5 +1,6 @@
 // I contratti collettivi (CCNL) che riconosciamo dal codice CNEL, obbligatorio in busta dal 1° maggio 2026 (DL 62/2026, art. 11).
 // `articoli`: solo quelli controllati sull'indice del contratto. Fonti e date in vault/Regole/Contratti.md.
+import { MIO, TABELLE } from './tabelle.js';
 const H011 = {
   paga: 'da 206 a 219 (trattamento economico)', contingenza: 'da 206 a 219 (trattamento economico)', edr: 'da 206 a 219 (trattamento economico)',
   superminimo: 'da 206 a 219 (trattamento economico)', scatti: '205 (scatti di anzianità)', straordinario: '148 e 149 (lavoro straordinario e maggiorazione); 94 se sei part-time',
@@ -47,12 +48,34 @@ export const AGENZIE = ['V212', 'V213'];
 export const CONTRATTI = {
   H011: { nome: 'Commercio e terziario (Confcommercio)', articoli: H011, paghe: PAGHE_H011, situazioni: { apprendista: 'da 46 a 69', parttime: 'da 80 a 102; il 94 parla delle ore in più', termine: 'da 71 a 79' } },
   I192: { nome: 'Autostrade e trafori', articoli: I192, paghe: PAGHE_I192, situazioni: { apprendista: '10', parttime: '8', termine: '7', agenzia: '9' } },
-  C011: { nome: 'Metalmeccanici industria (Federmeccanica)' },
-  C030: { nome: 'Metalmeccanici artigiani' },
-  H052: { nome: 'Turismo (Federalberghi, Faita)' },
+  C011: { nome: 'Metalmeccanici industria (Federmeccanica)', paghe: TABELLE.C011 },
+  C018: { nome: 'Metalmeccanici piccola industria (Confapi)', paghe: TABELLE.C018 },
+  C030: { nome: 'Metalmeccanici artigiani', paghe: TABELLE.C030 },
+  H05Y: { nome: 'Bar, ristoranti e mense (Fipe)', paghe: TABELLE.H05Y },
+  H052: { nome: 'Turismo, alberghi (Federalberghi, Faita)', paghe: TABELLE.H052 },
+  I100: { nome: 'Logistica, corrieri e trasporto merci', paghe: TABELLE.I100 },
+  T151: { nome: 'Cooperative sociali', paghe: TABELLE.T151 },
+  K511: { nome: 'Pulizie e multiservizi', paghe: TABELLE.K511 },
+  H442: { nome: 'Studi professionali (Confprofessioni)', paghe: TABELLE.H442 },
+  E012: { nome: 'Industria alimentare', paghe: TABELLE.E012 },
+  H008: { nome: 'Supermercati e grande distribuzione', paghe: TABELLE.H008 },
+  H501: { nome: 'Lavoro domestico' },
+  F012: { nome: 'Edilizia industria e cooperative' },
+  F015: { nome: 'Edilizia artigiana e piccola industria' },
+  J241: { nome: 'Banche' },
+  B011: { nome: 'Chimico e farmaceutico' },
+  B371: { nome: 'Gomma e plastica' },
+  D014: { nome: 'Tessile e abbigliamento' },
+  H515: { nome: 'Acconciatura ed estetica' },
+  HV17: { nome: 'Vigilanza privata' },
+  H121: { nome: 'Farmacie private' },
   V212: { nome: 'Agenzie per il lavoro (Assolavoro)' },
   V213: { nome: 'Agenzie per il lavoro (Assosomm)' },
 };
+// Non è un codice CNEL, quindi non può comparire in un cedolino: è il contratto scritto a mano.
+export const A_MANO = '*';
+export const conPaghe = Object.entries(CONTRATTI).filter(([, c]) => c.paghe).sort((a, b) => a[1].nome.localeCompare(b[1].nome));
+CONTRATTI[A_MANO] = { nome: 'Un altro: scrivo io i numeri', paghe: MIO };
 // «205» → «articolo 205», «da 148…» → «articoli da 148…»
 export const diArticoli = t => (/^\d+(?: \(|$)/.test(t) && !t.includes(';') ? 'articolo ' : 'articoli ') + t;
 export const ARCHIVIO_CNEL = 'https://www.cnel.it/Archivio-Contratti-Collettivi/Archivio-Nazionale-dei-contratti-e-degli-accordi-collettivi-di-lavoro';
