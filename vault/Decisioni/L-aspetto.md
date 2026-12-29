@@ -7,6 +7,7 @@ La prima pagina sembrava una lista di funzioni e i colori non piacevano. Una ver
 
 ## Cosa abbiamo scelto
 - **Prima poche domande:** ogni strumento ne fa da una a tre, risponde in alto con un numero e una frase, e lascia aperto al massimo un grafico. Il resto è chiuso in «Rendilo più preciso» e «Se vuoi capire meglio». Al posto della RAL basta il netto di un mese. Prima c'erano fino a undici caselle: «troppo complessi a primo impatto». Codice in `src/facile.js`.
+- **I piatti:** nel riassunto, sotto la pizza, quattro riquadri colorati con un disegno e un titolo corto, più il pizzaiolo che annuncia le cose da chiedere. Prima erano sei barre uguali: «poco d'impatto, non è friendly».
 - **Il fac-simile:** un cedolino disegnato con i numeri letti, a sezioni da toccare. Nome, codice fiscale e azienda restano coperti perché non li abbiamo. Ha il timbro FAC-SIMILE e non si scarica: non deve poter passare per un documento vero.
 - **Un'idea sola:** la paga è una pizza e qualcuno ne ha mangiato qualche fetta. Sta nella prima pagina, nel riassunto, nel foglio semplice, nell'immagine da condividere e nell'icona.
 - **È un grafico vero:** ogni fetta è larga quanto la sua percentuale. Le forme stanno in `src/pizza.js`, uguali per pagina e immagini.

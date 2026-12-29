@@ -9,7 +9,7 @@ import { confronta, netto as nettoDi, perchéNo } from './confronta.js';
 import { paginaConfronta } from './pagina-confronta.js';
 import { paginaPartitaIva } from './pagina-partita-iva.js';
 import { pizzaDelMese, serio } from './pizza.js';
-import { cucina, parla } from './pizzeria.js';
+import { annuncio, cucina, parla, piatto } from './pizzeria.js';
 import { paginaPosizione } from './pagina-posizione.js';
 import { paginaConguaglio, paginaGiusto, paginaOfferte, paginaOraExtra, paginaTfr, paginaUscita } from './pagine-strumenti.js';
 import { paginaSemplice } from './pagina-semplice.js';
@@ -203,16 +203,15 @@ function vistaRiassunto({ avviso, parti, netto, tot, chiedi, ok }) {
       el('h1', {}, el('span', { className: 'prima' }, c ? `${mese ? `${/^[ao]/.test(mese) ? 'Ad' : 'A'} ${mese}` : 'Questo mese'} ti arrivano` : 'Il netto'), el('span', { className: 'importo' }, c ? euro(netto) : 'non trovato')),
       parti && el('p', { className: 'frase' }, `Ne hai guadagnati ${euro(tot)}. ${c ? `Gli altri ${euro(Math.max(0, tot - netto))} non sono spariti: ecco chi se li è mangiati.` : ''}`),),
     parti && pizza(parti, tipo ? [el('b', {}, `Questo mese: ${tipo.nome}.`), ` ${tipo.perche} Tocca una fetta e ti dico chi l'ha presa.`] : 'Ogni fetta è una parte di quello che hai guadagnato. Toccala per sapere chi l\'ha presa.', { conImporti: true }))),
-  foglio('stretto',
+  foglio('riassunto',
     ignote > 0 && origine !== 'mano' && el('p', { role: 'alert' }, `Ho letto solo una parte del cedolino: non so dirti cosa sono ${euro(ignote)} di trattenute. Il netto e i totali restano validi.`),
-    el('div', { className: 'azioni' },
-      chiedi.length ? el('button', { className: 'vai chiede', onclick: () => vaiA('controlli') }, el('span', {}, chiedi.length === 1 ? 'Una cosa da chiedere' : `${chiedi.length} cose da chiedere`, el('small', {}, 'Con la domanda già scritta per l\'ufficio paghe.')))
-        : ok.length > 0 && el('button', { className: 'vai', onclick: () => vaiA('controlli') }, el('span', {}, 'I conti tornano', el('small', {}, `${ok.length} controlli fatti, spiegati uno per uno.`))),
-      parti && c && el('button', { className: 'vai', onclick: () => { mostra(paginaSemplice(barra, piede, s, origine === 'mano', () => apriRisultato())); scrollTo(0, 0); } }, el('span', {}, 'Rifammelo semplice', el('small', {}, 'Un foglio chiaro da salvare in PDF.'))),
-      origine !== 'mano' && s.voci.length > 0 && el('button', { className: 'vai', onclick: facsimile }, el('span', {}, 'La busta, pezzo per pezzo', el('small', {}, 'Un fac-simile con i tuoi numeri, da toccare.'))),
-      el('button', { className: 'vai', onclick: () => vaiA('righe') }, el('span', {}, 'Le righe, una per una', el('small', {}, 'Cos\'è, perché c\'è, chi l\'ha deciso.'))),
-      ral && el('button', { className: 'vai', onclick: stipendio }, el('span', {}, `La tua RAL è circa ${(Math.round(ral.ral / 100) * 100).toLocaleString('it-IT', { useGrouping: 'always' })} €`, el('small', {}, 'Confrontala con gli altri e guarda quanto salirà.'))),
-      s.mese && c && origine === 'tuo' && el('label', { className: 'scegli vai' }, el('span', {}, 'Perché è cambiato? Confronta un altro mese', el('small', {}, 'Scegli il PDF di un mese diverso.')), el('input', { type: 'file', accept: 'application/pdf,.pdf', multiple: true, onchange: e => apriTanti([...e.target.files], [s]) }))),
+    el('div', { className: 'piatti' },
+      chiedi.length ? annuncio({ tono: 'chiede', titolo: chiedi.length === 1 ? 'C\'è una cosa da chiedere' : `Ci sono ${chiedi.length} cose da chiedere`, sotto: chiedi.length === 1 ? 'Te l\'ho già scritta: copia e manda.' : 'Te le ho già scritte: copia e manda.', fa: () => vaiA('controlli') })
+        : ok.length > 0 && annuncio({ tono: 'torna', titolo: 'I conti tornano!', sotto: `Ho fatto ${ok.length} controlli. Guardali.`, fa: () => vaiA('controlli') }),
+      ral && piatto({ id: 'ral', titolo: `${(Math.round(ral.ral / 100) * 100).toLocaleString('it-IT', { useGrouping: 'always' })} €`, sotto: 'La tua RAL. Quanto salirà?', fa: stipendio }),
+      origine !== 'mano' && s.voci.length > 0 && piatto({ id: 'pezzi', titolo: 'Smontala', sotto: 'Tocca ogni pezzo della busta.', fa: facsimile }),
+      parti && c && piatto({ id: 'semplice', titolo: 'Rifammela facile', sotto: 'Un foglio chiaro, in PDF.', fa: () => { mostra(paginaSemplice(barra, piede, s, origine === 'mano', () => apriRisultato())); scrollTo(0, 0); } }),
+      s.mese && c && origine === 'tuo' && piatto({ id: 'mesi', titolo: 'Cos\'è cambiato?', sotto: 'Confronta un altro mese.', file: f => apriTanti(f, [s]) })),
     parti && c && !ignote && !serio(s.voci) && blocco('In cucina, su 100 €', cucina(parti, 'La pizza grande è tua. Ogni altro oggetto è un euro su 100: toccali.', DETTAGLI)),
     accumuli(), parti && condividi(parti), s.coperti && copertura(), piede())];
 }
@@ -297,7 +296,7 @@ function spiegazione(voce) {
 function rapporto() {
   const v = s.voci, c = s.campi, t = lato => v.reduce((n, x) => n + x[lato], 0);
   const torna = (lato, k) => c[k] === undefined ? 'totale non trovato' : Math.abs(t(lato) - c[k]) <= 0.05 ? 'torna' : 'non torna';
-  return ['Busta Chiara 0.21.1', `Contratto: ${s.ccnl || 'codice non trovato'}`, `Righe lette: ${v.length}, capite: ${v.filter(x => x.id).length}`, `Mese trovato: ${s.mese ? 'sì' : 'no'}`,
+  return ['Busta Chiara 0.22', `Contratto: ${s.ccnl || 'codice non trovato'}`, `Righe lette: ${v.length}, capite: ${v.filter(x => x.id).length}`, `Mese trovato: ${s.mese ? 'sì' : 'no'}`,
     `Somma guadagnato: ${torna('comp', 'totComp')}`, `Somma trattenute: ${torna('tratt', 'totTratt')}`,
     `Caselle non trovate: ${CAMPI.filter(k => c[k.id] === undefined).map(k => k.nome).join(', ') || 'nessuna'}`].join('\n');
 }

@@ -2,7 +2,7 @@
 // Nella cucina si conta: ogni ciocco, pizza da parte, lampione o moneta è un euro su 100 guadagnati.
 import { el } from './pezzi.js';
 import { GRUPPI } from './copia.js';
-import { fette } from './pizza.js';
+import { fette, stacca } from './pizza.js';
 
 const S = 'http://www.w3.org/2000/svg';
 const n = (t, a = {}, ...f) => { const e = document.createElementNS(S, t); for (const [k, v] of Object.entries(a)) e.setAttribute(k, v); e.append(...f.flat(Infinity).filter(Boolean)); return e; };
@@ -112,3 +112,20 @@ export function cucina(parti, inizio, dettagli = {}) {
     const b = el('button', { type: 'button', className: 'targa', ariaPressed: 'false', style: `left:${l}%;top:${t}%`, onclick: () => scegli(x.id) }, x.id === 'addizionali' ? 'Comune' : GRUPPI[x.id].nome, ' ', el('b', {}, `${k} €`)); b.dataset.id = x.id; tasti.push(b); }
   return el('figure', { className: 'sala cucina' }, el('div', { className: 'scena' }, svg, tasti), nota.nodo, porta);
 }
+
+// I disegni dei piatti nel riassunto.
+const mini = (parti, x, y, r) => n('g', { transform: `translate(${x} ${y}) scale(${r / 100})` }, n('circle', { cx: 2, cy: 7, r: 104, fill: 'rgba(60,20,8,.25)' }), fette(parti).map(f => n('g', { transform: `translate(${stacca(f).join(' ')})` }, f.forme.map(s => p(s.d, s.c)))));
+const fogliodi = (x, y, w, h, giro, ...dentro) => n('g', { transform: `rotate(${giro} ${x + w / 2} ${y + h / 2})` }, q(x + 2, y + 3, w, h, 'rgba(60,20,8,.25)', 3), q(x, y, w, h, '#fffdf8', 3), dentro);
+const DISEGNI = {
+  ral: () => [[1, 14], [2, 48], [4, 82]].flatMap(([k, x]) => Array.from({ length: k }, (_, i) => scatola(x, 76 - (i + 1) * 14, 32, 13, false))).concat(tratto('M18 40 42 26 60 30 96 6M96 6H85M96 6V17', '#3a140c', 4)),
+  pezzi: () => [fogliodi(34, 4, 54, 74, -5, q(40, 11, 26, 5, '#a32812', 1.5), [24, 34, 44, 54].map(y => [q(40, y, 24, 3.4, '#cdb8a6', 1.5), q(70, y, 12, 3.4, '#8f7564', 1.5)]), q(40, 64, 42, 8, '#ffe7b8', 1.5)), [[30, 20, '1'], [92, 38, '2'], [34, 64, '3']].map(([x, y, t]) => [n('circle', { cx: x, cy: y, r: 9.5, fill: '#a32812' }), n('text', { x, y: y + 4.6, 'text-anchor': 'middle', fill: '#fff6e3', 'font-size': 13, 'font-weight': 800 }, t)])],
+  semplice: () => fogliodi(32, 3, 56, 76, 4, mini([{ id: 'netto', su100: 72 }, { id: 'contributi', su100: 10 }, { id: 'irpef', su100: 18 }], 60, 32, 21), q(42, 61, 36, 5, '#3a140c', 2), q(48, 70, 24, 3.6, '#cdb8a6', 1.5)),
+  mesi: () => [mini([{ id: 'netto', su100: 66 }, { id: 'contributi', su100: 10 }, { id: 'irpef', su100: 24 }], 36, 40, 30), mini([{ id: 'netto', su100: 80 }, { id: 'contributi', su100: 9 }, { id: 'irpef', su100: 11 }], 86, 46, 30)],
+};
+const disegno = id => n('svg', { viewBox: '0 0 120 84', 'aria-hidden': 'true', class: 'disegno' }, DISEGNI[id]());
+// Un piatto: disegno, titolo e una riga. Con `file` diventa un selettore di PDF.
+export function piatto({ id, titolo, sotto, fa, file }) {
+  const x = [disegno(id), el('b', {}, titolo), el('small', {}, sotto)];
+  return file ? el('label', { className: `piattino ${id} scegli` }, x, el('input', { type: 'file', accept: 'application/pdf,.pdf', multiple: true, onchange: e => file([...e.target.files]) })) : el('button', { className: `piattino ${id}`, onclick: fa }, x);
+}
+export const annuncio = ({ tono, titolo, sotto, fa }) => el('button', { className: `annuncio ${tono}`, onclick: fa }, pizzaiolo(), el('span', {}, el('b', {}, titolo), el('small', {}, sotto)));
