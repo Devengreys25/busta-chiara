@@ -73,9 +73,10 @@ const TIPI = [
   [['straordinario', 'maggiorazioni'], 'Doppia mozzarella', 'Ci sono ore in più, o più pesanti.'],
   [['ferie'], 'Marinara', 'Ci sono dentro le ferie, anche se il mare non l\'hai visto.'],
 ];
+export const serio = voci => voci.some(v => SERIE.includes(v.id));
 export function pizzaDelMese(voci) {
   const ha = ids => voci.some(v => ids.includes(v.id));
-  if (!voci.length || ha(SERIE)) return null;
+  if (!voci.length || serio(voci)) return null;
   const t = TIPI.find(([ids]) => ha(ids));
   if (t) return { nome: t[1], perche: t[2] };
   return voci.length >= 12 ? { nome: 'Capricciosa', perche: 'Ha tante voci diverse: le trovi una per una in «Righe».' } : { nome: 'Margherita', perche: 'Semplice: paga e trattenute, niente di strano.' };

@@ -5,7 +5,7 @@
 --ok:#2c6b38;--chiedi:#7d3a00;--chiedi-f:#ffe2b0;--sale:#2c6b38;--scende:#c67514;--fuoco:#2c6b38;
 --netto:#d9412a;--contributi:#f4dfb0;--irpef:#86200f;--addizionali:#f2c14b;--altre:#4d8a4b;--ignote:#9a8674;--raggio:1rem}
 @media(prefers-color-scheme:dark){:root{--campo:#8f2412;--campo-2:#64170a;--foglio:#1f100c;--piano:#321c15;--inchiostro:#fdeedd;--tenue:#d2b3a3;--riga:#4a2d23;--blu:#ffa48c;--blu-t:#2a0f08;
---ok:#94d3a0;--chiedi:#ffcf8a;--chiedi-f:#402a10;--sale:#94d3a0;--scende:#f0a04a;--fuoco:#ffd98a}}
+--ok:#94d3a0;--chiedi:#ffcf8a;--chiedi-f:#402a10;--sale:#94d3a0;--scende:#f0a04a;--fuoco:#ffd98a}.sala{--muro:#7d4a26!important}}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;background:var(--foglio)}
 body{margin:0;background:var(--foglio);color:var(--inchiostro);font:400 1.0625rem/1.5 Gabarito,"Avenir Next","Segoe UI",system-ui,sans-serif}
@@ -48,7 +48,7 @@ button:active,.scegli:active{transform:translateY(1px)}
 .campo-blu :focus-visible,.campo-blu .scegli:focus-within{outline-color:#ffd98a}
 .casa{display:grid;gap:1rem;padding-top:.6rem}
 .pizza{display:grid;gap:.7rem}
-.tonda{position:relative;width:min(100%,20.5rem);margin-inline:auto}
+.tonda{position:relative;width:min(100%,19rem);margin-inline:auto}
 .tonda svg{display:block;width:100%;height:auto;overflow:visible}
 .piatto{fill:rgb(60 12 4/.42)}
 .fetta{cursor:pointer;transition:transform .28s cubic-bezier(.2,.9,.3,1.25);animation:servita .4s both cubic-bezier(.2,.9,.3,1.2)}
@@ -56,8 +56,23 @@ button:active,.scegli:active{transform:translateY(1px)}
 .campo-blu .cartello{position:absolute;transform:translate(-50%,-50%);background:#3f1208;color:#fff6e3;border-radius:2rem;min-height:2.75rem;padding:.3rem .95rem;font-size:1.05rem;white-space:nowrap}
 .campo-blu .cartello.mio{background:#fff6e3;color:#3a140c;font-size:1.2rem;font-weight:800}
 .campo-blu .cartello[aria-pressed=true]{box-shadow:0 0 0 3px #ffd98a}
-.tipo{background:var(--campo-2);border-radius:var(--raggio);padding:.8rem 1rem;line-height:1.35}.tipo span{display:block;color:var(--su-t)}.tipo b{display:block;font-size:1.5rem;font-weight:800;line-height:1.15}
-.spiega{font-size:1.1rem;line-height:1.35;min-height:3rem;color:var(--su)}
+/* il pizzaiolo parla con un fumetto, tiene il menù e lavora in cucina */
+.parla{display:grid;grid-template-columns:5.4rem 1fr;gap:1rem;align-items:end}
+.pizzaiolo{display:block;width:100%;height:auto;overflow:visible}
+.spiega{position:relative;align-self:center;background:#fff6e3;color:#3a140c;border-radius:1.1rem;padding:.75rem 1rem;font-size:1.08rem;line-height:1.32;min-height:4.3rem;display:flow-root;align-content:center}
+.spiega::before{content:"";position:absolute;left:-.55rem;bottom:1.2rem;border:solid transparent;border-width:.5rem .7rem .5rem 0;border-right-color:#fff6e3}
+.occhi{animation:occhi 5s infinite;transform-box:fill-box;transform-origin:center}@keyframes occhi{0%,95%,100%{transform:none}97.5%{transform:scaleY(.1)}}
+.dice .baffi{animation:baffi .22s 5 alternate}.dice .ciglia{animation:ciglia .9s}@keyframes baffi{to{transform:translateY(2.5px)}}@keyframes ciglia{30%,70%{transform:translateY(-3.5px)}}
+.sala{--muro:#f2c98a;background:var(--muro);border-radius:var(--raggio);padding:1.1rem .8rem .8rem}
+.sala .parla{padding-inline:.3rem}
+.carta{position:relative;background:var(--foglio);border-radius:.5rem;padding:.6rem 1rem 0;box-shadow:inset 0 0 0 .3rem var(--foglio),inset 0 0 0 calc(.3rem + 1.5px) var(--blu)}
+.carta .vai:last-child,.carta>details:last-child{border-bottom:0}
+.mano{position:absolute;top:-.75rem;width:2.1rem;height:auto}.mano.sinistra{left:.1rem}.mano.destra{left:4.3rem}
+.cucina{padding:0;overflow:hidden}.cucina .parla{padding:.9rem .9rem 0}
+.scena{position:relative}.scena svg{display:block;width:100%;height:auto}
+.targa{position:absolute;transform:translate(-50%,-50%);background:#3f1208;color:#fff6e3;border-radius:2rem;min-height:2.75rem;padding:.3rem .75rem;font-size:1rem;font-weight:600;white-space:nowrap}.targa b{font-weight:800;font-size:1.15rem}
+.targa:active{transform:translate(-50%,-48%)}.targa[aria-pressed=true]{background:#fff6e3;color:#3a140c}
+.fiamma{transform-box:fill-box;transform-origin:50% 100%;animation:arde .7s infinite alternate ease-in-out}.fiamma.b{animation-duration:.55s}.fiamma.c{animation-duration:.85s}@keyframes arde{from{transform:scale(1,.9) skewX(-3deg)}to{transform:scale(.94,1.1) skewX(4deg)}}
 .campo-blu .gruppi button{display:grid;grid-template-columns:1.25rem 1fr auto;gap:.7rem;align-items:center;width:100%;min-height:2.9rem;padding:.2rem 0;background:none;text-align:left;font-weight:600;line-height:1.1;border-radius:.3rem}
 .gruppi i{width:1.25rem;height:1.25rem;border-radius:50%;border:.2rem solid #e2a257}
 .gruppi b{font-size:1.3rem;font-weight:800}

@@ -1,5 +1,6 @@
 // I mattoni della pagina. Tutto passa da textContent: niente HTML montato a mano.
 import { GRUPPI } from './copia.js';
+import { parla } from './pizzeria.js';
 import { fette, stacca, versoFuori } from './pizza.js';
 import { euro } from './controlli.js';
 
@@ -27,13 +28,13 @@ export const marca = () => el('span', { className: 'marca' }, fettina(), 'Busta 
 export function pizza(parti, invito, { conImporti = false, legenda = true } = {}) {
   const S = 'http://www.w3.org/2000/svg', vive = parti.filter(p => p.su100 > 0 && p.euro !== 0), dati = fette(vive);
   const nodo = (t, a, ...f) => { const e = document.createElementNS(S, t); for (const [k, x] of Object.entries(a)) e.setAttribute(k, x); e.append(...f); return e; };
-  const spiega = el('p', { className: 'spiega', ariaLive: 'polite' }, invito), sposta = ([x, y]) => `translate(${x}px,${y}px)`;
+  const lui = parla(invito), sposta = ([x, y]) => `translate(${x}px,${y}px)`;
   let scelto = null;
   const scegli = id => {
     scelto = scelto === id ? null : id;
     for (const f of dati) f.nodo.style.transform = sposta(stacca(f, f.id === scelto ? 20 : 9));
     for (const b of tasti) b.ariaPressed = String(b.dataset.id === scelto);
-    spiega.textContent = scelto ? GRUPPI[scelto].spiega : invito;
+    lui.di(scelto ? GRUPPI[scelto].spiega : invito);
   };
   const tasto = (id, prop, ...x) => { const b = el('button', { type: 'button', ariaPressed: 'false', onclick: () => scegli(id), ...prop }, x); b.dataset.id = id; return b; };
   for (const f of dati) { f.nodo = nodo('g', { class: 'fetta' }, ...f.forme.map(s => nodo('path', { d: s.d, fill: s.c }))); f.nodo.style.transform = sposta(stacca(f)); f.nodo.addEventListener('click', () => scegli(f.id)); }
@@ -43,9 +44,9 @@ export function pizza(parti, invito, { conImporti = false, legenda = true } = {}
   if (altre.length === 2 && altre[1].x - altre[0].x < 42) { const c = Math.max(39, Math.min(61, (altre[0].x + altre[1].x) / 2)); altre[0].x = c - 21; altre[1].x = c + 21; }
   const cartello = (f, x, y) => tasto(f.id, { className: f.id === 'netto' ? 'cartello mio' : 'cartello', style: `left:${Math.max(18, Math.min(82, x))}%;top:${Math.max(4, y)}%` }, `${GRUPPI[f.id].nome} ${f.su100}%`);
   const mia = dati.find(f => f.id === 'netto'), etichette = [...altre.map(a => cartello(a.f, a.x, a.y)), ...(mia ? [cartello(mia, 50, 73)] : [])];
-  const righe = legenda ? vive.map(p => tasto(p.id, {}, el('i', { className: p.id }), el('span', {}, GRUPPI[p.id].nome, conImporti && el('small', {}, `${GRUPPI[p.id].gusto}, ${euro(p.euro)}`)), el('b', {}, `${p.su100}%`))) : [];
+  const righe = legenda ? vive.map(p => tasto(p.id, {}, el('i', { className: p.id }), el('span', {}, GRUPPI[p.id].nome, conImporti && el('small', {}, `${GRUPPI[p.id].ruolo}, ${euro(p.euro)}`)), el('b', {}, `${p.su100}%`))) : [];
   const tasti = [...etichette, ...righe];
-  return el('figure', { className: 'pizza' }, el('div', { className: 'tonda' }, svg, etichette), spiega, legenda && el('div', { className: 'gruppi' }, righe));
+  return el('figure', { className: 'pizza' }, el('div', { className: 'tonda' }, svg, etichette), lui.nodo, legenda && el('div', { className: 'gruppi' }, righe));
 }
 
 export const perc = (n, cifre = 1) => n.toLocaleString('it-IT', { maximumFractionDigits: cifre }) + '%';

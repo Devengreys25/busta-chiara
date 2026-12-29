@@ -8,15 +8,17 @@ La prima pagina sembrava una lista di funzioni e i colori non piacevano. Una ver
 ## Cosa abbiamo scelto
 - **Un'idea sola:** la paga è una pizza e qualcuno ne ha mangiato qualche fetta. Sta nella prima pagina, nel riassunto, nel foglio semplice, nell'immagine da condividere e nell'icona.
 - **È un grafico vero:** ogni fetta è larga quanto la sua percentuale. Le forme stanno in `src/pizza.js`, uguali per pagina e immagini.
-- **Ogni voce ha un gusto:** a te margherita, alla pensione bianca con olive, alle tasse salame, a Regione e Comune formaggi, al resto pesto. Colori diversi anche in chiarezza, non solo in tinta.
+- **Ogni voce ha un ingrediente:** mozzarella a te, olive alla pensione, salame alle tasse, formaggi a Regione e Comune, pesto al resto. Colori diversi anche in chiarezza, non solo in tinta.
 - **La pizza del mese:** un nome secondo le voci della busta. Straordinari: doppia mozzarella; lavoro da casa: da asporto; ferie: marinara; mensilità in più: bordo ripieno. Regole in `src/pizza.js`.
+- **Il pizzaiolo:** spiega le fette in un fumetto e tiene in mano il menù. Nella versione 0.15 c'erano solo i nomi delle pizze scritti accanto alle voci: sembravano etichette.
+- **La cucina:** ogni oggetto è un euro su 100. Tasse: ciocchi di legna nel forno (più tasse, più fiamma). Contributi: scatole per dopo. Regione e Comune: lampioni in strada. Altro: monete nel barattolo. Disegni in `src/pizzeria.js`. Niente giudizi: le tasse tengono acceso il forno di tutti, e basta.
 - **La tua fetta sta in basso e non si stacca.** Quelle degli altri sì.
 - **Il campo rosso è la risposta, il foglio color farina sono le prove.**
 - **Il menù:** undici strumenti in tre portate che si aprono. Prima era tutto steso.
 - Un carattere solo, Gabarito, dentro il file.
 
 ## Fin dove si scherza
-Si scherza sulla pizza, mai sui soldi che mancano. Con malattia, congedi, permessi 104 o pignoramenti la pizza del mese non compare. Nei controlli, nelle domande per l'ufficio paghe e nei casi seri (licenziamento, stipendi non pagati) il tono resta diretto e basta.
+Si scherza sulla pizza, mai sui soldi che mancano. Con malattia, congedi, permessi 104 o pignoramenti la pizza del mese e la cucina non compaiono. Nei controlli, nelle domande per l'ufficio paghe e nei casi seri (licenziamento, stipendi non pagati) il tono resta diretto e basta.
 
 ## Da dove vengono le regole
 Dalle indicazioni di [Taste Skill](https://github.com/Leonxlnx/taste-skill) (licenza MIT): farsi capire in tre secondi, un soggetto che domina, colori presi da un materiale vero, niente decorazioni. Abbiamo usato il testo; i suoi programmi non sono nel progetto e non sono stati eseguiti.
@@ -27,4 +29,4 @@ Dalle indicazioni di [Taste Skill](https://github.com/Leonxlnx/taste-skill) (lic
 - Ciò che sale è verde scuro, ciò che scende ambra: si distinguono anche per chiarezza.
 - Le fette piccole hanno sempre la loro riga sotto, con nome e importo.
 - Le azioni principali si vedono senza scorrere, anche su un telefono piccolo.
-- Movimento solo quando arriva la pizza e quando si stacca una fetta, mai per chi ha chiesto meno animazioni.
+- Movimento solo quando arriva la pizza, quando si stacca una fetta, nel fuoco e nel viso del pizzaiolo, mai per chi ha chiesto meno animazioni.
