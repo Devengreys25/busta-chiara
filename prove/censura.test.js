@@ -3,15 +3,17 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { leggi, cfValido, ibanValido } from '../src/lettura.js';
 import { ogniCento } from '../src/controlli.js';
+import { CONTRATTI } from '../src/contratti.js';
+import { CHI, PERCHE } from '../src/perche.js';
 import { PER_ID, VOCI, riconosci } from '../src/voci.js';
 
 let seme = 20261229;
 const caso = n => (seme = (seme * 1103515245 + 12345) % 2147483648) % n;
 const uno = a => a[caso(a.length)];
-const PAROLE = ['Premio', 'Ferie', 'Netto', 'Stipendio', 'Mario', 'Contributi IVS', 'Quota sindacale', 'De Rossi', 'IT60X0542811101000000123456', 'RSSMRA80A01H501U', 'Totale competenze', 'Via Roma 3', '00123', '1.234,56', '01/01/1980', 'IRPEF', 'mario@example.it', '333 1234567', 'Novembre 2026', 'Competenze', 'Trattenute', 'Imponibile INPS'];
+const PAROLE = ['Premio', 'Ferie', 'Netto', 'Stipendio', 'Mario', 'Contributi IVS', 'Quota sindacale', 'De Rossi', 'IT60X0542811101000000123456', 'RSSMRA80A01H501U', 'Totale competenze', 'Via Roma 3', '00123', '1.234,56', '01/01/1980', 'IRPEF', 'CCNL H011', 'H0119', 'constructor', 'mario@example.it', '333 1234567', 'Novembre 2026', 'Competenze', 'Trattenute', 'Imponibile INPS'];
 
 function soloPermesso(o) {
-  const chiavi = new Set(['mese', 'anno', 'voci', 'campi', 'coperti']);
+  const chiavi = new Set(['ccnl', 'mese', 'anno', 'voci', 'campi', 'coperti']);
   for (const k of Object.keys(o)) assert.ok(chiavi.has(k), k);
   for (const v of o.voci) for (const [k, x] of Object.entries(v)) {
     if (k === 'id') assert.ok(x === null || PER_ID[x], 'id sconosciuto: ' + x);
@@ -19,6 +21,7 @@ function soloPermesso(o) {
   }
   for (const x of Object.values(o.campi)) assert.equal(typeof x, 'number');
   for (const x of Object.values(o.coperti)) assert.equal(typeof x, 'number');
+  assert.ok(o.ccnl === null || Object.hasOwn(CONTRATTI, o.ccnl));
   assert.ok(o.mese === null || Number.isInteger(o.mese));
   assert.ok(o.anno === null || Number.isInteger(o.anno));
 }
@@ -37,6 +40,11 @@ test('20.000 fogli a caso: escono solo id della lista e numeri', () => {
 test('una voce con dentro altro testo resta coperta', () => {
   for (const t of ['Premio al sig. Rossi', 'Ferie Gioia', 'Stipendio di Mario', 'Quota sindacale Mario Rossi', 'Netto', 'Rossi Premio', 'Pignoramento Banca Tale', 'IRPEF Mario'])
     assert.deepEqual(riconosci(t).map(v => v.id), [], t);
+});
+test('nessuna voce resta senza perché', () => {
+  assert.deepEqual(Object.keys(PERCHE).sort(), VOCI.map(v => v.id).sort());
+  for (const [id, p] of Object.entries(PERCHE)) { assert.ok(CHI[p.chi], id); assert.ok(p.perche && p.controlla, id); if (p.chi === 'contratto') assert.ok(p.cerca, id + ': che capitolo cerco?'); }
+  for (const c of Object.values(CONTRATTI)) for (const id of Object.keys(c.articoli || {})) assert.ok(PER_ID[id], id);
 });
 test('trattenute non lette: si dicono, non diventano «altre»', () => {
   const x = ogniCento({ campi: { totComp: 3000, totTratt: 1000, netto: 2000 }, voci: [] });

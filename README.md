@@ -6,7 +6,9 @@ Apri il PDF della busta paga e la pagina ti dice:
 
 - **dove vanno i soldi**: ogni 100 € che guadagni, quanti restano a te e quanti vanno a pensione, tasse e altro;
 - **se i conti tornano**: somme, netto, contributi, IRPEF e detrazioni. Se qualcosa non torna, trovi la domanda già scritta per l'ufficio paghe;
-- **cosa vuol dire ogni riga**, con parole semplici.
+- **cosa vuol dire ogni riga**: cos'è, perché c'è, chi l'ha deciso e a che punto del contratto collettivo sta scritto.
+
+Pensata per chi è al primo lavoro: non dà niente per scontato.
 
 > **Stato: prototipo.** Provato solo su cedolini inventati, due dei quali imitano i moduli Zucchetti e JOB. Sui cedolini veri l'impaginazione può non essere riconosciuta: in quel caso si scrivono i numeri a mano.
 

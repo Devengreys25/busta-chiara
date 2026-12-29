@@ -1,5 +1,6 @@
 // Dal PDF ai numeri. Entra testo con la sua posizione, esce SOLO: id di voci note, importi, mese e anno.
 // Nessuna stringa del documento lascia questo file: lo prova prove/censura.test.js.
+import { CONTRATTI } from './contratti.js';
 import { CAMPI, MESI, MINORI, norma, riconosci } from './voci.js';
 
 const IMPORTO = /^-?(?:\d{1,3}(?:\.\d{3})+|\d{1,6}),\d{2,5}-?$/;
@@ -56,7 +57,7 @@ export function leggi(pezzi) {
 
 function leggiCon(pezzi, tolleranza) {
   const righe = inRighe(pezzi, tolleranza);
-  const esito = { mese: null, anno: null, voci: [], campi: {} };
+  const esito = { mese: null, anno: null, ccnl: null, voci: [], campi: {} };
   const campi = {}, annuale = {};
   let colonne = null, pagina = 0, pezziUsati = 0;
   for (const r of righe) if (annuale[r.pag] === undefined && r.celle.some(c => ANNUALE.test(norma(c.t)))) annuale[r.pag] = r.y + 8;
@@ -68,6 +69,8 @@ function leggiCon(pezzi, tolleranza) {
       const m = norma(c.t).match(new RegExp(`^(?:(?:mese|periodo)(?: di)?(?: paga| retribuzione)? )?(${MESI.join('|')}) (20\\d\\d)$`));
       if (m) { esito.mese = MESI.indexOf(m[1]) + 1; esito.anno = +m[2]; pezziUsati++; }
     }
+    // il codice del contratto: esce solo se è uno di quelli che conosciamo, ed è una parola intera
+    if (!esito.ccnl) for (const c of r.celle) for (const p of c.t.split(/[^A-Za-z0-9]+/)) if (Object.hasOwn(CONTRATTI, p)) esito.ccnl ??= p;
     // caselle: il numero è subito a destra, oppure subito sotto e prima della casella accanto
     let casella = false, chiude = false;
     r.celle.forEach((c, j) => {

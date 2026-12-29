@@ -7,6 +7,7 @@ Da `src/lettura.js` escono solo:
 - l'**id** di una voce scritta in `src/voci.js` (mai il testo del cedolino);
 - **numeri** scritti come importi, nelle colonne o nelle caselle giuste;
 - **mese e anno**;
+- il **codice del contratto**, solo se è fra quelli in `src/contratti.js`;
 - **conteggi** di quanto è rimasto fuori.
 
 L'etichetta deve corrispondere **per intero**. «Premio» passa, «Premio al sig. Rossi» no.

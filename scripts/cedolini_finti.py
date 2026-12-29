@@ -62,7 +62,7 @@ def testata(c, d, chi, y=800):
     riga(c, y - 22, [(40, chi["via"], 0), (300, "CEDOLINO INVENTATO PER LE PROVE", 0)])
     riga(c, y - 36, [(40, "Codice dipendente", 0), (140, "COGNOME E NOME", 0), (400, "Codice Fiscale", 0)])
     riga(c, y - 46, [(40, chi["matricola"], 0), (140, chi["cognome"] + " " + chi["nome"], 0), (400, chi["cf"], 0)])
-    riga(c, y - 58, [(40, "01-01-1980", 0), (140, "Livello 4", 0), (300, "Tel. 333 0000000", 0)])
+    riga(c, y - 58, [(40, "01-01-1980", 0), (140, "Livello 4 - Cod. CNEL C011", 0), (300, "Tel. 333 0000000", 0)])
 
 def pagina_z(c, d, chi):
     """Imita la disposizione dei moduli Zucchetti: tutto nel corpo, tasse comprese; importi figurativi fra parentesi; totali dell'anno in fondo."""
@@ -137,7 +137,7 @@ def pagina(nome, d, chi, forma):
     riga(c, y, [(40, chi["via"], 0), (300, f"Matricola {chi['matricola']}", 0), (430, f"{MESI[d['mese']-1]} {d['anno']}", 0)]); y -= 14
     # trappola: il cognome sta da solo, proprio dove potrebbe sembrare un'etichetta, con un numero accanto
     riga(c, y, [(40, chi["cognome"], 0), (140, chi["nome"], 0), (300, chi["cf"], 0), (430, "Nato il 01/01/1980", 0)]); y -= 14
-    riga(c, y, [(40, "Tel. 333 0000000", 0), (300, "Livello 4 - CCNL Commercio", 0)]); y -= 26
+    riga(c, y, [(40, "Tel. 333 0000000", 0), (300, "Livello 4 - CCNL H011", 0)]); y -= 26
     # A: colonne larghe; B: competenze prima delle trattenute e codici voce; C: senza colonna base
     X = {"A": dict(desc=40, qta=280, base=340, aliq=400, tratt=480, comp=555),
          "B": dict(desc=80, qta=300, base=360, aliq=410, comp=480, tratt=555),

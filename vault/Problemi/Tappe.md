@@ -1,14 +1,19 @@
 # Le prossime tappe
 
-1. **Cedolini veri.** Provarla ognuno sul proprio e annotare i programmi paghe che non si leggono. Prima di tutto il resto.
-2. **Fonti ufficiali** per i punti aperti in [Regole 2026](../Regole/2026.md).
-3. **Regole 2027**: [come si fa](../Guide/Aggiungere-un-anno.md).
-4. **Più mesi insieme**: ferie che non tornano, voci sparite, conguaglio di dicembre.
-5. **Contratto Commercio**: minimi per livello, scatti, maggiorazioni.
-6. Trattamento integrativo e TFR.
-7. Foto del cedolino, con lettura dentro il telefono.
+L'ordine viene da quello che un giovane vuole capire quando arriva la busta paga.
 
-## Prima di renderla pubblica
+1. ~~**Cosa vuol dire ogni riga, e dove sta scritto nel CCNL**~~ (0.3)
+2. **Perché il netto è cambiato**: due cedolini a confronto, voce per voce.
+3. **Mi pagano il giusto?** Minimo per livello, apprendistato, ore in più. Si comincia dal Commercio.
+4. **Quanto prenderò davvero**: da un'offerta in lordo al netto al mese.
+5. **Cosa sto accumulando**: ferie, permessi, TFR.
+
+## Intanto, sempre
+- Cedolini veri: ognuno prova il suo e manda solo il rapporto di lettura.
+- Fonti ufficiali per i punti aperti in [Regole 2026](../Regole/2026.md) e [Contratti](../Regole/Contratti.md).
+- [Regole 2027](../Guide/Aggiungere-un-anno.md), a gennaio.
+
+## Prima di farla conoscere
 - [ ] Letta da un consulente del lavoro.
-- [ ] Provata da persone che non sanno niente di paghe.
+- [ ] Provata da cinque persone al primo lavoro.
 - [ ] Verificato che il nome «Busta Chiara» sia libero.

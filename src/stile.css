@@ -56,3 +56,6 @@ canvas{width:100%;height:auto;border:1px solid var(--riga);border-radius:.6rem;d
 [role=alert]{background:var(--chiedi-f);padding:1rem;border-radius:.8rem}
 @media(min-width:36rem){.azioni.due{grid-template-columns:1fr 1fr}main{padding-top:2rem}}
 pre{white-space:pre-wrap;font:inherit;font-size:.95rem;color:var(--tenue);border:1px solid var(--riga);border-radius:.6rem;padding:.8rem;margin:.8rem 0}
+dl{margin:0 0 .9rem 1.2rem}dt{font-weight:700;font-size:.95rem;color:var(--blu);margin-top:.6rem}dd{margin:.1rem 0 0}
+label.campo{display:grid;gap:.3rem;margin:.9rem 0;font-weight:600}label.campo select{font-weight:400}
+.nota{background:var(--foglio);border:1px solid var(--riga);border-radius:.8rem;padding:.4rem 1rem;margin:1rem 0}

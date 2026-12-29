@@ -3,10 +3,12 @@ import { pezziDaPdf } from './pdf.js';
 import { leggi } from './lettura.js';
 import { controlla, euro, giroContabile, ogniCento } from './controlli.js';
 import { CAMPI, MESI, PER_ID, VOCI } from './voci.js';
+import { ARCHIVIO_CNEL, CONTRATTI, SITUAZIONI, diArticoli } from './contratti.js';
+import { CHI, PAROLE, PERCHE } from './perche.js';
 import { disegnaCopia, testoCopia, GRUPPI } from './copia.js';
 
 const app = document.getElementById('app');
-let s = null, origine = '';
+let s = null, origine = '', situazione = '';
 
 // Costruisce elementi con textContent: niente HTML montato a mano.
 function el(tag, prop = {}, ...figli) {
@@ -30,7 +32,7 @@ function inizio(errore) {
   mostra(
     el('div', { className: 'marca' }, 'Busta Chiara'),
     el('h1', {}, 'Cosa è successo ai tuoi soldi questo mese?'),
-    el('p', { className: 'frase' }, 'Apri il PDF del cedolino. Ti dico dove vanno i soldi, spiego ogni riga e controllo se i conti tornano.'),
+    el('p', { className: 'frase' }, 'Apri il PDF della busta paga. Ti spiego ogni riga come farebbe un amico che ci capisce: cos\'è, perché c\'è, chi l\'ha deciso e dove sta scritto.'),
     errore && el('p', { role: 'alert' }, errore),
     el('div', { className: 'azioni' },
       el('label', { className: 'scegli primo' }, 'Scegli il PDF del cedolino', file),
@@ -60,7 +62,7 @@ async function apri(dati, da) {
 }
 
 function aMano() {
-  s = { mese: null, anno: 2026, voci: [], campi: {}, coperti: null }; origine = 'mano';
+  s = { ccnl: null, mese: null, anno: 2026, voci: [], campi: {}, coperti: null }; origine = 'mano';
   mostra(testata(), el('h1', {}, 'Scrivi quello che trovi'), el('p', { className: 'tenue' }, 'Bastano i primi tre numeri. Con gli altri controllo anche contributi e tasse.'), modulo(), piede());
   scrollTo(0, 0);
 }
@@ -102,17 +104,20 @@ function risultato() {
   mostra(testata(),
     origine === 'esempio' && el('p', { className: 'tenue' }, 'Questo è un esempio: persona, azienda e numeri sono inventati.'),
     el('h1', {}, Number.isFinite(netto) ? `${quando} ti arrivano ${euro(netto)}` : `${quando} non trovo il netto`),
-    cento && el('p', { className: 'frase' }, `Ne hai guadagnati ${euro(tot)}. ${Number.isFinite(netto) ? `La differenza è di ${euro(Math.max(0, tot - netto))}: ecco dove va.` : ''}`),
+    cento && el('p', { className: 'frase' }, `Ne hai guadagnati ${euro(tot)}. ${Number.isFinite(netto) ? `Gli altri ${euro(Math.max(0, tot - netto))} non sono spariti: ecco chi li ha presi.` : ''}`),
     ignote > 0 && origine !== 'mano' && el('p', { role: 'alert' }, `Ho letto solo una parte del cedolino: non so dirti cosa sono ${euro(ignote)} di trattenute. Il netto e i totali restano validi. In fondo trovi un rapporto da copiare, senza dati tuoi, per aiutarci a leggere questo modulo.`),
     cento && [el('h2', {}, 'Ogni 100 € che guadagni'), pallini(cento),
       el('ul', { className: 'legenda' }, cento.filter(p => p.euro > 0).map(p => el('li', {}, el('i', { className: p.id }), el('span', {}, GRUPPI[p.id].nome), el('b', {}, `${p.su100} €`), el('small', {}, `${euro(p.euro)} questo mese. ${GRUPPI[p.id].spiega}`))))],
+    contratto(),
+    s.voci.length && origine !== 'mano' ? [el('h2', {}, 'Riga per riga, senza dare niente per scontato'), el('p', { className: 'tenue' }, 'Tocca una riga: ti dico cos\'è, perché c\'è e dove controllare.'),
+      s.voci.map(rigaVoce)] : null,
     el('h2', {}, 'I conti tornano?'),
     el('p', {}, [ok.length && n(ok.length, 'controllo torna', 'controlli tornano'), chiedi.length && n(chiedi.length, 'cosa da chiedere', 'cose da chiedere'), boh.length && `${boh.length} che da qui non posso verificare`].filter(Boolean).join(', ') + '.'),
     chiedi.map(x => el('div', { className: 'chiedi' }, el('h3', {}, 'Da chiedere: ' + x.titolo.charAt(0).toLowerCase() + x.titolo.slice(1)), el('p', {}, x.testo),
       el('blockquote', {}, x.domanda), el('button', { onclick: e => copiaTesto(x.domanda, e.currentTarget) }, 'Copia la domanda per l\'ufficio paghe'), fonte(x))),
     [...ok, ...boh].map(x => el('details', {}, el('summary', {}, el('span', {}, x.titolo), el('span', { className: 'stato ' + x.stato }, x.stato === 'ok' ? 'Torna' : 'Non verificabile')), el('p', {}, x.testo), fonte(x))),
-    s.voci.length && origine !== 'mano' ? [el('h2', {}, 'Il cedolino, riga per riga'), el('p', { className: 'tenue' }, 'Tocca una riga per sapere cos\'è.'),
-      s.voci.map(rigaVoce)] : null,
+    el('h2', {}, 'Le parole che tutti danno per scontate'),
+    PAROLE.map(([p, t]) => el('details', {}, el('summary', {}, el('span', {}, p)), el('p', {}, t))),
     el('h2', {}, 'I numeri che ho letto'),
     el('p', { className: 'tenue' }, 'Confrontali con il foglio. Se uno è sbagliato, correggilo.'),
     el('details', {}, el('summary', {}, el('span', {}, 'Correggi i numeri')), el('div', {}, modulo())),
@@ -123,13 +128,40 @@ function risultato() {
 const fonte = x => x.fonte && el('p', { className: 'tenue' }, 'Regola: ', x.fonte.url ? el('a', { href: x.fonte.url, target: '_blank', rel: 'noopener noreferrer' }, x.fonte.nome) : x.fonte.nome);
 const pallini = cento => el('div', { className: 'cento', role: 'img', ariaLabel: cento.map(p => `${GRUPPI[p.id].nome}: ${p.su100} euro su 100`).join(', ') }, cento.flatMap(p => Array.from({ length: p.su100 }, () => el('i', { className: p.id }))));
 
+// Ridisegna la pagina senza perdere il punto in cui si era, né le righe aperte.
+function aggiorna() {
+  const y = scrollY, aperte = [...document.querySelectorAll('details')].map(d => d.open);
+  risultato();
+  document.querySelectorAll('details').forEach((d, i) => { d.open = !!aperte[i]; });
+  scrollTo(0, y);
+}
+
+function contratto() {
+  const c = CONTRATTI[s.ccnl], sit = SITUAZIONI[situazione], art = c?.situazioni?.[situazione];
+  return [el('h2', {}, 'Il tuo contratto'),
+    el('p', {}, c ? `Le regole del tuo lavoro stanno nel CCNL ${c.nome}, codice ${s.ccnl}. ${c.articoli ? 'In ogni riga ti dico a che articolo guardare.' : 'Gli articoli precisi di questo contratto non li ho ancora: in ogni riga ti dico quale capitolo cercare.'}`
+      : 'CCNL vuol dire contratto collettivo nazionale: il regolamento del tuo settore, che decide paga minima, ferie e straordinari. Dal 1° maggio 2026 il suo codice deve stare sul cedolino, tipo H011. Qui non l\'ho trovato: se lo conosci, sceglilo.'),
+    el('label', { className: 'campo' }, 'Contratto', el('select', { onchange: e => { s.ccnl = e.target.value || null; aggiorna(); } }, el('option', { value: '' }, 'Non lo so, o non è in elenco'), Object.entries(CONTRATTI).map(([k, x]) => el('option', { value: k, selected: k === s.ccnl }, `${x.nome}, ${k}`)))),
+    el('label', { className: 'campo' }, 'La tua situazione', el('select', { onchange: e => { situazione = e.target.value; aggiorna(); } }, el('option', { value: '' }, 'Scegli, se una di queste è la tua'), Object.entries(SITUAZIONI).map(([k, x]) => el('option', { value: k, selected: k === situazione }, x.nome)))),
+    sit && el('div', { className: 'nota' }, sit.testo.map(t => el('p', {}, t)), art && el('p', {}, el('b', {}, 'Nel tuo CCNL: '), `${diArticoli(art)}.`)),
+    el('p', { className: 'tenue' }, 'Il testo completo dei contratti è gratis nell\'', el('a', { href: ARCHIVIO_CNEL, target: '_blank', rel: 'noopener noreferrer' }, 'archivio del CNEL'), '.')];
+}
+
+function spiegazione(voce) {
+  const p = PERCHE[voce.id], c = CONTRATTI[s.ccnl], art = c?.articoli?.[voce.id];
+  const r = (t, d) => d && [el('dt', {}, t), el('dd', {}, d)];
+  return el('dl', {}, r('Cos\'è', voce.spiega), r('Perché c\'è', p.perche), r('Chi l\'ha deciso', CHI[p.chi]),
+    r('Dove sta scritto', art ? `CCNL ${c.nome}, ${diArticoli(art)}.` : p.cerca ? `Nel tuo CCNL cerca il capitolo «${p.cerca}».` : null),
+    r('Cosa puoi controllare', p.controlla));
+}
+
 function rigaVoce(v) {
   const voce = PER_ID[v.id], lato = v.tratt ? 'tratt' : 'comp', imp = v.tratt || v.comp;
   const cifra = el('b', { className: lato === 'comp' ? 'piu' : '' }, (lato === 'comp' ? (imp < 0 ? '−' : '+') : (imp < 0 ? '+' : '−')) + euro(Math.abs(imp)));
-  if (voce) return el('details', {}, el('summary', {}, el('span', {}, voce.nome), cifra), el('p', {}, voce.spiega), voce.delicata && el('p', { className: 'tenue' }, 'È una cosa personale: nella copia da condividere non compare.'));
+  if (voce) return el('details', {}, el('summary', {}, el('span', {}, voce.nome), cifra), spiegazione(voce), voce.delicata && el('p', { className: 'tenue' }, 'È una cosa personale: nella copia da condividere non compare.'));
   return el('details', {}, el('summary', {}, el('span', {}, 'Voce che non conosco'), cifra), el('div', {},
     el('p', {}, 'Il testo è rimasto coperto. Cercala sul tuo cedolino da questo importo e, se vuoi, dimmi cos\'è.'),
-    el('select', { ariaLabel: 'Che voce è?', onchange: e => { v.id = e.target.value || null; const y = scrollY; risultato(); scrollTo(0, y); } }, el('option', { value: '' }, 'Scegli…'), VOCI.filter(x => x.lato === lato).map(x => el('option', { value: x.id }, x.nome)))));
+    el('select', { ariaLabel: 'Che voce è?', onchange: e => { v.id = e.target.value || null; aggiorna(); } }, el('option', { value: '' }, 'Scegli…'), VOCI.filter(x => x.lato === lato).map(x => el('option', { value: x.id }, x.nome)))));
 }
 
 function copertura() {
@@ -145,7 +177,7 @@ function copertura() {
 function rapporto() {
   const v = s.voci, c = s.campi, t = lato => v.reduce((n, x) => n + x[lato], 0);
   const torna = (lato, k) => c[k] === undefined ? 'totale non trovato' : Math.abs(t(lato) - c[k]) <= 0.05 ? 'torna' : 'non torna';
-  return ['Busta Chiara 0.2', `Righe lette: ${v.length}, capite: ${v.filter(x => x.id).length}`, `Mese trovato: ${s.mese ? 'sì' : 'no'}`,
+  return ['Busta Chiara 0.3', `Contratto: ${s.ccnl || 'codice non trovato'}`, `Righe lette: ${v.length}, capite: ${v.filter(x => x.id).length}`, `Mese trovato: ${s.mese ? 'sì' : 'no'}`,
     `Somma guadagnato: ${torna('comp', 'totComp')}`, `Somma trattenute: ${torna('tratt', 'totTratt')}`,
     `Caselle non trovate: ${CAMPI.filter(k => c[k.id] === undefined).map(k => k.nome).join(', ') || 'nessuna'}`].join('\n');
 }

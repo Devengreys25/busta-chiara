@@ -17,6 +17,6 @@ PDF → pdf.js        pezzi di testo con posizione
 | Condividere | `src/copia.js` |
 
 ## L'ordine della pagina
-1. Quanto ti arriva. 2. Dove va il resto, su 100 €. 3. I conti tornano? Prima le cose da chiedere. 4. Riga per riga. 5. I numeri letti, da correggere. 6. Cosa è rimasto coperto. 7. La copia.
+1. Quanto ti arriva. 2. Dove va il resto, su 100 €. 3. Il contratto e la tua situazione. 4. Riga per riga. 5. I conti tornano? 6. Le parole difficili. 7. I numeri letti, da correggere. 8. Cosa è rimasto coperto. 9. La copia.
 
 Chi si ferma alla prima schermata deve avere già capito l'essenziale.

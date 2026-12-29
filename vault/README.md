@@ -1,6 +1,6 @@
 # Busta Chiara: il quaderno di chi ci lavora
 
-**L'obiettivo:** un lavoratore apre il suo cedolino e capisce cosa è successo ai suoi soldi. Senza conoscere le paghe e senza dare i suoi dati a nessuno.
+**L'obiettivo:** un giovane al primo lavoro, ma anche chiunque altro, apre il suo cedolino e capisce cosa è successo ai suoi soldi. Senza conoscere le paghe e senza dare i suoi dati a nessuno.
 
 Si legge su GitHub oppure con [Obsidian](https://obsidian.md): *Apri cartella come vault* e scegli `vault`.
 
@@ -17,6 +17,7 @@ Si legge su GitHub oppure con [Obsidian](https://obsidian.md): *Apri cartella co
 
 ## Le regole fiscali
 - [2026](Regole/2026.md)
+- [I contratti collettivi](Regole/Contratti.md)
 
 ## Guide pratiche
 - [Aggiungere una voce di paga](Guide/Aggiungere-una-voce.md)

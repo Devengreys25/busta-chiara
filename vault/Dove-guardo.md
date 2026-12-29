@@ -2,7 +2,9 @@
 
 | Voglio cambiare… | Guarda |
 |---|---|
-| La spiegazione di una voce | `src/voci.js` |
+| Cos'è una voce | `src/voci.js` |
+| Perché c'è, chi l'ha deciso, cosa controllare | `src/perche.js`, con [il tono giusto](Decisioni/Il-tono.md) |
+| Gli articoli del CCNL | `src/contratti.js` e [Contratti](Regole/Contratti.md) |
 | Una voce che non viene riconosciuta | [Aggiungere una voce](Guide/Aggiungere-una-voce.md) |
 | Aliquote, soglie, detrazioni | `src/regole.js`, insieme a [2026](Regole/2026.md) |
 | Quando un controllo dice «da chiedere» | `src/controlli.js` e [I controlli](Come-funziona/Controlli.md) |
