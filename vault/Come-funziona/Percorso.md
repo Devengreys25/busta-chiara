@@ -16,7 +16,10 @@ PDF → pdf.js        pezzi di testo con posizione
 | Mostrare | `src/app.js` |
 | Condividere | `src/copia.js` |
 
-## L'ordine della pagina
-1. Quanto ti arriva. 2. Dove va il resto, su 100 €. 3. Il contratto e la tua situazione. 4. Riga per riga. 5. I conti tornano? 6. Le parole difficili. 7. I numeri letti, da correggere. 8. Cosa è rimasto coperto. 9. La copia.
+## Le quattro viste
+- **Riassunto**: quanto arriva, i cento quadratini, cosa fare dopo, ferie, copia da condividere, cosa non è stato tenuto.
+- **Righe**: guadagnato e tolto, voce per voce, più le parole difficili.
+- **Controlli**: prima le cose da chiedere, poi quello che torna, poi quello che non si può sapere, poi i numeri da correggere.
+- **Contratto**: il CCNL, la situazione della persona, il simulatore.
 
-Chi si ferma alla prima schermata deve avere già capito l'essenziale.
+Il tasto Indietro torna all'inizio senza chiudere la pagina. Chi si ferma alla prima schermata deve avere già capito l'essenziale.

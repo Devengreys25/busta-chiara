@@ -2,6 +2,7 @@
 
 - [Una lista dei permessi, non una lista di cose da nascondere](Lista-dei-permessi.md)
 - [Tutto nel browser, niente AI online](Tutto-nel-browser.md)
+- [L'aspetto: cento quadratini](L-aspetto.md)
 - [Il tono: un amico che ci capisce](Il-tono.md)
 - [Una domanda, mai un'accusa](Una-domanda-non-un-accusa.md)
 - [Cosa esiste già, e perché farne un altro](Cosa-esiste-gia.md)

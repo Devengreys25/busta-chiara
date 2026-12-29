@@ -1,6 +1,6 @@
 {
   "name": "busta-chiara",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "private": true,
   "description": "Il tuo cedolino spiegato e controllato, senza farlo uscire dal telefono",
   "license": "MIT",
@@ -9,5 +9,9 @@
     "build": "node scripts/costruisci.mjs",
     "test": "node --test prove/*.test.js"
   },
-  "devDependencies": { "esbuild": "0.28.2", "pdfjs-dist": "6.5.438" }
+  "devDependencies": {
+    "@fontsource-variable/gabarito": "6.0.0",
+    "esbuild": "0.28.2",
+    "pdfjs-dist": "6.5.438"
+  }
 }

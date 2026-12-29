@@ -14,7 +14,8 @@
 | Le domande per l'ufficio paghe | `src/controlli.js`, il campo `domanda` |
 | Come si trovano colonne e totali | `src/lettura.js` e [La lettura](Come-funziona/Lettura.md) |
 | L'immagine da condividere | `src/copia.js` |
-| Le schermate e i testi | `src/app.js`, i colori in `src/stile.css` |
+| Le schermate e i testi | `src/app.js`, i mattoni comuni in `src/pezzi.js` |
+| Colori, spazi e carattere | `src/stile.css` e [l'aspetto](Decisioni/L-aspetto.md) |
 | Il blocco delle connessioni | `scripts/costruisci.mjs` |
 | Un cedolino di prova | `scripts/cedolini_finti.py` |
 

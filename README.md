@@ -47,4 +47,4 @@ Il quaderno è in [vault/](vault/README.md): si legge qui o con Obsidian (*Apri 
 
 È un aiuto per capire, non una consulenza. Per una verifica vera ci sono i consulenti del lavoro, i CAF e i sindacati.
 
-Scritto in gran parte con l'AI. Licenza [MIT](LICENSE). Usa [pdf.js](https://github.com/mozilla/pdf.js) di Mozilla, [Apache 2.0](docs/LICENZA-pdfjs.txt).
+Scritto in gran parte con l'AI. Licenza [MIT](LICENSE). Carattere [Gabarito](https://github.com/naipefoundry/gabarito), [OFL 1.1](docs/LICENZA-gabarito.txt). Usa [pdf.js](https://github.com/mozilla/pdf.js) di Mozilla, [Apache 2.0](docs/LICENZA-pdfjs.txt).
