@@ -19,7 +19,9 @@ export function controlla(s) {
   // --- i conti del foglio
   const conti = (id, titolo, campo, lato, nome) => {
     if (!ha(campo) || !voci.length) return manca(id, titolo, `il ${nome} o l'elenco delle voci`);
+    if (s.dedotti?.includes(campo)) return di(id, titolo, 'boh', `Il ${nome} non è scritto dove lo cerco: l'ho ricavato dalle righe, quindi qui non c'è niente da confrontare.`);
     const t = c2(somma(voci, v => v[lato]));
+    if (!t && c[campo] > 1) return di(id, titolo, 'boh', `Il ${nome} è ${euro(c[campo])}, ma le singole righe non le ho lette: non posso risommarle.`);
     if (vicino(t, c[campo], 0.05)) di(id, titolo, 'ok', `Sommando le righe una per una viene ${euro(t)}, come scritto sul cedolino.`);
     else di(id, titolo, 'chiedi', `Le righe sommate danno ${euro(t)}, ma il cedolino scrive ${euro(c[campo])}. Prima controlla che io abbia letto tutte le righe.`,
       { domanda: `Il ${nome} del mio cedolino è ${euro(c[campo])}, ma sommando le singole voci ottengo ${euro(t)}. Da cosa dipende la differenza?` });
@@ -29,7 +31,8 @@ export function controlla(s) {
   if (!ha('totComp', 'totTratt', 'netto')) manca('netto', 'Il netto', 'i tre totali');
   else {
     const n = c2(c.totComp - c.totTratt);
-    if (vicino(n, c.netto, 1)) di('netto', 'Il netto', 'ok', `${euro(c.totComp)} meno ${euro(c.totTratt)} fa ${euro(n)}${vicino(n, c.netto, .005) ? '' : ': la differenza di pochi centesimi è l\'arrotondamento'}.`);
+    if (s.dedotti?.length) di('netto', 'Il netto', 'boh', 'Uno dei tre totali l\'ho ricavato dagli altri due: guarda che il netto sia uguale a quello del tuo foglio.');
+    else if (vicino(n, c.netto, 1)) di('netto', 'Il netto', 'ok', `${euro(c.totComp)} meno ${euro(c.totTratt)} fa ${euro(n)}${vicino(n, c.netto, .005) ? '' : ': la differenza di pochi centesimi è l\'arrotondamento'}.`);
     else di('netto', 'Il netto', 'chiedi', `Guadagnato meno tolto fa ${euro(n)}, ma il netto scritto è ${euro(c.netto)}.`,
       { domanda: `Competenze meno trattenute fa ${euro(n)}, ma il netto in busta è ${euro(c.netto)}. Mi spiegate la differenza?` });
   }

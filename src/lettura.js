@@ -1,7 +1,7 @@
 // Dal PDF ai numeri. Entra testo con la sua posizione, esce SOLO: id di voci note, importi, mese e anno.
 // Nessuna stringa del documento lascia questo file: lo prova prove/censura.test.js.
 import { AGENZIE, CONTRATTI } from './contratti.js';
-import { CAMPI, MESI, MINORI, RATEI, norma, riconosci } from './voci.js';
+import { CAMPI, MESI, MINORI, RATEI, campoLargo, canone, norma, riconosci, riconosciLargo } from './voci.js';
 
 const IMPORTO = /^-?(?:\d{1,3}(?:\.\d{3})+|\d{1,6}),\d{2,5}-?$/;
 const pulisci = t => t.replace(/[€%\s]/g, '').replace(/^\*+/, '');
@@ -38,10 +38,10 @@ export function inRighe(pezzi, tolleranza = 3) {
 }
 
 const COLONNE = [
-  ['comp', /^(?:competenze|spettanze)$/], ['tratt', /^(?:trattenute|ritenute)$/],
-  ['base', /^(?:base|imponibil[ei]|dato base|importo base|importo unitario|(?:anno )?impon rata)$/], ['aliq', /^(?:aliquot[ae]|aliq|perc|percentuale)$/],
-  ['qta', /^(?:quantita|qta|q ta|ore|ore gg|ore giorni|giorni|riferimento)$/], ['importo', /^importo$/], ['niente', /^(?:unita(?: di)?(?: misura)?|u m|totale contributi|figurativ[ei]|importi figurati)$/],
-  ['desc', /^(?:(?:voce )?descrizione(?: voce| contributo)?|voce|voci|voci variabili(?: del mese)?|contributo|codice)$/],
+  ['comp', /^(?:importo |importi )?(?:competenze|spettanze|accrediti|avere|a credito|dare al dipendente)(?: lorde| del mese| in euro| euro| spettanti)?$/], ['tratt', /^(?:importo |importi )?(?:trattenute|ritenute|addebiti|a debito|trattenute e ritenute|ritenute e trattenute)(?: del mese| in euro| euro| operate)?$/],
+  ['base', /^(?:base|imponibil[ei]|dato base|importo base|importo unitario|(?:anno )?impon rata|valore unit(?:ario)?|paga oraria|tariffa|valore|imp unitario|prezzo)$/], ['aliq', /^(?:aliquot[ae]|aliq|perc|percentuale|aliquota applicata|perc le)$/],
+  ['qta', /^(?:quantita|qta|q ta|ore|ore gg|ore giorni|giorni|riferimento|rif|n ore|num|ore o giorni|numero)$/], ['importo', /^importo$/], ['niente', /^(?:unita(?: di)?(?: misura)?|u m|totale contributi|figurativ[ei]|importi figurati)$/],
+  ['desc', /^(?:(?:voce )?descrizione(?: voce| contributo)?|voce|voci|voci variabili(?: del mese)?|contributo|codice|causale|elementi|codice voce|descrizione (?:dei )?codici|dettaglio)$/],
 ];
 // Titoli di altri riquadri: lì la tabella delle voci è finita.
 const FINE_TABELLA = /^(?:causale(?: presenze(?: assenze)?)?|presenze|conguaglio|progressivi|ratei|t f r|tfr|comunicazioni|assegno nucleo familiare|retribuzione utile t ?f ?r)$/;
@@ -67,7 +67,15 @@ const senzaCodice = t => t.replace(/^[*\s]+/, '').replace(/^[A-Z]{0,3}\d{3,6} +(
 const titolo = t => { const n = norma(t); return /^(?:[a-z] ){4,}[a-z]$/.test(n) ? n.replace(/ /g, '') : n; };
 const senzaTratti = c => { const m = c.t.match(/-{4,}\s*(\S.*)$/); return m ? { ...c, t: m[1], x0: c.x1 - (c.x1 - c.x0) * m[1].length / c.t.length } : c; };
 
+// «1,234.56»: alcuni programmi stranieri scambiano punto e virgola. Si girano solo se nel foglio non c'è un solo importo all'italiana.
+const STRANIERO = /^-?(?:\d{1,3}(?:,\d{3})+|\d{1,6})\.\d{2}-?$/;
+function allItaliana(pezzi) {
+  const parole = pezzi.flatMap(p => p.t.split(/\s+/));
+  if (parole.some(eImporto) || parole.filter(t => STRANIERO.test(pulisci(t))).length < 4) return pezzi;
+  return pezzi.map(p => ({ ...p, t: p.t.replace(/\S+/g, t => STRANIERO.test(pulisci(t)) ? t.replace(/[.,]/g, x => x === '.' ? ',' : '.') : t) }));
+}
 export function leggi(pezzi) {
+  pezzi = allItaliana(pezzi);
   const voto = s => {
     const t = lato => s.voci.reduce((n, v) => n + v[lato], 0), torna = (a, b) => b !== undefined && Math.abs(a - b) <= 0.05 ? 1 : 0;
     return 1000 * (torna(t('comp'), s.campi.totComp) + torna(t('tratt'), s.campi.totTratt)) + s.voci.filter(v => v.id).length;
@@ -77,8 +85,8 @@ export function leggi(pezzi) {
 
 function leggiCon(pezzi, tolleranza) {
   const righe = inRighe(pezzi, tolleranza);
-  const esito = { mese: null, anno: null, ccnl: null, agenzia: false, livello: null, qualifica: null, finora: null, mensile: null, giornaliera: null, oraria: null, scritto: null, aParte: null, ratei: [], ore: false, voci: [], fuori: [], campi: {} };
-  const campi = {}, annuale = {}, livelli = [], lavori = new Set();
+  const esito = { mese: null, anno: null, ccnl: null, agenzia: false, livello: null, qualifica: null, finora: null, mensile: null, giornaliera: null, oraria: null, scritto: null, aParte: null, ratei: [], ore: false, voci: [], fuori: [], dedotti: [], campi: {} };
+  const candidati = { totComp: [], totTratt: [], netto: [] }, campi = {}, annuale = {}, livelli = [], lavori = new Set();
   let colonne = null, pagina = 0, pezziUsati = 0;
   for (const r of righe) if (annuale[r.pag] === undefined && r.celle.some(c => ANNUALE.test(norma(c.t)))) annuale[r.pag] = r.y + 8;
 
@@ -86,13 +94,14 @@ function leggiCon(pezzi, tolleranza) {
     if (r.pag !== pagina) { colonne = null; pagina = r.pag; }
     // mese e anno
     if (!esito.mese) for (const c of r.celle) {
-      const m = norma(c.t).match(new RegExp(`^(?:(?:mese|periodo)(?: di)?(?: paga| retribuzione)? )?(${MESI.join('|')}) (20\\d\\d)$`));
+      const m = norma(c.t).match(new RegExp(`^(?:(?:mese|periodo|rata|cedolino|competenza|mensilita|busta|retribuzione|stipendio|paga)(?: (?:di|del|paga|retribuzione|riferimento|competenza|retributivo|retribuito|mese|e|anno))* )?(${MESI.join('|')}) (20\\d\\d)$`));
       if (m) { esito.mese = MESI.indexOf(m[1]) + 1; esito.anno = +m[2]; pezziUsati++; }
     }
     if (!esito.mese) r.celle.forEach((c, j) => { // in due caselle: «Ottobre» «2026»
       const m = MESI.indexOf(norma(c.t)), a = r.celle[j + 1]?.t.trim();
       if (m >= 0 && /^20\d\d$/.test(a || '')) { esito.mese = m + 1; esito.anno = +a; pezziUsati += 2; }
     });
+    if (!esito.mese) meseInCifre(righe, i, esito);
     // il codice del contratto: esce solo se è uno di quelli che conosciamo, ed è una parola intera.
     // Chi lavora tramite agenzia ne ha due: per la paga conta quello dell'azienda utilizzatrice.
     const utilizzatrice = r.celle.some(c => /utilizzatrice/i.test(c.t));
@@ -117,7 +126,8 @@ function leggiCon(pezzi, tolleranza) {
     // caselle: il numero è subito a destra, oppure subito sotto e prima della casella accanto
     let casella = false, chiude = false;
     r.celle.forEach((c, j) => {
-      const campo = [...CAMPI, ...MINORI].find(k => k.re.test(norma(senzaCodice(c.t))));
+      const campo = [...CAMPI, ...MINORI].find(k => k.re.test(norma(senzaCodice(c.t)))) || largo(c.t, !!colonne);
+      if (campo && (TOTALI.includes(campo.id) || campo.id === 'soloNetto')) candidati[campo.id === 'soloNetto' ? 'netto' : campo.id].push(...vicini(righe, i, j));
       if (!campo || (!TOTALI.includes(campo.id) && r.y <= (annuale[r.pag] ?? -Infinity))) return;
       casella = true;
       const destra = r.celle[j + 1];
@@ -139,7 +149,7 @@ function leggiCon(pezzi, tolleranza) {
     // il titolo di un riquadro sta su una riga senza importi: «TFR» può anche essere un pezzo di una voce
     if (!r.celle.some(c => eImporto(c.t)) && r.celle.some(c => FINE_TABELLA.test(norma(c.t)))) chiude = true;
     // intestazione: la tabella delle voci, oppure il riquadro dei contributi che alcuni programmi tengono a parte
-    const testa = r.celle.map(senzaTratti).map(c => ({ ...c, col: COLONNE.find(([, re]) => re.test(titolo(c.t)))?.[0] })).filter(c => c.col);
+    const testa = spezzaTitoli(r.celle).map(senzaTratti).map(c => ({ ...c, col: COLONNE.find(([, re]) => re.test(titolo(c.t)))?.[0] })).filter(c => c.col);
     const ci = k => testa.some(c => c.col === k);
     if (ci('comp') && ci('tratt')) {
       colonne = [testa.map(c => c.col === 'importo' ? { ...c, col: 'niente' } : c)];
@@ -161,21 +171,31 @@ function leggiCon(pezzi, tolleranza) {
       const da = n ? col[0].x0 - 6 : -Infinity, a = colonne[n + 1] ? colonne[n + 1][0].x0 - 6 : Infinity;
       const v = unaRiga(r.celle.filter(c => c.x0 >= da && c.x0 < a), col);
       if (v && col.enne) v.conta = r.celle.some(c => c.t === '*' && Math.abs(c.x0 + c.x1 - col.enne.x0 - col.enne.x1) < 10);
-      if (v) { esito.voci.push(v); pezziUsati += v.id ? 2 : 1; }
+      // «Totale  436,14  2.000,50» sotto le due colonne
+      if (v?.sub && v.comp > 0 && v.tratt > 0) { candidati.totComp.unshift(v.comp); candidati.totTratt.unshift(v.tratt); campi.totComp ??= v.comp; campi.totTratt ??= v.tratt; return; }
+      if (v) { v.pag = r.pag; esito.voci.push(v); pezziUsati += v.id ? 2 : 1; }
     });
   });
   if (esito.voci.some(v => v.conta)) {
     // scritte sulla busta ma fuori dal netto: buoni pasto, TFR al fondo. Si mostrano a parte, solo se riconosciute
-    esito.fuori = esito.voci.filter(v => v.conta === false && v.id && v.comp > 0).map(({ conta, ...v }) => v);
+    esito.fuori = esito.voci.filter(v => v.conta === false && v.id && v.comp > 0).map(v => ({ ...v }));
     esito.voci = esito.voci.filter(v => v.conta !== false);
   }
-  for (const v of esito.voci) delete v.conta;
-  completa(esito, campi);
+  completa(esito, campi, candidati, righe);
+  for (const v of [...esito.voci, ...esito.fuori]) { delete v.conta; delete v.pag; delete v.sub; }
   esito.livello = livelloNoto(esito.ccnl, livelli); esito.qualifica = lavori.size === 1 ? [...lavori][0] : null;
   esito.coperti = contaCoperti(righe, pezziUsati);
   return esito;
 }
 
+// «Periodo 10/2026», «dal 01/10/2026 al 31/10/2026»: vale solo accanto a una parola che dice che è il mese di paga
+function meseInCifre(righe, i, esito) {
+  const r = righe[i], qui = r.celle.map(c => c.t).join(' '), sopra = righe[i - 1]?.pag === r.pag && righe[i - 1].y - r.y < 16 ? righe[i - 1].celle.map(c => c.t).join(' ') : '';
+  if (!/\b(?:mese|periodo|rata|competenza|mensilit)/i.test(qui + ' ' + sopra)) return;
+  const giorni = [...qui.matchAll(/\b\d{1,2}[/.-](\d{1,2})[/.-](20\d\d)\b/g)], corto = qui.match(/(?:^|[^\d/.-])(0?[1-9]|1[0-2])\s?[/-]\s?(20\d\d)\b/);
+  const m = giorni.length === 2 && giorni[0][1] === giorni[1][1] && giorni[0][2] === giorni[1][2] ? giorni[0] : giorni.length ? null : corto;
+  if (m && +m[1] >= 1 && +m[1] <= 12) { esito.mese = +m[1]; esito.anno = +m[2]; }
+}
 // «RETRIBUZIONE MENSILE» in un riquadro, accanto a quella oraria o giornaliera: è la paga intera, qualunque sia il mese
 function pagaMensile(righe, i) {
   const r = righe[i], c = r.celle.find(x => norma(x.t) === 'retribuzione mensile');
@@ -244,7 +264,9 @@ function unaRiga(celle, colonne) {
     // fra parentesi = importo figurativo: scritto per informazione, non entra nei totali
     if (/^\($/.test(celle[j - 1]?.t) || /^\)$/.test(celle[j + 1]?.t)) return;
     const dist = h => Math.min(Math.abs(h.x1 - c.x1), Math.abs((h.x0 + h.x1 - c.x0 - c.x1) / 2));
-    const { col } = colonne.filter(h => h.col !== 'desc').sort((a, b) => dist(a) - dist(b))[0];
+    const vicina = colonne.filter(h => h.col !== 'desc').sort((a, b) => dist(a) - dist(b))[0], { col } = vicina;
+    // troppo lontano da ogni titolo: è una colonna che non ha nome, per esempio le ore
+    if (['comp', 'tratt'].includes(col) && dist(vicina) > 60) return;
     if (['comp', 'tratt', 'base', 'aliq'].includes(col)) riga[col] = numero(c.t);
     else if (col === 'qta') riga[c.t.includes('%') ? 'aliq' : aGiorni ? 'giorni' : 'ore'] = numero(c.t);
   });
@@ -256,12 +278,35 @@ function unaRiga(celle, colonne) {
   // Accanto alla voce può esserci altro testo (una nota, una spiegazione): si toglie da sinistra, una cella intera alla volta.
   // Resta la regola: ciò che rimane deve corrispondere per intero, ed esce solo l'id.
   for (let k = 0; k < desc.length && !riga.id; k++) riga.id = riconosci(senzaCodice(desc.slice(k).join(' '))).find(x => x.lato === lato)?.id ?? null;
+  const intera = senzaCodice(desc.join(' '));
+  // secondo tentativo, con le parole chiave: serve per le abbreviazioni che non abbiamo mai visto
+  riga.id ??= riconosciLargo(intera, lato);
+  if (/^totale\b/.test(canone(intera))) riga.sub = true;
   return riga;
 }
 
-function completa(esito, campi) {
+function completa(esito, campi, candidati, righe) {
   const c = esito.campi, tot = lato => esito.voci.reduce((s, v) => s + v[lato], 0);
   for (const k of CAMPI) if (campi[k.id] !== undefined) c[k.id] = campi[k.id];
+  if (c.netto === undefined && campi.soloNetto !== undefined && campi.stelle) c.netto = campi.soloNetto;
+  // Tasse e assegni scritti solo in un riquadro: diventano righe, ma soltanto se così il totale torna.
+  const aggiungi = (id, lato, n, totale) => {
+    if (n && totale !== undefined && !esito.voci.some(v => v.id === id) && Math.abs(tot(lato) + n - totale) <= 0.05) esito.voci.push({ id, comp: 0, tratt: 0, [lato]: n });
+  };  const riquadri = () => {
+  // IRPEF e imposta ridotta insieme: due righe, solo se la somma scritta e il totale lo confermano
+  const p = campi.aParte, due = p && c.irpefNetta !== undefined && Math.abs(c.irpefNetta + p.tassa - campi.irpefSost) <= 0.02 && Math.abs(tot('tratt') + campi.irpefSost - c.totTratt) <= 0.05;
+  if (due && !esito.voci.some(v => ['irpef', 'sostitutiva'].includes(v.id))) {
+    esito.aParte = p.base; esito.voci.push({ id: 'irpef', comp: 0, tratt: c.irpefNetta }, { id: 'sostitutiva', comp: 0, tratt: p.tassa });
+  }
+  // contributi e IRPEF scritti solo nei riquadri in fondo: insieme fanno il totale
+  if (c.irpefNetta && campi.ctrTot && c.totTratt !== undefined && !esito.voci.some(v => ['irpef', 'ivs'].includes(v.id)) && Math.abs(tot('tratt') + c.irpefNetta + campi.ctrTot - c.totTratt) <= 0.05)
+    esito.voci.push({ id: 'ivs', comp: 0, tratt: campi.ctrTot, ...(c.impPrev ? { base: c.impPrev } : {}) }, { id: 'irpef', comp: 0, tratt: c.irpefNetta });
+  aggiungi('ivs', 'tratt', campi.ctrTot, c.totTratt);
+  aggiungi('irpef', 'tratt', c.irpefNetta, c.totTratt);
+  };
+  riquadri(); quadra(esito, candidati, righe, campi);
+  if (!esito.voci.some(v => v.comp)) senzaTitoli(esito, campi, righe);
+  riquadri();
   // l'imponibile del mese a volte sta solo sulla riga dei contributi
   const ivs = esito.voci.find(v => v.id === 'ivs');
   if (c.impPrev === undefined && ivs?.base) c.impPrev = ivs.base;
@@ -270,18 +315,70 @@ function completa(esito, campi) {
   esito.finora = campi.finora ?? null;
   // «Netto» da solo può essere un cognome: vale se ha gli asterischi davanti o se è il totale giusto
   if (c.netto === undefined && campi.soloNetto !== undefined && (campi.stelle || Math.abs(c.totComp - c.totTratt - campi.soloNetto) <= 1)) c.netto = campi.soloNetto;
-  // Tasse e assegni scritti solo in un riquadro: diventano righe, ma soltanto se così il totale torna.
-  const aggiungi = (id, lato, n, totale) => {
-    if (n && totale !== undefined && !esito.voci.some(v => v.id === id) && Math.abs(tot(lato) + n - totale) <= 0.05) esito.voci.push({ id, comp: 0, tratt: 0, [lato]: n });
-  };
-  // IRPEF e imposta ridotta insieme: due righe, solo se la somma scritta e il totale lo confermano
-  const p = campi.aParte, due = p && c.irpefNetta !== undefined && Math.abs(c.irpefNetta + p.tassa - campi.irpefSost) <= 0.02 && Math.abs(tot('tratt') + campi.irpefSost - c.totTratt) <= 0.05;
-  if (due && !esito.voci.some(v => ['irpef', 'sostitutiva'].includes(v.id))) {
-    esito.aParte = p.base; esito.voci.push({ id: 'irpef', comp: 0, tratt: c.irpefNetta }, { id: 'sostitutiva', comp: 0, tratt: p.tassa });
-  }
-  aggiungi('irpef', 'tratt', c.irpefNetta, c.totTratt);
+
   aggiungi('anf', 'comp', campi.anf, c.totComp);
   if (c.irpefNetta === undefined) { const x = esito.voci.find(v => v.id === 'irpef'); if (x) c.irpefNetta = x.tratt; }
+}
+
+// Dentro la tabella «Ritenute previdenziali» o «Imposta netta» sono righe, non caselle.
+function largo(t, inTabella) { const k = eImporto(t) ? null : campoLargo(senzaCodice(t)); return k && inTabella && ['ctrTot', 'irpefNetta'].includes(k.id) ? null : k; }
+// Tutti gli importi vicini a un'etichetta: a destra, sotto e sopra. Quale è giusto lo decidono i conti.
+function vicini(righe, i, j) {
+  const r = righe[i], c = r.celle[j], out = r.celle.slice(j + 1).filter(d => eImporto(d.t) && d.x0 - c.x1 < 300).map(d => numero(d.t));
+  for (let k = i + 1; k < righe.length && righe[k].pag === r.pag && r.y - righe[k].y < 32; k++) out.push(...righe[k].celle.filter(d => eImporto(d.t) && d.x1 > c.x0 - 40 && d.x0 < c.x1 + 60).map(d => numero(d.t)));
+  for (let k = i - 1; k >= 0 && righe[k].pag === r.pag && righe[k].y - r.y < 24; k--) out.push(...righe[k].celle.filter(d => eImporto(d.t) && d.x1 > c.x0 - 20 && d.x0 < c.x1 + 40).map(d => numero(d.t)));
+  return out.slice(0, 12);
+}
+// I tre numeri che contano devono tornare: guadagnato meno tolto fa netto. Se non tornano si provano gli altri vicini alle etichette;
+// se manca un'etichetta si ricava il numero dalle righe. Quello che è ricavato, e non letto, si segna in `dedotti`.
+function quadra(esito, candidati, righe, campi) {
+  const c = esito.campi, c2 = n => Math.round(n * 100) / 100, somma = l => c2(esito.voci.reduce((s, v) => s + v[l], 0)), torna = (a, b, t = 0.05) => Math.abs(a - b) <= t;
+  const buoni = () => [c.totComp, c.totTratt, c.netto].every(Number.isFinite) && torna(c.totComp - c.totTratt, c.netto, 1);
+  // se righe e totali vanno d'accordo, un netto che non torna è una cosa da chiedere: non si cerca un altro numero che faccia comodo
+  const fisso = { C: c.totComp > 0 && torna(somma('comp'), c.totComp), T: c.totTratt > 0 && torna(somma('tratt'), c.totTratt) };
+  if (!buoni() && !(fisso.C && fisso.T)) {
+    const pool = { ...candidati, ...(fisso.C ? { totComp: [c.totComp] } : {}), ...(fisso.T ? { totTratt: [c.totTratt] } : {}), netto: [...candidati.netto, ...(campi.soloNetto !== undefined ? [campi.soloNetto] : [])] };
+    let meglio = null;
+    for (const [a, C] of pool.totComp.entries()) for (const [b, T] of pool.totTratt.entries()) for (const [d, N] of pool.netto.entries())
+      if (C > 0 && T >= 0 && N > 0 && C >= N && (T > 0 || C === N) && torna(C - T, N, 1) && (!meglio || a + b + d < meglio.voto)) meglio = { voto: a + b + d, C, T, N };
+    if (meglio) Object.assign(c, { totComp: meglio.C, totTratt: meglio.T, netto: meglio.N });
+  }
+  // la stessa busta stampata in due copie, o i subtotali contati insieme alle righe: si tiene la parte che torna
+  const prova = f => { const v = esito.voci.filter(f), t = l => c2(v.reduce((s, x) => s + x[l], 0)); return v.length > 0 && v.length < esito.voci.length && torna(t('comp'), c.totComp) && torna(t('tratt'), c.totTratt) ? v : null; };
+  if (Number.isFinite(c.totComp) && Number.isFinite(c.totTratt) && !(torna(somma('comp'), c.totComp) && torna(somma('tratt'), c.totTratt))) {
+    const v = prova(x => !x.sub) || [...new Set(esito.voci.map(x => x.pag))].map(p => prova(x => x.pag === p) || prova(x => x.pag === p && !x.sub)).find(Boolean); if (v) esito.voci = v;
+  }
+  if (buoni()) return;
+  const importi = righe.flatMap(r => r.celle).filter(x => eImporto(x.t)).map(x => numero(x.t)), C = somma('comp'), T = somma('tratt');
+  const metti = (id, n) => { c[id] = c2(n); esito.dedotti.push(id); };
+  const nettoLetto = [c.netto, campi.soloNetto, ...candidati.netto].find(n => n > 0 && C > 0 && torna(C - T, n, 1));
+  if (C > 0 && T > 0 && (nettoLetto || (c.netto === undefined && !candidati.netto.length))) { // le righe da sole danno il netto scritto
+    const n = nettoLetto ?? importi.find(x => x > 0 && torna(C - T, x, 1) && !torna(x, C));
+    if (n) { c.netto = n; if (!torna(c.totComp ?? NaN, C)) metti('totComp', C); if (!torna(c.totTratt ?? NaN, T)) metti('totTratt', T); return; }
+  }
+  if (c.totComp > 0 && c.totTratt >= 0 && c.netto === undefined) { const x = importi.find(n => torna(c.totComp - c.totTratt, n, 1) && n !== c.totComp); if (x) c.netto = x; else metti('netto', c.totComp - c.totTratt); return; }
+  if (c.totComp > 0 && c.netto > 0 && c.totTratt === undefined && c.totComp >= c.netto) { metti('totTratt', c.totComp - c.netto); return; }
+  if (c.netto > 0 && c.totTratt > 0 && c.totComp === undefined) metti('totComp', c.netto + c.totTratt);
+}
+// La tabella non ha titoli che conosciamo: le colonne si trovano dagli importi allineati a destra, e valgono solo se le somme fanno i totali scritti.
+function senzaTitoli(esito, campi, righe) {
+  const c = esito.campi, c2 = n => Math.round(n * 100) / 100; if (!(c.totComp > 0)) return;
+  const utili = righe.filter(r => r.celle.length > 1 && !eImporto(r.celle[0].t) && r.celle.some(x => /[a-z]{3}/i.test(x.t)) && r.celle.some(x => eImporto(x.t)) && !r.celle.some(x => largo(x.t, true) || CAMPI.some(k => k.id !== 'irpefNetta' && k.re.test(norma(x.t)))));
+  const gruppi = [];
+  for (const r of utili) for (const x of r.celle.filter(x => eImporto(x.t))) { let g = gruppi.find(g => Math.abs(g.x1 - x.x1) < 5); if (!g) gruppi.push(g = { x1: x.x1, x0: x.x0, r: [] }); g.x0 = Math.min(g.x0, x.x0); g.r.push([r, numero(x.t)]); }
+  const somma = g => c2(g.r.reduce((s, [, n]) => s + n, 0)), box = c2((campi.ctrTot || 0) + (c.irpefNetta || 0));
+  const A = gruppi.find(g => Math.abs(somma(g) - c.totComp) <= 0.05); if (!A) return;
+  const B = gruppi.find(g => g !== A && [0, box, campi.ctrTot || 0, c.irpefNetta || 0].some(x => Math.abs(somma(g) + x - c.totTratt) <= 0.05));
+  const colonne = gruppi.map(g => ({ x0: g.x0, x1: g.x1, col: g === A ? 'comp' : g === B ? 'tratt' : 'niente' }));
+  const nuove = utili.map(r => unaRiga(r.celle, colonne)).filter(Boolean);
+  if (Math.abs(nuove.reduce((s, v) => s + v.comp, 0) - c.totComp) <= 0.05) esito.voci = [...nuove, ...esito.voci.filter(v => v.tratt && !nuove.some(n => n.id === v.id))];
+}
+// «TRATTENUTE COMPETENZE» scritto come un pezzo solo: si divide, in proporzione alle lettere
+function spezzaTitoli(celle) {
+  return celle.flatMap(c => {
+    const n = norma(c.t); if (!/(?:competenze|spettanze|accrediti|a credito)/.test(n) || !/(?:trattenute|ritenute|addebiti|a debito)/.test(n) || /totale|tot /.test(n)) return [c];
+    const w = (c.x1 - c.x0) / c.t.length; return [...c.t.matchAll(/\s{2,}\S/.test(c.t.trim()) ? /\S+(?: \S+)*/g : /\S+/g)].map(m => ({ t: m[0], x0: c.x0 + m.index * w, x1: c.x0 + (m.index + m[0].length) * w }));
+  });
 }
 
 // Quante cose sono rimaste fuori, per dirlo alla persona. Solo conteggi.

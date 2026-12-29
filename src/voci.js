@@ -39,6 +39,7 @@ export const VOCI = [
   v('ivs', 'tratt', 'contributi', 'Contributi per la pensione', 'La tua parte di contributi INPS. L\'azienda ne versa altri, più alti, che non escono dalla tua paga.', '(?:contribut[oi]|ctr|c to|rit(?:enuta)?) (?:ivs|inps|fap|previdenziali?)(?: dipendente| c dip)?|ivs|inps|inps (?:fpld )?ivs(?: c dip)?|inps fpld(?: c dip)?'),
   v('ivs1', 'tratt', 'contributi', 'Contributo aggiuntivo 1%', 'Un 1% in più per la pensione, solo sulla parte di paga mensile più alta.', '(?:contributo|ctr) (?:ivs )?(?:aggiuntivo|agg)(?: ivs)?(?: 1)?|ivs aggiuntivo(?: 1)?'),
   v('ammortizzatori', 'tratt', 'contributi', 'Fondo cassa integrazione', 'La tua quota per il fondo che paga chi resta senza lavoro per un periodo.', '(?:contribut[oi]|ctr) (?:cigs|fis|cig|fondo integrazione salariale|fsba)|(?:contributo )?fondo integr(?:azione)? salariale(?: fis)?|cigs|fis|fsba|fsbs(?: somministr(?:azione)?)?(?: t[id])?(?: c dip)?'),
+  v('pubblici', 'tratt', 'contributi', 'Contributi del lavoro pubblico', 'Piccole quote obbligatorie di chi lavora nel pubblico, per il fondo credito e la buonuscita.', '(?:ritenuta |contributo |ctr )?(?:fondo credito|opera (?:di )?previdenza(?: tfs)?|enam|inadel)'),
   v('irpef', 'tratt', 'irpef', 'IRPEF', 'La tassa sul reddito. È già il risultato finale: tassa piena meno le detrazioni.', '(?:ritenut[ae]|trattenut[ae]|imposta)(?: fiscal[ei])?(?: netta)?(?: irpef)?|irpef(?: netta| mese| del mese)?|irpef netta(?: mese)?'),
   v('irpefaltre', 'tratt', 'irpef', 'IRPEF su mensilità aggiuntive o arretrati', 'La tassa su tredicesima, quattordicesima o somme di anni passati.', 'irpef (?:su )?(?:13|14|tredicesima|quattordicesima|arretrati|tass(?:azione)? sep(?:arata)?|mens(?:ilita)? agg(?:iuntiv[ae])?)(?: ma| a)?'),
   v('sostitutiva', 'tratt', 'irpef', 'Imposta ridotta', 'Una tassa più bassa dell\'IRPEF, usata per esempio su premi e alcune maggiorazioni.', 'imp(?:osta)? sost(?:itutiva)?(?: premi| su premi| \\d{1,2})?'),
@@ -94,3 +95,60 @@ export const giaPassato = ({ mese, anno }, oggi = new Date()) => !!(mese && anno
 
 export const norma = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 export const riconosci = testo => { const n = norma(testo); return VOCI.filter(x => x.re.test(n)); };
+
+// ---- Il secondo tentativo, più largo ----
+// Ogni programma paghe abbrevia a modo suo. Qui le parole si riportano a una forma sola, poi bastano le parole chiave.
+const FORME = {
+  contributo: 'contr ctr contrib contribut contributi contribuzione', ritenuta: 'rit riten ritenute', trattenuta: 'tratt tratten trattenute', retribuzione: 'retr retrib retribuz retribuzioni', straordinario: 'str strao straord straordinari straordinarie straordinaria',
+  maggiorazione: 'magg maggior maggioraz maggiorazioni', indennita: 'ind inden indenn', addizionale: 'add addiz addizion addizionali addle', regionale: 'reg region regione', comunale: 'com comun comune', imponibile: 'impon imponib imponibili imple', imposta: 'imposte', detrazione: 'detr detraz detrazioni',
+  lavoro: 'lav lavor', dipendente: 'dip dipend dipendenti cdip', festivita: 'fest festiv festivo festiva festive festivi', notturno: 'nott notturna notturne notturni', permessi: 'perm permesso', malattia: 'mal malat', tredicesima: 'tredic 13ma 13a', quattordicesima: 'quattordic 14ma 14a', mensilita: 'mens mensil',
+  sindacale: 'sind sindac sindacali sindacato', previdenziale: 'prev previd previdenziali', fiscale: 'fisc fiscali', arrotondamento: 'arr arrot arroton arrotond arrotondam arrotondamenti', totale: 'tot total totali', rimborso: 'rimb rimbor rimborsi', conguaglio: 'cong conguagl conguagli', fondo: 'fdo', competenze: 'comp compet competenza', sanitaria: 'sanit sanitario sanitari', integrativa: 'integr integrat integrativo',
+  anticipo: 'antic anticipi', acconto: 'acc acconti', trasferta: 'trasf trasferte', assenza: 'assenze', spettanze: 'spett', ulteriore: 'ult ulter', sostitutiva: 'sost sostit sostitutivo', pensione: 'pens', previdenza: '', familiari: 'fam famil', aggiuntivo: 'agg aggiunt aggiuntiva aggiuntivi', inps: 'i.n.p.s', irpef: 'irpe', erariale: 'erar erariali', anzianita: 'anz anzian',
+};
+const RADICE = Object.fromEntries(Object.entries(FORME).flatMap(([k, x]) => x.split(' ').filter(Boolean).map(a => [a, k])));
+export const canone = t => norma(t).replace(/^imp (?=irpef|inps|soc|fisc|prev|contr|ivs|tass|inpdap)/, 'imponibile ').replace(/\bf do\b/g, 'fondo').replace(/\bimp le\b/g, 'imponibile').replace(/\badd l[ei]\b/g, 'addizionale').replace(/\bc (?:dip|dipendente|lavoratore|l)\b/g, 'dipendente').replace(/\bi r p e f\b/g, 'irpef').replace(/\bi n p s\b/g, 'inps').split(' ').map(p => RADICE[p] || p).join(' ');
+// Una riga passa solo se è fatta quasi tutta di parole da busta paga: così un nome in mezzo resta coperto.
+const MUTE = new Set('di del dei della delle da dal in a al alla allo per su con e ed il lo la i gli le un una c n nr num ore ora gg giorni hh h mese mensile anno annuo ac ap corrente precedente rata rate saldo euro eur no non nel sul tra fra art legge dl dlgs dm cc cod codice voce tipo vs ns azienda ditta datore feriale diurno ordinario ordinaria ordinarie ordinari varie vari altre altri altro altra'.split(' '));
+const EXTRA = 'emolumenti compenso compensi stipendio stipendi tabellare assegno assegni fisse fissa accessorie accessorio posizione risultato turno turni reperibilita disagio funzione mansione cassa concorso spese forfait forfettaria auto carburante km viaggio pie lista vitto alloggio diaria welfare fringe benefit benefici sociali sociale assistenziale assistenziali assicurativi inail ivs fap fpld ds inpdap cpdel tesoro ex enpals enasarco solidarieta residuale salariale integrazione cigs cig fis fsba mobilita aspi naspi complementare chiusura datoriale adesione iscritto quota quote cessione quinto prestito finanziamento finanziaria delega piccolo pignoramento alimenti mantenimento multa danni recupero trattamento credito debito cuneo bonus somma esente l207 decontribuzione esonero sgravio netta netto lorda lordo separata tassazione correnti arretrati arretrato periodi precedenti god godim godute goduti goduto goduta retribuite retribuiti retribuito residue ferie rol exfestivita ex festivita soppresse par banca flessibilita supplementari supplementare intervallo pasto pasti mensa ticket buoni buono elettronici restaurant premio premi produzione produttivita presenza obiettivo mbo una tantum gratifica natalizia superminimo assorbibile assorbibili minimo contrattuale paga base contingenza edr terzo elemento scatti periodici aumenti scatto infortunio carenza maternita paternita congedo parentale matrimoniale allattamento donazione sangue handicap assistenza nucleo familiare anf tfr tfs liquidazione anticipazione fondoest ebinter ebiter ente bilaterale enti bilaterali cgil cisl uil filcams fisascat uiltucs fiom fim uilm usb ugl cobas tessera iscrizione associativa sciopero aspettativa ritardi ingiustificata ingiustificate sospensione smart working agile telelavoro personam individuale trasferimento percorrenza chilometrico chilometrica'.split(' ');
+const VOCABOLARIO = new Set([...EXTRA, ...Object.keys(FORME), ...VOCI.flatMap(x => x.re.source.match(/[a-z]{4,}/g) || [])]);
+export function parolePaga(c) {
+  const p = c.split(' ').filter(x => /[a-z]{2}/.test(x) && !MUTE.has(x)), note = p.filter(x => VOCABOLARIO.has(x)).length;
+  return note > 0 && note >= 2 * (p.length - note);
+}
+// In ordine: vince la prima. Ogni regola: id, e le parole che devono esserci.
+const e = (...r) => c => r.every(x => x.test(c));
+const LARGHE = {
+  tratt: [
+    ['conguagliodebito', e(/conguaglio|\b730\b/, /irpef|fiscale|imposta|730|debito/)], ['addreg', e(/addizionale/, /regionale/)], ['addcom', e(/addizionale/, /comunale/)], ['sostitutiva', e(/imposta sostitutiva|ritenuta sostitutiva/)],
+    ['irpefaltre', e(/irpef|ritenuta fiscale|imposta|tassazione/, /tredicesima|quattordicesima|\b1[34]\b|arretrat|separata|precedenti/)], ['ivs1', e(/contributo|ivs|fap|ritenuta/, /aggiuntivo|\b1$/)], ['pubblici', e(/fondo credito|opera previdenza|tfs|enam|inadel/)],
+    ['ammortizzatori', e(/\bcigs?\b|\bfis\b|\bfsba\b|integraz\w* salarial|integrazione salariale|residuale|cassa integrazione/)], ['fondopensione', e(/fondo pensione|previdenza (?:complementare|integrativa)|previdenziale (?:complementare|integrativa)|\bfon ?te\b|cometa|fonchim|previmoda|priamo|perseo|espero|byblos|arco|alifond|laborfonds|solidarieta veneto/)],
+    ['sanitaria', e(/sanitaria|fondo ?est|metasalute|sanimoda|san arti|sanarti|\bfasi\b|\bfaschim\b|\bcadiprof\b|\bfasa\b/)], ['bilaterale', e(/bilateral|ebiter|ebinter|ebna|ebitemp/)], ['sindacato', e(/sindacale|\bcgil\b|\bcisl\b|\buil\b|\bugl\b|filcams|fisascat|uiltucs|\bfiom\b|\bfim\b|\builm\b|\busb\b|cobas/)],
+    ['pignoramento', e(/pignorament|alimenti|mantenimento/)], ['quinto', e(/cessione|quinto|prestito|finanziament|delega/)], ['mensatratt', e(/mensa|past[oi]|ticket/)], ['arrtratt', e(/arrotondamento/)], ['sciopero', e(/sciopero/)], ['assenze', e(/assenza|aspettativa|permessi|ritardi|sospensione/)], ['acconto', e(/acconto|anticipo|recupero/, /acconto|anticipo|retribuzione|stipendio/)],
+    ['irpef', e(/irpef|ritenuta (?:fiscale|erariale)|trattenuta (?:fiscale|erariale)|imposta netta/)], ['ivs', e(/contributo|inps|\bivs\b|inpdap|fpld|previdenziale|cpdel|ritenuta tesoro|\bfap\b|ritenuta sociali/)],
+  ],
+  comp: [
+    ['sommaesente', e(/somma (?:esente|integrativa)|\b207\b|cuneo/)], ['trattint', e(/trattamento integrativ/)], ['conguagliocredito', e(/conguaglio|\b730\b|rimborso|restituzione/, /irpef|fiscale|imposta|730|credito/)], ['anf', e(/nucleo familiare|\banf\b|assegni familiari/)],
+    ['tredicesima', e(/tredicesima|\b13\b|natalizia/)], ['quattordicesima', e(/quattordicesima|\b14\b/)], ['arrcomp', e(/arrotondamento/)], ['permessi104', e(/\b104\b|handicap/)], ['congedo', e(/maternita|paternita|congedo|allattamento/)], ['malattia', e(/malattia|infortunio|carenza/)],
+    ['tfrfondo', e(/\btfr\b/, /fondo|pensione|previdenza/)], ['mensa', e(/mensa|past[oi]|ticket/)], ['trasferta', e(/trasferta|rimborso|diaria|chilometric|pie di lista/)], ['straordinario', e(/straordinario|supplementar/)], ['maggiorazioni', e(/maggiorazione|notturno|domenical|turn[oi]\b/)], ['ferie', e(/ferie/)], ['permessi', e(/permessi|\brol\b|ex ?festivita|soppresse|banca ore/)], ['festivita', e(/festivita/)],
+    ['premio', e(/premi[o]?\b|produttivita|obiettiv|\bmbo\b|una tantum/)], ['scatti', e(/scatt[oi]|anzianita|aumenti periodici/)], ['superminimo', e(/superminimo|personam/)], ['contingenza', e(/contingenza/)], ['edr', e(/\bedr\b|terzo elemento/)], ['smart', e(/smart|agile|telelavoro/)], ['indennita', e(/indennita/)], ['assenzapagata', e(/assenza/)],
+    ['paga', e(/retribuzione|stipendio|paga|minimo|lavoro ordinari|ore lavorate|emolumenti|compenso/)],
+  ],
+};
+export function riconosciLargo(testo, lato) {
+  const c = canone(testo);
+  return parolePaga(c) ? LARGHE[lato].find(([, prova]) => prova(c))?.[0] ?? null : null;
+}
+// Le caselle con nomi meno comuni. Si guarda la forma ridotta, e deve corrispondere per intero.
+const LARGHI = [
+  ['totComp', 'totale (?:generale )?(?:competenze|spettanze|lordo|accrediti|emolumenti|retribuzione|retribuzione lorda|lordo competenze|a credito|avere)(?: lord[eo])?(?: (?:del )?mese)?|(?:retribuzione|lordo) (?:lord[ao] )?(?:totale|complessiv[ao])|totale lordo mensile|lordo (?:del )?mese'],
+  ['totTratt', 'totale (?:generale )?(?:trattenuta|ritenuta|addebiti|trattenuta e ritenuta|ritenuta e trattenuta|a debito|dare)(?: (?:del )?mese| operate)?'],
+  ['netto', '(?:totale |importo )?nett[oa] (?:(?:a|da|in|del|della|al|dipendente|pagare|pagato|busta|mese|mensile|corrisposto|spettante|spettanze|liquidato|erogato|percepito|accreditato|accreditare|bonifico|euro|eur|retribuzione|competenze|voi|lei|corrispondere) ?)+|(?:totale|importo|retribuzione) nett[oa]|totale da pagare|importo (?:del )?bonifico|netto pagato(?: euro)?'],
+  ['impPrev', 'imponibile (?:previdenziale|contributivo|contributo|inps|sociali|sociale|ivs|inpdap|fpld|pensionistico|cpdel|fap)(?: (?:mese|mensile|del mese|corrente|arrotondamento|arrotondato))?|totale imponibile (?:previdenziale|inps|contributivo)'],
+  ['impFisc', 'imponibile (?:fiscale|irpef|imposta|tassabile|tassazione ordinaria|irpef mese)(?: (?:mese|mensile|del mese|corrente|netto))?|reddito imponibile|totale imponibile (?:fiscale|irpef)'],
+  ['irpefLorda', '(?:totale )?(?:irpef|imposta|ritenuta fiscale|ritenuta) lord[ao](?: (?:mese|mensile|del mese))?'],
+  ['ultDetr', 'ulteriore detrazione(?: .{0,20})?|detrazione (?:aggiuntivo|l 207|legge 207|cuneo)(?: .{0,12})?'],
+  ['detrLav', 'detrazione (?:per )?(?:lavoro|lavoro dipendente|dipendente|art 13|lavoro dip|produzione reddito|redditi lavoro|redditi di lavoro dipendente|lavoro dipendente mese)'],
+  ['irpefNetta', '(?:totale )?(?:irpef|imposta|ritenuta fiscale) (?:nett[ao]|da trattenere|trattenuta|dovuta)(?: (?:mese|mensile|del mese))?'],
+  ['ctrTot', 'totale (?:contributo|ritenuta previdenziale|ritenuta sociali|contributo dipendente|contributo inps|ritenuta previdenziale dipendente|oneri contributivi(?: deducibili)?)|contributo (?:sociali|previdenziale|dipendente)(?: dipendente)?|ritenuta (?:sociali|previdenziale)'],
+].map(([id, f]) => ({ id, re: new RegExp(`^(?:${f})$`) }));
+export const campoLargo = testo => { const c = canone(testo); return LARGHI.find(k => k.re.test(c)) || null; };

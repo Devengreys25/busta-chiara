@@ -15,3 +15,14 @@ Fatte con `npm test` e `prove/pagina.py`.
 
 ## Da misurare
 Quanti cedolini veri si leggono. Senza raccoglierli: ognuno prova il suo e dice solo sì o no, il programma paghe e quante voci non riconosciute.
+
+## Impaginazioni mai viste, 29 dicembre 2026
+600 buste inventate con impaginazione a caso, stesso seme per le due versioni.
+
+| | 0.31 | 0.32 |
+|---|---|---|
+| I tre totali giusti | 6,5% | 100% |
+| Righe capite | 13,7% | 99% |
+| Imponibili, IRPEF lorda e detrazione | 15,7% | 100% |
+
+I moduli già conosciuti danno gli stessi numeri di prima. Il generatore l'abbiamo scritto noi, quindi sulle buste vere ci si aspetta meno.

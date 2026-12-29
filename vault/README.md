@@ -29,6 +29,7 @@ Si legge su GitHub oppure con [Obsidian](https://obsidian.md): *Apri cartella co
 - [I livelli](Regole/Livelli.md)
 - [Cosa c'è nei contratti](Regole/Clausole.md)
 - [Dove vanno tasse e contributi](Regole/Destinazioni.md)
+- [Prima di firmare, e la pizza per te](Regole/Primo-lavoro.md)
 
 ## Guide pratiche
 - [Aggiungere una voce di paga](Guide/Aggiungere-una-voce.md)
