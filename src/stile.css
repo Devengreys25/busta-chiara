@@ -72,6 +72,14 @@ button:active,.scegli:active{transform:translateY(1px)}
 .scena{position:relative}.scena svg{display:block;width:100%;height:auto}
 .targa{position:absolute;transform:translate(-50%,-50%);background:#3f1208;color:#fff6e3;border-radius:.7rem;min-height:2.75rem;padding:.25rem .6rem;font-size:.98rem;font-weight:600;white-space:nowrap}.targa b{font-weight:800;font-size:1.12rem}
 .targa[aria-pressed=true]{background:#ffd98a;color:#3a140c}.targa:active{transform:translate(-50%,-48%)}
+/* approfondimenti: un ciocco per le tasse, una scatola per la pensione */
+.porta:not(:empty){padding:.9rem}.campo-blu .porta .vai,.porta .vai{background:var(--su);color:#3a140c;padding:.8rem 1.1rem;font-size:1.1rem}
+.barre summary>span:first-child{display:block}.barre summary i{display:block;height:1.25rem;margin-top:.4rem;min-width:1.25rem;border-radius:.65rem}
+.barre summary{grid-template-columns:minmax(0,1fr) 5.2rem .5rem;padding:.6rem 0}.barre summary b{text-align:right}
+.ciocchi summary i{background:radial-gradient(circle at calc(100% - .62rem) 50%,#dc9a50 0 .16rem,#f0bd78 .17rem .34rem,#dc9a50 .35rem .42rem,#f0bd78 .43rem .54rem,transparent .55rem),linear-gradient(#8a5028,#6b3a1a)}
+.asporto summary i{min-width:3px;border-radius:.25rem;background:linear-gradient(#f3d9ab 0 28%,#dcb27a 28% 92%,#b98a50 92%);box-shadow:inset 0 0 0 1px rgb(120 70 20/.35)}
+.scatole33{--banco:#c4793f;padding:1rem .8rem .8rem}.scatole33 svg{display:block;width:100%;height:auto}
+.legenda33{display:flex;gap:1.4rem;font-weight:600}.legenda33 i{display:inline-block;width:1.1rem;height:1.1rem;border-radius:.25rem;background:#dcb27a;margin-right:.45rem;vertical-align:-.15rem}.legenda33 .loro{background:#8fae86}
 /* si tocca un oggetto e gli altri si fanno da parte */
 .cosa{transition:opacity .25s}.viva{cursor:pointer}.scelta .cosa:not(.questa){opacity:.28}
 .fumo{opacity:0;animation:fumo 3.6s infinite ease-out}.fumo.b,.scintilla.b{animation-delay:1.2s}.fumo.c,.scintilla.c{animation-delay:2.1s}@keyframes fumo{0%{opacity:0;transform:translateY(8px)}35%{opacity:.75}100%{opacity:0;transform:translateY(-14px)}}

@@ -44,20 +44,29 @@ export function menu(portate) {
 const DICE = {
   netto: k => `La pizza è tua: ${k} € su 100 arrivano sul conto.`,
   irpef: k => `${k} ${k === 1 ? 'ciocco' : 'ciocchi'} di legna: le tasse. Tengono acceso il forno di tutti, cioè ospedali, scuole e strade.`,
-  contributi: k => `${k} ${k === 1 ? 'pizza messa' : 'pizze messe'} da parte: i contributi. Le ritrovi con la pensione, oppure se ti ammali o resti senza lavoro.`,
+  contributi: k => `${k} ${k === 1 ? 'pizza d\'asporto messa' : 'pizze d\'asporto messe'} da parte: i contributi. Le ritrovi con la pensione, e l\'azienda ne aggiunge altre.`,
   addizionali: k => `${k} ${k === 1 ? 'lampione acceso' : 'lampioni accesi'} fuori dalla finestra: Regione e Comune, per i servizi di dove abiti.`,
   altre: k => `${k} ${k === 1 ? 'moneta' : 'monete'} nel barattolo: quote, rate, mensa e altro. Le trovi una per una in «Righe».`,
 };
 const POSTI = { irpef: [34, 14.5], addizionali: [82.5, 20.5], contributi: [82.5, 32], netto: [42, 93], altre: [84.5, 93] };
 
-function pizzetta(x, y, r, giro) {
-  const g = [n('circle', { cx: x, cy: y + r * 0.12, r, fill: '#8a5a2c' }), n('circle', { cx: x, cy: y, r, fill: '#e2a257' }), n('circle', { cx: x, cy: y, r: r * 0.77, fill: '#f8e6bd' })];
-  for (let i = 0; i < 4; i++) { const a = giro + i * 1.57, u = x + Math.cos(a) * r * 0.42, v = y + Math.sin(a) * r * 0.42; g.push(i === 3 ? o(u, v, r * 0.22, r * 0.12, '#43894c', { transform: `rotate(${giro * 57} ${u} ${v})` }) : [o(u, v, r * 0.17, r * 0.17, '#3b2430'), o(u, v, r * 0.07, r * 0.07, '#b9543c')]); }
-  return n('g', { class: 'pizzetta' }, g);
+// Una scatola da asporto vista di lato, con la fettina disegnata davanti. Quella in cima resta socchiusa.
+function scatola(x, y, w, h, aperta, col = ['#dcb27a', '#f3d9ab', '#b98a50']) {
+  const m = x + w / 2, k = Math.min(1, h / 11);
+  return n('g', { class: 'scatola' },
+    aperta && [o(m, y + 1, w * 0.43, 4.2, '#e2a257'), o(m, y + 0.2, w * 0.36, 3, '#f8e6bd'), [-0.22, -0.06, 0.1, 0.24].map((d, i) => o(m + w * d, y - 0.4 + (i % 2), 2.4, 1.2, i === 2 ? '#43894c' : '#3b2430')), q(x - 1, y - 7.5, w + 2, 5, col[1], 1.5, { transform: `rotate(-9 ${x} ${y})` }), q(x - 1, y - 4, w + 2, 1.6, col[2], 0.8, { transform: `rotate(-9 ${x} ${y})` })],
+    q(x, y, w, h, col[0], 1.8), q(x, y, w, h * 0.27, col[1], 1.5), q(x, y + h - 1.2, w, 1.2, col[2], 0.6),
+    p(`M${m - 6 * k} ${y + h * 0.4}H${m + 6 * k}L${m} ${y + h * 0.9}Z`, '#bd2f18'), o(m, y + h * 0.55, 1.1 * k, 1.1 * k, '#ffd98a'));
+}
+// 33 scatole: quante ne metti tu e quante gli altri.
+export function pilaScatole(tue, tutte) {
+  const col = 6, righe = Math.ceil(tutte / col), H = righe * 17 + 14;
+  return n('svg', { viewBox: `0 0 340 ${H}`, role: 'img', 'aria-label': `${tue} scatole tue su ${tutte}` }, q(0, H - 6, 340, 6, 'var(--banco)'),
+    Array.from({ length: tutte }, (_, i) => scatola(8 + (i % col) * 55, H - 6 - (Math.floor(i / col) + 1) * 17 + 1, 49, 16, false, i < tue ? undefined : ['#8fae86', '#c3d6b4', '#6c8d66'])));
 }
 
 // parti: [{ id, su100 }], già arrotondate a 100.
-export function cucina(parti, inizio) {
+export function cucina(parti, inizio, dettagli = {}) {
   const di = id => Math.max(0, Math.round(parti.find(x => x.id === id)?.su100 || 0));
   const tasse = di('irpef'), daParte = Math.min(16, di('contributi')), luci = Math.min(6, di('addizionali')), monete = Math.min(24, di('altre'));
   const f = 0.75 + Math.min(1, tasse / 25) * 0.5;   // più tasse, più fiamma
@@ -68,7 +77,7 @@ export function cucina(parti, inizio) {
   const arco = Array.from({ length: 11 }, (_, i) => { const a = Math.PI * (1 + i / 10), x = 124 + Math.cos(a) * 76, y = 160 + Math.sin(a) * 68; return q(x - 8, y - 11, 16, 22, i % 2 ? '#f6dcae' : '#eccb94', 3, { transform: `rotate(${(a * 180 / Math.PI + 90).toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)})` }); });
   const legna = [];
   for (let i = 0, fila = 0, posto = 0; i < Math.min(tasse, 45); i++) { const passo = tasse > 28 ? 14.5 : 18, r = passo / 2 - 0.6, quanti = Math.floor(172 / passo) - (fila % 2), x = 124 - (quanti - 1) * passo / 2 + posto * passo, y = 262 - r - fila * passo * 0.87; legna.push(o(x, y, r, r, '#7a4424'), o(x, y, r * 0.76, r * 0.76, '#f0bd78'), o(x, y, r * 0.44, r * 0.44, '#dc9a50'), o(x, y, r * 0.2, r * 0.2, '#f0bd78')); if (++posto === quanti) { posto = 0; fila++; } }
-  const col = daParte > 12 ? 4 : 3, ripiani = Math.max(3, Math.ceil(daParte / col)), alto = 108 / ripiani, largo = 84 / col, rp = Math.min(largo, alto) / 2 - 2.2;
+  const passo = Math.min(11.6, 97 / Math.max(1, daParte));
   const piastrelle = Array.from({ length: 19 }, (_, i) => q(i * 20 - 1, 0, 1.6, 266, 'var(--fuga)')).concat(Array.from({ length: 14 }, (_, i) => q(0, i * 20 - 6, 360, 1.6, 'var(--fuga)')));
   const cosa = (id, ...x) => { const g = n('g', { class: 'cosa ' + id }, x); if (di(id)) { g.classList.add('viva'); g.addEventListener('click', () => scegli(id)); } return g; };
   const tua = fette([{ id: 'netto', su100: 100 }])[0].forme.map(x => p(x.d, x.c));
@@ -87,10 +96,8 @@ export function cucina(parti, inizio) {
     cosa('addizionali', q(254, 8, 86, 72, '#fff0d0', 5), q(260, 14, 74, 60, 'url(#sera)', 2), !luci && [n('circle', { cx: 274, cy: 27, r: 6, fill: '#fff0d0' }), n('circle', { cx: 277, cy: 25, r: 5.4, fill: '#393a68' })],
       p('M260 74V56H270V48H284V60H296V52H308V44H322V57H334V74Z', '#241f45'), [[264, 60], [274, 53], [278, 59], [300, 57], [312, 49], [316, 55], [327, 62]].map(([x, y]) => q(x, y, 3, 3.6, '#ffd98a', 0.5)),
       Array.from({ length: luci }, (_, i) => { const x = 297 + (i - (luci - 1) / 2) * Math.min(24, 62 / luci); return [n('circle', { cx: x, cy: 31, r: 10, fill: '#ffe08a', opacity: 0.35, class: 'alone' }), q(x - 1.1, 33, 2.2, 41, '#120f28'), n('circle', { cx: x, cy: 31, r: 5, fill: '#fff3c4' })]; })),
-    // la vetrinetta: le pizze da parte
-    cosa('contributi', q(246, 128, 102, 138, '#8a4a26', 7), q(252, 144, 90, 116, '#ffe9bf', 3),
-      Array.from({ length: ripiani }, (_, i) => [q(252, 147 + (i + 1) * alto - 2, 90, 3, '#c98f55')]), Array.from({ length: daParte }, (_, i) => { const fila = ripiani - 1 - Math.floor(i / col); return pizzetta(255 + largo * (i % col + 0.5), 147 + (fila + 1) * alto - 2.5 - rp, rp, i * 1.3); }),
-      p('M258 144H280L252 190V152Z', '#fff', { opacity: 0.28 }), p('M296 144H304L252 232V218Z', '#fff', { opacity: 0.2 }), q(337, 194, 3.5, 18, '#5e2f15', 1.7)),
+    // le pizze d'asporto messe da parte
+    cosa('contributi', Array.from({ length: daParte }, (_, i) => scatola(258 + (i * 7 % 5) - 2, 266 - (i + 1) * passo, 82, passo - 0.5, i === daParte - 1))),
     // il banco, con la tua pizza
     q(0, 266, 360, 12, '#fff0d0'), q(0, 276, 360, 4, '#dcb987'), q(0, 280, 360, 144, 'var(--banco)'), [306, 338, 372, 404].map(y => q(0, y, 360, 1.6, 'rgba(60,20,8,.13)')),
     o(152, 344, 132, 50, 'rgba(60,20,8,.28)'),
@@ -99,7 +106,7 @@ export function cucina(parti, inizio) {
       [[112, 'a'], [150, 'b'], [186, 'c']].map(([x, k]) => tratto(`M${x} 300C${x - 9} 290 ${x + 9} 283 ${x} 272S${x + 7} 256 ${x} 247`, '#fff6e3', 4.5)).map((e, i) => { e.setAttribute('class', 'fumo ' + 'abc'[i]); return e; })),
     // il barattolo delle altre voci
     monete > 0 && cosa('altre', o(325, 366, 24, 6, 'rgba(60,20,8,.28)'), q(303, 312, 44, 53, '#fff6e3', 8, { opacity: 0.45 }), Array.from({ length: monete }, (_, i) => [o(313 + (i % 3) * 12, 360.5 - Math.floor(i / 3) * 5.2, 6, 2.9, '#a8701a'), o(313 + (i % 3) * 12, 359.2 - Math.floor(i / 3) * 5.2, 6, 2.9, '#f7cd5c')]), q(301, 306, 48, 9, '#bd2f18', 4), q(308, 319, 4, 26, '#fff', 2, { opacity: 0.6 })));
-  const nota = parla(inizio), tasti = [];
+  const nota = parla(inizio), tasti = [], porta = el('div', { className: 'porta' });
   let scelto = null;
   function scegli(id) {
     scelto = scelto === id ? null : id;
@@ -107,8 +114,9 @@ export function cucina(parti, inizio) {
     svg.classList.toggle('scelta', !!scelto);
     for (const g of svg.querySelectorAll('.cosa')) g.classList.toggle('questa', !!scelto && g.classList.contains(scelto));
     nota.di(scelto ? DICE[scelto](di(scelto)) : inizio);
+    porta.replaceChildren(...(dettagli[scelto] ? [el('button', { className: 'vai', onclick: dettagli[scelto][1] }, el('span', {}, dettagli[scelto][0]))] : []));
   }
   for (const x of parti) { const k = di(x.id); if (!k || !POSTI[x.id]) continue; const [l, t] = POSTI[x.id];
     const b = el('button', { type: 'button', className: 'targa', ariaPressed: 'false', style: `left:${l}%;top:${t}%`, onclick: () => scegli(x.id) }, x.id === 'addizionali' ? 'Comune' : GRUPPI[x.id].nome, ' ', el('b', {}, `${k} €`)); b.dataset.id = x.id; tasti.push(b); }
-  return el('figure', { className: 'sala cucina' }, el('div', { className: 'scena' }, svg, tasti), nota.nodo);
+  return el('figure', { className: 'sala cucina' }, el('div', { className: 'scena' }, svg, tasti), nota.nodo, porta);
 }

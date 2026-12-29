@@ -26,6 +26,7 @@ Si legge su GitHub oppure con [Obsidian](https://obsidian.md): *Apri cartella co
 - [2026](Regole/2026.md)
 - [I contratti collettivi](Regole/Contratti.md)
 - [Quanto prendono gli altri](Regole/Retribuzioni.md)
+- [Dove vanno tasse e contributi](Regole/Destinazioni.md)
 
 ## Guide pratiche
 - [Aggiungere una voce di paga](Guide/Aggiungere-una-voce.md)
