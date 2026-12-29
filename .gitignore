@@ -1,0 +1,5 @@
+node_modules/
+__pycache__/
+*.pyc
+prove/schermate/
+vault/.obsidian/workspace*.json

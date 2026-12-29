@@ -1,0 +1,148 @@
+import esempio from '../prove/cedolini/esempio.pdf';
+import { pezziDaPdf } from './pdf.js';
+import { leggi } from './lettura.js';
+import { controlla, euro, ogniCento } from './controlli.js';
+import { CAMPI, MESI, PER_ID, VOCI } from './voci.js';
+import { disegnaCopia, testoCopia, GRUPPI } from './copia.js';
+
+const app = document.getElementById('app');
+let s = null, origine = '';
+
+// Costruisce elementi con textContent: niente HTML montato a mano.
+function el(tag, prop = {}, ...figli) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(prop)) k.startsWith('on') ? e.addEventListener(k.slice(2), v) : k in e && k !== 'list' ? e[k] = v : e.setAttribute(k, v);
+  e.append(...figli.flat(Infinity).filter(f => f !== null && f !== undefined && f !== false));
+  return e;
+}
+const mostra = (...x) => { app.replaceChildren(...x.flat(Infinity).filter(Boolean)); };
+
+async function copiaTesto(testo, b) {
+  const prima = b.textContent;
+  try { await navigator.clipboard.writeText(testo); b.textContent = 'Copiato'; }
+  catch { b.textContent = 'Non riesco: tieni premuto sul testo per copiarlo'; }
+  setTimeout(() => { b.textContent = prima; }, 2500);
+}
+
+function inizio(errore) {
+  s = null;
+  const file = el('input', { type: 'file', accept: 'application/pdf,.pdf', onchange: async e => { const f = e.target.files[0]; if (f) apri(await f.arrayBuffer(), 'tuo'); } });
+  mostra(
+    el('div', { className: 'marca' }, 'Busta Chiara'),
+    el('h1', {}, 'Cosa è successo ai tuoi soldi questo mese?'),
+    el('p', { className: 'frase' }, 'Apri il PDF del cedolino. Ti dico dove vanno i soldi, spiego ogni riga e controllo se i conti tornano.'),
+    errore && el('p', { role: 'alert' }, errore),
+    el('div', { className: 'azioni' },
+      el('label', { className: 'scegli primo' }, 'Scegli il PDF del cedolino', file),
+      el('div', { className: 'azioni due', style: 'margin:0' },
+        el('button', { onclick: () => apri(esempio.slice().buffer, 'esempio') }, 'Guarda un esempio'),
+        el('button', { onclick: aMano }, 'Scrivo i numeri a mano'))),
+    el('div', { className: 'busta trama' }, el('div', {},
+      el('b', {}, 'Il cedolino non esce dal tuo telefono.'),
+      el('p', {}, 'La pagina ha le connessioni bloccate. Vuoi la prova? Attiva la modalità aereo e poi scegli il file: funziona lo stesso.'),
+      el('p', { style: 'margin-bottom:0' }, 'Tengo solo le voci di paga che conosco e i loro importi. Nome, codice fiscale, IBAN e azienda non vengono conservati.'))),
+    piede());
+}
+const piede = () => el('p', { className: 'piede tenue' }, 'Versione di prova, con le regole 2026 per i dipendenti privati. È un aiuto per capire, non sostituisce un consulente del lavoro, un CAF o un sindacato.');
+
+async function apri(dati, da) {
+  mostra(el('p', { className: 'frase', role: 'status' }, 'Leggo il cedolino…'));
+  try {
+    const pezzi = await pezziDaPdf(new Uint8Array(dati));
+    if (pezzi.length < 5) return inizio('Questo PDF è una foto o una scansione: non contiene testo e per ora non so leggerlo. Puoi scrivere i numeri a mano.');
+    s = leggi(pezzi);
+  } catch (e) {
+    return inizio(e?.name === 'PasswordException' ? 'Il PDF è protetto da password. Aprilo, salvane una copia senza password e riprova.' : 'Non riesco ad aprire questo file. Controlla che sia il PDF del cedolino, oppure scrivi i numeri a mano.');
+  }
+  origine = da;
+  if (!s.voci.length && !Object.keys(s.campi).length) return inizio('Ho aperto il PDF, ma non riconosco questa impaginazione. Puoi scrivere i numeri a mano: li trovi quasi tutti in fondo al cedolino.');
+  risultato(); scrollTo(0, 0);
+}
+
+function aMano() {
+  s = { mese: null, anno: 2026, voci: [], campi: {}, coperti: null }; origine = 'mano';
+  mostra(testata(), el('h1', {}, 'Scrivi quello che trovi'), el('p', { className: 'tenue' }, 'Bastano i primi tre numeri. Con gli altri controllo anche contributi e tasse.'), modulo(), piede());
+  scrollTo(0, 0);
+}
+const testata = () => el('div', { className: 'marca' }, 'Busta Chiara', el('button', { onclick: () => inizio() }, 'Ricomincia'));
+
+function modulo() {
+  const leggiNum = t => { const p = t.trim().replace(/[€\s]/g, ''); if (!p) return undefined; const n = Number(p.includes(',') ? p.replace(/\./g, '').replace(',', '.') : p); return Number.isFinite(n) ? n : NaN; };
+  const scrivi = n => Number.isFinite(n) ? n.toLocaleString('it-IT', { minimumFractionDigits: 2, useGrouping: false }) : '';
+  const mese = el('select', { ariaLabel: 'Mese' }, el('option', { value: '' }, 'Mese'), MESI.map((m, i) => el('option', { value: i + 1, selected: s.mese === i + 1 }, m)));
+  const anno = el('input', { type: 'text', inputMode: 'numeric', ariaLabel: 'Anno', value: s.anno || '' });
+  const campi = CAMPI.map(c => [c.id, el('input', { type: 'text', inputMode: 'decimal', value: scrivi(s.campi[c.id]) }), c.nome]);
+  const ivs = s.voci.find(v => v.id === 'ivs'), extra = [['ivs', 'Contributi INPS tolti'], ['addreg', 'Addizionale regionale'], ['addcom', 'Addizionale comunale']];
+  const aMano = origine === 'mano' ? extra.map(([id, nome]) => [id, el('input', { type: 'text', inputMode: 'decimal', value: scrivi(s.voci.find(v => v.id === id)?.tratt) }), nome]) : [];
+  const avviso = el('p', { role: 'alert', hidden: true }, 'Un numero non si legge. Scrivilo così: 1234,56');
+  const righe = x => x.map(([, i, nome]) => el('label', { className: 'num' }, nome, i));
+  return el('form', { onsubmit: e => {
+    e.preventDefault();
+    const nuovi = {}; let male = false;
+    for (const [id, i] of campi) { const n = leggiNum(i.value); if (Number.isNaN(n)) male = true; else if (n !== undefined) nuovi[id] = n; }
+    const voci = [];
+    for (const [id, i] of aMano) { const n = leggiNum(i.value); if (Number.isNaN(n)) male = true; else if (n) voci.push({ id, comp: 0, tratt: n }); }
+    avviso.hidden = !male; if (male) return;
+    s.campi = nuovi; s.mese = +mese.value || null; s.anno = +anno.value || null;
+    if (origine === 'mano') { s.voci = voci; if (nuovi.irpefNetta) s.voci.push({ id: 'irpef', comp: 0, tratt: nuovi.irpefNetta }); }
+    risultato(); scrollTo(0, 0);
+  } }, el('div', { className: 'coppia' }, mese, anno), righe(campi.slice(0, 3)), righe(aMano), righe(campi.slice(3)), avviso, el('button', { className: 'primo', type: 'submit', style: 'width:100%;margin-top:1rem' }, 'Aggiorna i conti'));
+}
+
+function risultato() {
+  const c = s.campi, esiti = controlla(s), cento = ogniCento(s);
+  if (origine === 'mano') for (let i = esiti.length; i--;) if (/^somma(Comp|Tratt)$/.test(esiti[i].id)) esiti.splice(i, 1);
+  const chiedi = esiti.filter(x => x.stato === 'chiedi'), ok = esiti.filter(x => x.stato === 'ok'), boh = esiti.filter(x => x.stato === 'boh');
+  const quando = s.mese ? `${'ao'.includes(MESI[s.mese - 1][0]) ? 'Ad' : 'A'} ${MESI[s.mese - 1]}` : 'In questo mese';
+  const netto = c.netto ?? (c.totComp - c.totTratt);
+  const tot = c.totComp ?? s.voci.reduce((t, v) => t + v.comp, 0);
+  const n = (q, uno, tanti) => q === 1 ? `1 ${uno}` : `${q} ${tanti}`;
+
+  mostra(testata(),
+    origine === 'esempio' && el('p', { className: 'tenue' }, 'Questo è un esempio: persona, azienda e numeri sono inventati.'),
+    el('h1', {}, Number.isFinite(netto) ? `${quando} ti arrivano ${euro(netto)}` : `${quando} non trovo il netto`),
+    cento && el('p', { className: 'frase' }, `Ne hai guadagnati ${euro(tot)}. ${Number.isFinite(netto) ? `La differenza è di ${euro(Math.max(0, tot - netto))}: ecco dove va.` : ''}`),
+    cento && [el('h2', {}, 'Ogni 100 € che guadagni'), pallini(cento),
+      el('ul', { className: 'legenda' }, cento.filter(p => p.euro > 0).map(p => el('li', {}, el('i', { className: p.id }), el('span', {}, GRUPPI[p.id].nome), el('b', {}, `${p.su100} €`), el('small', {}, `${euro(p.euro)} questo mese. ${GRUPPI[p.id].spiega}`))))],
+    el('h2', {}, 'I conti tornano?'),
+    el('p', {}, [ok.length && n(ok.length, 'controllo torna', 'controlli tornano'), chiedi.length && n(chiedi.length, 'cosa da chiedere', 'cose da chiedere'), boh.length && `${boh.length} che da qui non posso verificare`].filter(Boolean).join(', ') + '.'),
+    chiedi.map(x => el('div', { className: 'chiedi' }, el('h3', {}, 'Da chiedere: ' + x.titolo.charAt(0).toLowerCase() + x.titolo.slice(1)), el('p', {}, x.testo),
+      el('blockquote', {}, x.domanda), el('button', { onclick: e => copiaTesto(x.domanda, e.currentTarget) }, 'Copia la domanda per l\'ufficio paghe'), fonte(x))),
+    [...ok, ...boh].map(x => el('details', {}, el('summary', {}, el('span', {}, x.titolo), el('span', { className: 'stato ' + x.stato }, x.stato === 'ok' ? 'Torna' : 'Non verificabile')), el('p', {}, x.testo), fonte(x))),
+    s.voci.length && origine !== 'mano' ? [el('h2', {}, 'Il cedolino, riga per riga'), el('p', { className: 'tenue' }, 'Tocca una riga per sapere cos\'è.'),
+      s.voci.map(rigaVoce)] : null,
+    el('h2', {}, 'I numeri che ho letto'),
+    el('p', { className: 'tenue' }, 'Confrontali con il foglio. Se uno è sbagliato, correggilo.'),
+    el('details', {}, el('summary', {}, el('span', {}, 'Correggi i numeri')), el('div', {}, modulo())),
+    s.coperti && copertura(),
+    cento && condividi(cento),
+    piede());
+}
+const fonte = x => x.fonte && el('p', { className: 'tenue' }, 'Regola: ', x.fonte.url ? el('a', { href: x.fonte.url, target: '_blank', rel: 'noopener noreferrer' }, x.fonte.nome) : x.fonte.nome);
+const pallini = cento => el('div', { className: 'cento', role: 'img', ariaLabel: cento.map(p => `${GRUPPI[p.id].nome}: ${p.su100} euro su 100`).join(', ') }, cento.flatMap(p => Array.from({ length: p.su100 }, () => el('i', { className: p.id }))));
+
+function rigaVoce(v) {
+  const voce = PER_ID[v.id], lato = v.tratt ? 'tratt' : 'comp', imp = v.tratt || v.comp;
+  const cifra = el('b', { className: lato === 'comp' ? 'piu' : '' }, (lato === 'comp' ? (imp < 0 ? '−' : '+') : (imp < 0 ? '+' : '−')) + euro(Math.abs(imp)));
+  if (voce) return el('details', {}, el('summary', {}, el('span', {}, voce.nome), cifra), el('p', {}, voce.spiega), voce.delicata && el('p', { className: 'tenue' }, 'È una cosa personale: nella copia da condividere non compare.'));
+  return el('details', {}, el('summary', {}, el('span', {}, 'Voce che non conosco'), cifra), el('div', {},
+    el('p', {}, 'Il testo è rimasto coperto. Cercala sul tuo cedolino da questo importo e, se vuoi, dimmi cos\'è.'),
+    el('select', { ariaLabel: 'Che voce è?', onchange: e => { v.id = e.target.value || null; const y = scrollY; risultato(); scrollTo(0, y); } }, el('option', { value: '' }, 'Scegli…'), VOCI.filter(x => x.lato === lato).map(x => el('option', { value: x.id }, x.nome)))));
+}
+
+function copertura() {
+  const k = s.coperti, visti = [k.cf && (k.cf === 1 ? 'un codice fiscale' : `${k.cf} codici fiscali`), k.iban && (k.iban === 1 ? 'un IBAN' : `${k.iban} IBAN`)].filter(Boolean);
+  return [el('h2', {}, 'Cosa è rimasto coperto'), el('div', { className: 'busta trama', style: 'margin-top:1rem' }, el('div', {},
+    el('p', { style: 'margin-top:0' }, `Sul foglio c'erano ${k.celle} pezzi di testo. Ho tenuto voci e importi, e ho lasciato fuori gli altri ${k.celle - k.usate}${visti.length ? `, compresi ${visti.join(' e ')}` : ''}.`),
+    el('p', { style: 'margin-bottom:0' }, 'Quel testo non è nascosto: non c\'è più. Se chiudi la pagina spariscono anche i numeri.')))];
+}
+
+function condividi(cento) {
+  const tela = disegnaCopia(cento), testo = testoCopia(cento);
+  return [el('h2', {}, 'Una copia da far vedere'),
+    el('p', {}, 'Un\'immagine nuova, solo con le percentuali. Niente importi, mese, azienda o voci personali.'), tela,
+    el('div', { className: 'azioni due' },
+      el('button', { className: 'primo', onclick: () => tela.toBlob(b => { const a = el('a', { href: URL.createObjectURL(b), download: 'busta-chiara.png' }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }) }, 'Salva l\'immagine'),
+      el('button', { onclick: e => copiaTesto(testo, e.currentTarget) }, 'Copia come testo'))];
+}
+inizio();

@@ -1,0 +1,365 @@
+{
+ "esempio": {
+  "chiedi": [
+   "ultDetr"
+  ],
+  "ignote": 0,
+  "righe": 10,
+  "campi": {
+   "totComp": 2150.5,
+   "totTratt": 544.22,
+   "netto": 1606.28,
+   "impPrev": 2150.0,
+   "impFisc": 1952.91,
+   "irpefLorda": 449.17,
+   "detrLav": 161.95,
+   "irpefNetta": 287.22
+  },
+  "segreti": [
+   "NETTO",
+   "MARIO",
+   "PREMIO PRESENZA SRL",
+   "NTTMRA80A01H501J",
+   "IT60X0542811101000000123456",
+   "IT60X054281110",
+   "1000000123456",
+   "0012345",
+   "Via delle Ferie 104, 00100 Roma",
+   "333 0000000"
+  ]
+ },
+ "giusto-a": {
+  "chiedi": [],
+  "ignote": 0,
+  "righe": 9,
+  "campi": {
+   "totComp": 2188.4,
+   "totTratt": 597.84,
+   "netto": 1590.56,
+   "impPrev": 2188.0,
+   "impFisc": 1987.32,
+   "irpefLorda": 457.08,
+   "detrLav": 163.6,
+   "irpefNetta": 208.55
+  },
+  "segreti": [
+   "NETTO",
+   "MARIO",
+   "PREMIO PRESENZA SRL",
+   "NTTMRA80A01H501J",
+   "IT60X0542811101000000123456",
+   "IT60X054281110",
+   "1000000123456",
+   "0012345",
+   "Via delle Ferie 104, 00100 Roma",
+   "333 0000000"
+  ]
+ },
+ "giusto-b": {
+  "chiedi": [],
+  "ignote": 0,
+  "righe": 6,
+  "campi": {
+   "totComp": 1367.1,
+   "totTratt": 153.7,
+   "netto": 1213.4,
+   "impPrev": 1310.0,
+   "impFisc": 1189.61,
+   "irpefLorda": 273.61,
+   "detrLav": 251.3,
+   "irpefNetta": 22.31
+  },
+  "segreti": [
+   "FERIE",
+   "GIOIA",
+   "STIPENDIO & FIGLI SNC",
+   "FREGIO80A41F205V",
+   "IT58A0100503382000000218020",
+   "IT58A010050338",
+   "2000000218020",
+   "77120",
+   "Via delle Ferie 104, 00100 Roma",
+   "333 0000000"
+  ]
+ },
+ "giusto-c": {
+  "chiedi": [],
+  "ignote": 0,
+  "righe": 9,
+  "campi": {
+   "totComp": 5660.0,
+   "totTratt": 2424.05,
+   "netto": 3235.95,
+   "impPrev": 5660.0,
+   "impFisc": 5130.1,
+   "irpefLorda": 1555.94,
+   "detrLav": 0.0,
+   "irpefNetta": 1555.94
+  },
+  "segreti": [
+   "ROSSINVENTATI",
+   "ANNA",
+   "OFFICINA DI FANTASIA SPA",
+   "RSSNNA80A41L219D",
+   "IT10K0306909606100000009999",
+   "IT10K030690960",
+   "6100000009999",
+   "A-4431",
+   "Via delle Ferie 104, 00100 Roma",
+   "333 0000000"
+  ]
+ },
+ "apprendista-b": {
+  "chiedi": [],
+  "ignote": 0,
+  "righe": 4,
+  "campi": {
+   "totComp": 1484.18,
+   "totTratt": 153.59,
+   "netto": 1330.59,
+   "impPrev": 1420.0,
+   "impFisc": 1337.07,
+   "irpefLorda": 307.53,
+   "detrLav": 236.87,
+   "irpefNetta": 70.66
+  },
+  "segreti": [
+   "ROSSINVENTATI",
+   "ANNA",
+   "OFFICINA DI FANTASIA SPA",
+   "RSSNNA80A41L219D",
+   "IT10K0306909606100000009999",
+   "IT10K030690960",
+   "6100000009999",
+   "A-4431",
+   "Via delle Ferie 104, 00100 Roma",
+   "333 0000000"
+  ]
+ },
+ "voce-col-nome-a": {
+  "chiedi": [],
+  "ignote": 1,
+  "righe": 7,
+  "campi": {
+   "totComp": 2000.0,
+   "totTratt": 372.59,
+   "netto": 1627.41,
+   "impPrev": 2000.0,
+   "impFisc": 1816.2,
+   "irpefLorda": 417.73,
+   "detrLav": 182.22,
+   "irpefNetta": 150.58
+  },
+  "segreti": [
+   "NETTO",
+   "MARIO",
+   "PREMIO PRESENZA SRL",
+   "NTTMRA80A01H501J",
+   "IT60X0542811101000000123456",
+   "IT60X054281110",
+   "1000000123456",
+   "0012345",
+   "Via delle Ferie 104, 00100 Roma",
+   "333 0000000"
+  ]
+ },
+ "errore-contributi-b": {
+  "chiedi": [
+   "ivs"
+  ],
+  "ignote": 0,
+  "righe": 6,
+  "campi": {
+   "totComp": 2300.0,
+   "totTratt": 513.98,
+   "netto": 1786.02,
+   "impPrev": 2300.0,
+   "impFisc": 2067.23,
+   "irpefLorda": 475.46,
+   "detrLav": 150.27,
+   "irpefNetta": 243.0
+  },
+  "segreti": [
+   "FERIE",
+   "GIOIA",
+   "STIPENDIO & FIGLI SNC",
+   "FREGIO80A41F205V",
+   "IT58A0100503382000000218020",
+   "IT58A010050338",
+   "2000000218020",
+   "77120",
+   "Via delle Ferie 104, 00100 Roma",
+   "333 0000000"
+  ]
+ },
+ "errore-irpef-a": {
+  "chiedi": [
+   "irpefLorda"
+  ],
+  "ignote": 0,
+  "righe": 6,
+  "campi": {
+   "totComp": 2300.0,
+   "totTratt": 583.19,
+   "netto": 1716.81,
+   "impPrev": 2300.0,
+   "impFisc": 2088.63,
+   "irpefLorda": 563.93,
+   "detrLav": 148.13,
+   "irpefNetta": 333.61
+  },
+  "segreti": [
+   "ROSSINVENTATI",
+   "ANNA",
+   "OFFICINA DI FANTASIA SPA",
+   "RSSNNA80A41L219D",
+   "IT10K0306909606100000009999",
+   "IT10K030690960",
+   "6100000009999",
+   "A-4431",
+   "Via delle Ferie 104, 00100 Roma",
+   "333 0000000"
+  ]
+ },
+ "errore-totale-c": {
+  "chiedi": [
+   "sommaTratt"
+  ],
+  "ignote": 0,
+  "righe": 6,
+  "campi": {
+   "totComp": 2050.0,
+   "totTratt": 452.94,
+   "netto": 1597.06,
+   "impPrev": 2050.0,
+   "impFisc": 1861.6,
+   "irpefLorda": 428.17,
+   "detrLav": 160.13,
+   "irpefNetta": 191.33
+  },
+  "segreti": [
+   "NETTO",
+   "MARIO",
+   "PREMIO PRESENZA SRL",
+   "NTTMRA80A01H501J",
+   "IT60X0542811101000000123456",
+   "IT60X054281110",
+   "1000000123456",
+   "0012345",
+   "Via delle Ferie 104, 00100 Roma",
+   "333 0000000"
+  ]
+ },
+ "errore-netto-b": {
+  "chiedi": [
+   "netto"
+  ],
+  "ignote": 0,
+  "righe": 6,
+  "campi": {
+   "totComp": 2050.0,
+   "totTratt": 417.94,
+   "netto": 1582.06,
+   "impPrev": 2050.0,
+   "impFisc": 1861.6,
+   "irpefLorda": 428.17,
+   "detrLav": 160.13,
+   "irpefNetta": 191.33
+  },
+  "segreti": [
+   "ROSSINVENTATI",
+   "ANNA",
+   "OFFICINA DI FANTASIA SPA",
+   "RSSNNA80A41L219D",
+   "IT10K0306909606100000009999",
+   "IT10K030690960",
+   "6100000009999",
+   "A-4431",
+   "Via delle Ferie 104, 00100 Roma",
+   "333 0000000"
+  ]
+ },
+ "bonus-mancante-a": {
+  "chiedi": [
+   "sommaesente"
+  ],
+  "ignote": 0,
+  "righe": 3,
+  "campi": {
+   "totComp": 1200.0,
+   "totTratt": 194.88,
+   "netto": 1005.12,
+   "impPrev": 1200.0,
+   "impFisc": 1089.72,
+   "irpefLorda": 250.64,
+   "detrLav": 166.04,
+   "irpefNetta": 84.6
+  },
+  "segreti": [
+   "FERIE",
+   "GIOIA",
+   "STIPENDIO & FIGLI SNC",
+   "FREGIO80A41F205V",
+   "IT58A0100503382000000218020",
+   "IT58A010050338",
+   "2000000218020",
+   "77120",
+   "Via delle Ferie 104, 00100 Roma",
+   "333 0000000"
+  ]
+ },
+ "dicembre-a": {
+  "chiedi": [],
+  "ignote": 0,
+  "righe": 7,
+  "campi": {
+   "totComp": 3960.0,
+   "totTratt": 1355.5,
+   "netto": 2604.5,
+   "impPrev": 3960.0,
+   "impFisc": 3596.08,
+   "irpefLorda": 953.37,
+   "detrLav": 0.0,
+   "irpefNetta": 953.37
+  },
+  "segreti": [
+   "NETTO",
+   "MARIO",
+   "PREMIO PRESENZA SRL",
+   "NTTMRA80A01H501J",
+   "IT60X0542811101000000123456",
+   "IT60X054281110",
+   "1000000123456",
+   "0012345",
+   "Via delle Ferie 104, 00100 Roma",
+   "333 0000000"
+  ]
+ },
+ "anno-ignoto-b": {
+  "chiedi": [],
+  "ignote": 0,
+  "righe": 6,
+  "campi": {
+   "totComp": 1980.0,
+   "totTratt": 364.59,
+   "netto": 1615.41,
+   "impPrev": 1980.0,
+   "impFisc": 1798.04,
+   "irpefLorda": 413.55,
+   "detrLav": 184.2,
+   "irpefNetta": 144.42
+  },
+  "segreti": [
+   "NETTO",
+   "MARIO",
+   "PREMIO PRESENZA SRL",
+   "NTTMRA80A01H501J",
+   "IT60X0542811101000000123456",
+   "IT60X054281110",
+   "1000000123456",
+   "0012345",
+   "Via delle Ferie 104, 00100 Roma",
+   "333 0000000"
+  ]
+ }
+}

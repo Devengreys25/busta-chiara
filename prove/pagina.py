@@ -1,0 +1,47 @@
+#!/usr/bin/env python3
+"""La pagina vera, in un browser vero, SENZA rete: legge i cedolini finti, non chiede niente a nessuno, non mostra dati personali."""
+import json, os, sys
+from playwright.sync_api import sync_playwright
+RAD = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+CED, SCH = os.path.join(RAD, "prove", "cedolini"), os.path.join(RAD, "prove", "schermate")
+attesi = json.load(open(os.path.join(CED, "attesi.json"))); os.makedirs(SCH, exist_ok=True)
+errori = []
+def esige(ok, cosa):
+    print(("ok  " if ok else "NO  ") + cosa); ok or errori.append(cosa)
+with sync_playwright() as p:
+    b = p.chromium.launch()
+    for tema in ("light", "dark"):
+        c = b.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, color_scheme=tema, offline=True)
+        pg = c.new_page(); richieste, guai = [], []
+        pg.on("request", lambda r: richieste.append(r.url)); pg.on("pageerror", lambda e: guai.append(str(e)))
+        pg.on("console", lambda m: m.type == "error" and guai.append(m.text))
+        pg.goto("file://" + os.path.join(RAD, "docs", "index.html")); pg.screenshot(path=f"{SCH}/inizio-{tema}.png")
+        for nome, a in attesi.items():
+            pg.set_input_files("input[type=file]", os.path.join(CED, nome + ".pdf"))
+            pg.wait_for_selector("text=I conti tornano?")
+            esige(pg.locator(".chiedi").count() == len(a["chiedi"]), f"{tema} {nome}: cose da chiedere")
+            # il nostro testo contiene parole come «netto» e «ferie»: qui si cercano i dati che non possono essere nostri
+            t = pg.content().split("<script")[0].upper()
+            esige(not [x for x in a["segreti"] if x.upper() not in ("NETTO", "FERIE") and x.upper() in t], f"{tema} {nome}: nessun dato personale")
+            esige(pg.locator("h2:has-text('riga per riga') ~ details").count() >= a["righe"] and "[object" not in pg.inner_text("main"), f"{tema} {nome}: ogni riga si apre")
+            esige(pg.evaluate("document.documentElement.scrollWidth <= innerWidth"), f"{tema} {nome}: entra nello schermo")
+            pg.click("text=Ricomincia")
+        pg.click("text=Guarda un esempio"); pg.wait_for_selector("text=I conti tornano?")
+        pg.screenshot(path=f"{SCH}/esempio-{tema}.png", full_page=True)
+        with pg.expect_download() as d: pg.click("text=Salva l'immagine")
+        d.value.save_as(f"{SCH}/copia.png"); esige(os.path.getsize(f"{SCH}/copia.png") > 5000, "copia salvata")
+        pg.click("text=Ricomincia"); pg.click("text=Scrivo i numeri a mano")
+        for et, v in (("Totale guadagnato", "2.000,00"), ("Totale tolto", "500"), ("Netto in busta", "1500")): pg.get_by_label(et).fill(v)
+        pg.click("text=Aggiorna i conti"); esige("1.500,00" in pg.inner_text("h1"), "a mano: netto nel titolo")
+        pg.click("text=Ricomincia"); pg.set_input_files("input[type=file]", {"name": "x.pdf", "mimeType": "application/pdf", "buffer": b"non un pdf"})
+        pg.wait_for_selector("[role=alert]"); esige("Non riesco" in pg.inner_text("[role=alert]"), "file sbagliato: lo dice")
+        fuori = [u for u in richieste if not u.startswith(("file:", "blob:", "data:"))]
+        esige(not fuori, f"nessuna richiesta in rete {fuori[:2]}"); esige(not guai, f"nessun errore {guai[:3]}")
+        # e se qualcuno ci provasse? La pagina stessa deve impedirlo, anche con la rete accesa
+        c.set_offline(False)
+        esige(pg.evaluate("""async()=>{let v=0;document.addEventListener('securitypolicyviolation',()=>v++);
+          try{await fetch('https://example.com/')}catch{} const i=new Image();i.src='https://example.com/x.png';navigator.sendBeacon('https://example.com/','x');
+          await new Promise(r=>setTimeout(r,300));return v>=3}"""), "connessioni bloccate dalla pagina")
+        c.close()
+    b.close()
+sys.exit(1 if errori else 0)

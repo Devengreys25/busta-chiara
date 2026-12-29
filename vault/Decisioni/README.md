@@ -1,0 +1,9 @@
+# Le decisioni prese
+
+- [Una lista dei permessi, non una lista di cose da nascondere](Lista-dei-permessi.md)
+- [Tutto nel browser, niente AI online](Tutto-nel-browser.md)
+- [Una domanda, mai un'accusa](Una-domanda-non-un-accusa.md)
+- [Meglio «non lo so»](Meglio-non-lo-so.md)
+
+## Aggiungerne una
+Il problema · Cosa abbiamo scelto · Cosa abbiamo scartato · Quando ripensarci.

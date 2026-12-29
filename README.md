@@ -1,0 +1,42 @@
+# Busta Chiara
+
+**Il tuo cedolino spiegato e controllato, senza farlo uscire dal telefono.**
+
+Apri il PDF della busta paga e la pagina ti dice:
+
+- **dove vanno i soldi**: ogni 100 € che guadagni, quanti restano a te e quanti vanno a pensione, tasse e altro;
+- **se i conti tornano**: somme, netto, contributi, IRPEF e detrazioni. Se qualcosa non torna, trovi la domanda già scritta per l'ufficio paghe;
+- **cosa vuol dire ogni riga**, con parole semplici.
+
+> **Stato: prototipo.** Provato solo su cedolini inventati. Sui cedolini veri l'impaginazione può non essere riconosciuta: in quel caso si scrivono i numeri a mano.
+
+## La privacy
+
+- Il file si legge nel browser. La pagina ha le connessioni bloccate e funziona in modalità aereo.
+- Non cerchiamo cosa nascondere: teniamo **solo** le voci di paga che conosciamo e i loro importi. Tutto il resto non viene conservato.
+- La copia da condividere è un'immagine nuova, con sole percentuali.
+
+Come funziona e cosa **non** garantisce: [la censura](vault/Come-funziona/Censura.md).
+
+## Provarla
+
+`docs/index.html` è tutta l'app, in un solo file: aprilo con il browser.
+
+```
+npm ci
+npm test                      # il motore e la censura
+npm run build                 # rifà docs/index.html
+python3 prove/pagina.py       # la pagina in un browser vero, senza rete
+```
+
+## Per chi ci lavora
+
+Il quaderno è in [vault/](vault/README.md): si legge qui o con Obsidian (*Apri cartella come vault*).
+
+**Non aprire segnalazioni con il tuo cedolino**, nemmeno censurato: descrivi il problema a parole.
+
+## Limiti
+
+È un aiuto per capire, non una consulenza. Per una verifica vera ci sono i consulenti del lavoro, i CAF e i sindacati.
+
+Scritto in gran parte con l'AI. Licenza [MIT](LICENSE). Usa [pdf.js](https://github.com/mozilla/pdf.js) di Mozilla, [Apache 2.0](docs/LICENZA-pdfjs.txt).

@@ -1,0 +1,131 @@
+// I controlli. Ognuno dice: torna, da chiedere, oppure non lo so controllare (e perché).
+// Mai «l'azienda ha sbagliato»: una differenza spesso ha una ragione che dal cedolino non si vede.
+import { FONTI, REGOLE, irpefLordaMese } from './regole.js';
+import { PER_ID } from './voci.js';
+
+export const euro = n => n.toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: 'always' }) + ' €';
+const somma = (a, f) => a.reduce((s, x) => s + f(x), 0);
+const c2 = n => Math.round(n * 100) / 100;
+const vicino = (a, b, t) => Math.abs(a - b) <= t + 1e-9;
+const gruppo = (s, g) => somma(s.voci.filter(v => PER_ID[v.id]?.gruppo === g), v => v.tratt);
+
+export function controlla(s) {
+  const { campi: c, voci } = s, out = [];
+  const ha = (...k) => k.every(x => Number.isFinite(c[x]));
+  const di = (id, titolo, stato, testo, extra = {}) => out.push({ id, titolo, stato, testo, ...extra });
+  const manca = (id, titolo, cosa) => di(id, titolo, 'boh', `Non ho trovato ${cosa}. Puoi aggiungerlo a mano in «Correggi i numeri».`);
+
+  // --- i conti del foglio
+  const conti = (id, titolo, campo, lato, nome) => {
+    if (!ha(campo) || !voci.length) return manca(id, titolo, `il ${nome} o l'elenco delle voci`);
+    const t = c2(somma(voci, v => v[lato]));
+    if (vicino(t, c[campo], 0.05)) di(id, titolo, 'ok', `Sommando le righe una per una viene ${euro(t)}, come scritto sul cedolino.`);
+    else di(id, titolo, 'chiedi', `Le righe sommate danno ${euro(t)}, ma il cedolino scrive ${euro(c[campo])}. Prima controlla che io abbia letto tutte le righe.`,
+      { domanda: `Il ${nome} del mio cedolino è ${euro(c[campo])}, ma sommando le singole voci ottengo ${euro(t)}. Da cosa dipende la differenza?` });
+  };
+  conti('sommaComp', 'La somma di quello che hai guadagnato', 'totComp', 'comp', 'totale delle competenze');
+  conti('sommaTratt', 'La somma di quello che ti hanno tolto', 'totTratt', 'tratt', 'totale delle trattenute');
+  if (!ha('totComp', 'totTratt', 'netto')) manca('netto', 'Il netto', 'i tre totali');
+  else {
+    const n = c2(c.totComp - c.totTratt);
+    if (vicino(n, c.netto, 1)) di('netto', 'Il netto', 'ok', `${euro(c.totComp)} meno ${euro(c.totTratt)} fa ${euro(n)}${vicino(n, c.netto, .005) ? '' : ': la differenza di pochi centesimi è l\'arrotondamento'}.`);
+    else di('netto', 'Il netto', 'chiedi', `Guadagnato meno tolto fa ${euro(n)}, ma il netto scritto è ${euro(c.netto)}.`,
+      { domanda: `Competenze meno trattenute fa ${euro(n)}, ma il netto in busta è ${euro(c.netto)}. Mi spiegate la differenza?` });
+  }
+
+  const R = REGOLE[s.anno];
+  if (!R) {
+    di('anno', 'Contributi e tasse', 'boh', s.anno ? `Conosco le regole del ${Object.keys(REGOLE).join(', ')}, non quelle del ${s.anno}. Con regole sbagliate ti darei risposte sbagliate.` : 'Non so di che mese è il cedolino. Scrivilo in «Correggi i numeri» e controllo anche contributi e tasse.');
+    return out;
+  }
+
+  // --- contributi
+  const ivs = voci.find(v => v.id === 'ivs'), base = c.impPrev ?? ivs?.base;
+  if (!ivs || !(base > 0)) manca('ivs', 'I contributi per la pensione', 'la riga dei contributi o il loro imponibile');
+  else {
+    const tol = 0.06, trovata = R.aliquoteIvs.find(([a]) => vicino(base * a, ivs.tratt, tol));
+    const scritta = ivs.aliq && vicino(base * ivs.aliq / 100, ivs.tratt, tol);
+    const perc = (ivs.tratt / base * 100).toLocaleString('it-IT', { maximumFractionDigits: 2 });
+    if (trovata) di('ivs', 'I contributi per la pensione', 'ok', `Sono il ${perc}% di ${euro(base)}: è ${trovata[1]}.`, { fonte: FONTI.inps });
+    else if (scritta) di('ivs', 'I contributi per la pensione', 'boh', `Il conto torna con l'aliquota scritta sul cedolino (${perc}%), ma non è una di quelle che conosco. Succede nel pubblico impiego e in alcuni settori.`);
+    else {
+      const att = R.aliquoteIvs.map(([a]) => a).sort((x, y) => Math.abs(base * x - ivs.tratt) - Math.abs(base * y - ivs.tratt))[0];
+      di('ivs', 'I contributi per la pensione', 'chiedi', `Ti hanno tolto ${euro(ivs.tratt)}, cioè il ${perc}% di ${euro(base)}. Con l'aliquota più vicina (${(att * 100).toLocaleString('it-IT', { minimumFractionDigits: 2 })}%) sarebbero ${euro(c2(base * att))}.`,
+        { domanda: `Sui contributi INPS: con un imponibile di ${euro(base)} risultano trattenuti ${euro(ivs.tratt)}, cioè il ${perc}%. Quale aliquota avete applicato e perché?`, fonte: FONTI.inps });
+    }
+    const agg = voci.find(v => v.id === 'ivs1'), att = Math.max(0, base - R.sogliaAggiuntivoMese) * 0.01;
+    if (att > 0.5 && !agg) di('ivs1', 'Il contributo aggiuntivo dell\'1%', 'chiedi', `La paga del mese supera ${euro(R.sogliaAggiuntivoMese)}: di solito c'è un 1% in più sulla parte sopra, circa ${euro(att)}. Non lo vedo. Potrebbero sistemarlo a fine anno.`,
+      { domanda: `Il mio imponibile INPS del mese supera ${euro(R.sogliaAggiuntivoMese)}, ma non vedo il contributo aggiuntivo dell'1%. Verrà conguagliato a fine anno?`, fonte: FONTI.inps });
+  }
+
+  // --- tasse
+  const contributi = c2(gruppo(s, 'contributi'));
+  if (ha('impPrev', 'impFisc') && contributi) {
+    const att = c2(c.impPrev - contributi);
+    if (vicino(att, c.impFisc, 1)) di('impFisc', 'La cifra su cui paghi le tasse', 'ok', `Paghi le tasse su ${euro(c.impFisc)}: la paga meno i contributi, come deve essere.`);
+    else di('impFisc', 'La cifra su cui paghi le tasse', 'boh', `Paga meno contributi fa ${euro(att)}, il cedolino usa ${euro(c.impFisc)}. Può essere giusto: fondo pensione, premi, mensilità aggiuntive e rimborsi cambiano questa cifra.`);
+  }
+  const speciale = voci.some(v => ['tredicesima', 'quattordicesima', 'premio', 'conguagliocredito', 'conguagliodebito', 'sostitutiva', 'irpefaltre'].includes(v.id));
+  if (s.mese === 12 || speciale) {
+    di('irpefLorda', 'La tassa piena e gli sconti', 'boh', s.mese === 12 ? 'A dicembre si rifanno i conti delle tasse di tutto l\'anno (il conguaglio). Da un solo cedolino non si possono verificare.' : 'In questo mese ci sono premi, mensilità in più o conguagli, che hanno regole di tassazione loro. Da qui non posso verificarle.');
+  } else if (!ha('impFisc')) manca('irpefLorda', 'La tassa piena', 'l\'imponibile fiscale');
+  else {
+    if (ha('irpefLorda')) {
+      const att = c2(irpefLordaMese(R, c.impFisc));
+      if (vicino(att, c.irpefLorda, 1)) di('irpefLorda', 'La tassa piena, prima degli sconti', 'ok', `Su ${euro(c.impFisc)} l'IRPEF piena è ${euro(att)}, come sul cedolino.`, { fonte: FONTI.irpef });
+      else di('irpefLorda', 'La tassa piena, prima degli sconti', 'chiedi', `Con le aliquote del ${s.anno} verrebbe ${euro(att)}, il cedolino scrive ${euro(c.irpefLorda)}. Alcune aziende applicano da subito un'aliquota diversa, se lo hai chiesto tu.`,
+        { domanda: `Su un imponibile fiscale di ${euro(c.impFisc)} calcolo un'IRPEF lorda di ${euro(att)}, ma nel cedolino leggo ${euro(c.irpefLorda)}. Quali scaglioni avete usato?`, fonte: FONTI.irpef });
+      if (ha('irpefNetta')) {
+        const n = c2(Math.max(0, c.irpefLorda - (c.detrLav || 0) - (c.ultDetr || 0) - (c.detrFam || 0)));
+        if (vicino(n, c.irpefNetta, 0.1)) di('irpefNetta', 'La tassa che paghi davvero', 'ok', `Tassa piena meno sconti fa ${euro(n)}: è quello che ti hanno tolto.`);
+        else di('irpefNetta', 'La tassa che paghi davvero', 'chiedi', `Tassa piena meno gli sconti che vedo fa ${euro(n)}, ma ti hanno tolto ${euro(c.irpefNetta)}. Potrebbe esserci uno sconto che non ho letto.`,
+          { domanda: `IRPEF lorda meno detrazioni fa ${euro(n)}, ma la trattenuta IRPEF è ${euro(c.irpefNetta)}. Da cosa dipende?` });
+      }
+    } else manca('irpefLorda', 'La tassa piena', 'l\'IRPEF lorda');
+
+    // Il reddito dell'anno non è scritto: lo stimo fra 12 e 14 mensilità come questa.
+    const giorni = new Date(s.anno, s.mese, 0).getDate();
+    const redditi = Array.from({ length: 21 }, (_, i) => c.impFisc * (12 + i / 10));
+    const fra = f => { const x = redditi.map(f); return [Math.min(...x), Math.max(...x)]; };
+    const stima = `fra ${euro(redditi[0]).replace(/,\d\d/, '')} e ${euro(redditi.at(-1)).replace(/,\d\d/, '')} l'anno`;
+    const sconto = (id, titolo, campo, f, margine, seManca, fonte, nome) => {
+      const [giu, su] = fra(r => f(r) * giorni / 365);
+      const val = c[campo] || 0;
+      if (su < 0.01 && !val) return;
+      if (val >= giu - 3 && val <= su + 3 + margine && (val || giu < 0.01)) {
+        if (val) di(id, titolo, 'ok', `${euro(val)} è in linea con un reddito ${stima}.`, { fonte });
+        else di(id, titolo, 'boh', `Sei vicino alla soglia: con un reddito ${stima} potrebbe spettarti oppure no.`, { fonte });
+      } else di(id, titolo, 'chiedi', `${val ? `Vedo ${euro(val)}` : 'Non lo vedo sul cedolino'}, mentre con un reddito ${stima} mi aspetterei ${vicino(giu, su, 1) ? 'circa ' + euro(su) : `fra ${euro(giu)} e ${euro(su)}`}. ${seManca}`,
+        { fonte, domanda: `Nel cedolino ${val ? `la voce «${nome}» è ${euro(val)}` : `non trovo la voce «${nome}»`}. Con il mio reddito dovrebbe spettarmi? Quale reddito annuo avete considerato?` });
+    };
+    // margine: i 65 € l'anno in più fra 25.000 e 35.000 €, che non tutti i programmi mettono nella stessa casella
+    sconto('detrLav', 'Lo sconto per chi lavora', 'detrLav', R.detrazioneLavoro, 6, 'Può dipendere da altri redditi, da un lavoro iniziato durante l\'anno o da una tua richiesta.', FONTI.tuir, 'detrazione per lavoro dipendente');
+    sconto('ultDetr', 'Lo sconto in più per redditi medi', 'ultDetr', R.ulterioreDetrazione, 0, 'Potresti averci rinunciato, o recuperarlo a fine anno.', FONTI.cuneo, 'ulteriore detrazione, legge 207/2024');
+
+    const [qMin, qMax] = fra(R.quotaSommaEsente), bonus = voci.find(v => v.id === 'sommaesente');
+    if (qMin > 0 || bonus) {
+      const a = c2(c.impFisc * qMin), b = c2(c.impFisc * qMax);
+      if (bonus && bonus.comp >= a - 1 && bonus.comp <= b + 1) di('sommaesente', 'Il bonus per redditi fino a 20.000 €', 'ok', `${euro(bonus.comp)} è in linea con un reddito ${stima}.`, { fonte: FONTI.cuneo });
+      else di('sommaesente', 'Il bonus per redditi fino a 20.000 €', 'chiedi', `${bonus ? `Vedo ${euro(bonus.comp)}` : 'Non lo vedo'}, mentre con un reddito ${stima} mi aspetterei ${a === b ? 'circa ' + euro(a) : `fra ${euro(a)} e ${euro(b)}`}. Potresti averci rinunciato, o recuperarlo a fine anno.`,
+        { fonte: FONTI.cuneo, domanda: `Con il mio reddito dovrebbe spettarmi la somma esente della legge 207/2024 (redditi fino a 20.000 €)? ${bonus ? `Nel cedolino vedo ${euro(bonus.comp)}.` : 'Nel cedolino non la trovo.'}` });
+    }
+  }
+  if (gruppo(s, 'addizionali')) di('addizionali', 'Le tasse di Regione e Comune', 'boh', 'Si calcolano sul reddito dell\'anno scorso e cambiano da un Comune all\'altro: da questo foglio non si possono verificare.');
+  di('minimi', 'La paga minima del tuo contratto', 'boh', 'Dipende dal contratto collettivo e dal tuo livello. Questa versione non lo controlla ancora.');
+  return out;
+}
+
+// Su 100 euro guadagnati, dove vanno. Interi che fanno sempre 100.
+export function ogniCento(s) {
+  const tot = s.campi.totComp ?? somma(s.voci, v => v.comp);
+  const tratt = s.campi.totTratt ?? somma(s.voci, v => v.tratt);
+  if (!(tot > 0)) return null;
+  const parti = { netto: tot - tratt, contributi: gruppo(s, 'contributi'), irpef: gruppo(s, 'irpef'), addizionali: gruppo(s, 'addizionali') };
+  parti.altre = tratt - parti.contributi - parti.irpef - parti.addizionali;
+  const x = Object.entries(parti).map(([id, n]) => ({ id, euro: Math.max(0, c2(n)) }));
+  const t = somma(x, p => p.euro) || 1;
+  x.forEach(p => { p.esatto = p.euro / t * 100; p.su100 = Math.floor(p.esatto); });
+  let resto = 100 - somma(x, p => p.su100);
+  for (const p of [...x].sort((a, b) => (b.esatto - b.su100) - (a.esatto - a.su100))) if (resto-- > 0) p.su100++;
+  return x;
+}
