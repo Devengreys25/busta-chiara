@@ -128,9 +128,11 @@ button:active,.scegli:active{transform:translateY(1px)}
 .scintilla{animation:scintilla 2.4s infinite ease-out}@keyframes scintilla{0%{opacity:0;transform:translateY(26px)}30%{opacity:1}100%{opacity:0;transform:translateY(-22px)}}
 .alone{animation:alone 3s infinite alternate}@keyframes alone{to{opacity:.6}}
 .fiamma{transform-box:fill-box;transform-origin:50% 100%;animation:arde .7s infinite alternate ease-in-out}.fiamma.b{animation-duration:.55s}.fiamma.c{animation-duration:.85s}@keyframes arde{from{transform:scale(1,.9) skewX(-3deg)}to{transform:scale(.94,1.1) skewX(4deg)}}
-.campo-blu .gruppi button{display:grid;grid-template-columns:1.25rem 1fr auto;gap:.7rem;align-items:center;width:100%;min-height:2.9rem;padding:.2rem 0;background:none;text-align:left;font-weight:600;line-height:1.1;border-radius:.3rem}
-.gruppi i{width:1.25rem;height:1.25rem;border-radius:50%;border:.2rem solid #e2a257}
+.campo-blu .gruppi button{display:grid;grid-template-columns:2.9rem 1fr auto;gap:.9rem;align-items:center;width:100%;min-height:4rem;padding:.5rem 0;background:none;color:#3a140c;text-align:left;font-weight:600;line-height:1.1;border-radius:0}
+.gruppi{background:#fff6e3;border-radius:1.4rem;padding:.4rem 1rem}.gruppi button+button{border-top:1px solid #ecd9c2!important}
+.assaggio{width:2.9rem;height:2.9rem;border-radius:50%;border:.18rem solid #7a4424;display:block}
 .gruppi b{font-size:1.3rem;font-weight:800}
+.campo-blu .gruppi small{color:#70483c}.campo-blu .gruppi :focus-visible{outline-color:#a32812}
 .campo-blu .gruppi [aria-pressed=true]{text-decoration:underline;text-underline-offset:.25em;text-decoration-thickness:2px}
 .netto{background:var(--netto)}.contributi{background:var(--contributi)}.irpef{background:var(--irpef)}.addizionali{background:var(--addizionali)}.altre{background:var(--altre)}.ignote{background:var(--ignote)}
 .domande{margin-top:1rem}.domande .vai{background:var(--foglio);color:var(--inchiostro);font-size:1.15rem;padding:.85rem 1.1rem}.domande .vai::after{border-color:var(--blu)}.domande .tutte{background:none;color:inherit;text-decoration:underline;text-underline-offset:.25em}

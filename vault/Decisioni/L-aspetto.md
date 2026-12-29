@@ -32,6 +32,6 @@ Dalle indicazioni di [Taste Skill](https://github.com/Leonxlnx/taste-skill) (lic
 - Ogni grafico risponde a una domanda. Le barre partono da zero; se una scala non parte da zero, lo si scrive.
 - Percentuale e importo insieme: la prima si ricorda, il secondo si controlla.
 - Ciò che sale è verde scuro, ciò che scende ambra: si distinguono anche per chiarezza.
-- Le fette piccole hanno sempre la loro riga sotto, con nome e importo.
+- Le fette piccole hanno sempre la loro riga sotto, con nome e importo. Le righe stanno su un foglio chiaro, con un assaggio dell'ingrediente: i pallini colorati sul rosso si confondevano, due volte.
 - Le azioni principali si vedono senza scorrere, anche su un telefono piccolo.
 - Movimento solo quando arriva la pizza, quando si stacca una fetta, nel fuoco e nel viso del pizzaiolo, mai per chi ha chiesto meno animazioni.

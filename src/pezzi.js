@@ -36,6 +36,8 @@ export function pizza(parti, invito, { conImporti = false, legenda = true } = {}
     for (const b of tasti) b.ariaPressed = String(b.dataset.id === scelto);
     lui.di(scelto ? GRUPPI[scelto].spiega : invito);
   };
+  // Un assaggio di ogni fetta, visto da vicino: si riconosce dall'ingrediente, non solo dal colore.
+  const assaggio = id => nodo('svg', { viewBox: '-46 -46 92 92', class: 'assaggio', 'aria-hidden': 'true' }, ...fette([{ id, su100: 100 }])[0].forme.map(f => nodo('path', { d: f.d, fill: f.c })));
   const tasto = (id, prop, ...x) => { const b = el('button', { type: 'button', ariaPressed: 'false', onclick: () => scegli(id), ...prop }, x); b.dataset.id = id; return b; };
   for (const f of dati) { f.nodo = nodo('g', { class: 'fetta' }, ...f.forme.map(s => nodo('path', { d: s.d, fill: s.c }))); f.nodo.style.transform = sposta(stacca(f)); f.nodo.addEventListener('click', () => scegli(f.id)); }
   const svg = nodo('svg', { viewBox: '-122 -122 244 238', role: 'img', 'aria-label': 'La paga divisa in fette: ' + vive.map(p => `${GRUPPI[p.id].nome} ${p.su100}%`).join(', ') }, nodo('ellipse', { cx: 1.5, cy: 5, rx: 105, ry: 104, class: 'piatto' }), ...dati.map(f => f.nodo));
@@ -44,7 +46,7 @@ export function pizza(parti, invito, { conImporti = false, legenda = true } = {}
   if (altre.length === 2 && altre[1].x - altre[0].x < 42) { const c = Math.max(39, Math.min(61, (altre[0].x + altre[1].x) / 2)); altre[0].x = c - 21; altre[1].x = c + 21; }
   const cartello = (f, x, y) => tasto(f.id, { className: f.id === 'netto' ? 'cartello mio' : 'cartello', style: `left:${Math.max(18, Math.min(82, x))}%;top:${Math.max(4, y)}%` }, `${GRUPPI[f.id].nome} ${f.su100}%`);
   const mia = dati.find(f => f.id === 'netto'), etichette = [...altre.map(a => cartello(a.f, a.x, a.y)), ...(mia ? [cartello(mia, 50, 73)] : [])];
-  const righe = legenda ? vive.map(p => tasto(p.id, {}, el('i', { className: p.id }), el('span', {}, GRUPPI[p.id].nome, conImporti && el('small', {}, `${GRUPPI[p.id].ruolo}, ${euro(p.euro)}`)), el('b', {}, `${p.su100}%`))) : [];
+  const righe = legenda ? vive.map(p => tasto(p.id, {}, assaggio(p.id), el('span', {}, GRUPPI[p.id].nome, conImporti && el('small', {}, `${GRUPPI[p.id].ruolo}, ${euro(p.euro)}`)), el('b', {}, `${p.su100}%`))) : [];
   const tasti = [...etichette, ...righe];
   return el('figure', { className: 'pizza' }, el('div', { className: 'tonda' }, svg, etichette), lui.nodo, legenda && el('div', { className: 'gruppi' }, righe));
 }
