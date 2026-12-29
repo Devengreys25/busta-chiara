@@ -13,6 +13,7 @@ Si legge su GitHub oppure con [Obsidian](https://obsidian.md): *Apri cartella co
 2. [La lettura](Come-funziona/Lettura.md)
 3. [La censura](Come-funziona/Censura.md)
 4. [I controlli](Come-funziona/Controlli.md)
+5. [I moduli visti](Come-funziona/Moduli.md)
 
 ## Le regole fiscali
 - [2026](Regole/2026.md)

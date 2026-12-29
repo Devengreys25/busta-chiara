@@ -8,7 +8,7 @@ Apri il PDF della busta paga e la pagina ti dice:
 - **se i conti tornano**: somme, netto, contributi, IRPEF e detrazioni. Se qualcosa non torna, trovi la domanda già scritta per l'ufficio paghe;
 - **cosa vuol dire ogni riga**, con parole semplici.
 
-> **Stato: prototipo.** Provato solo su cedolini inventati. Sui cedolini veri l'impaginazione può non essere riconosciuta: in quel caso si scrivono i numeri a mano.
+> **Stato: prototipo.** Provato solo su cedolini inventati, due dei quali imitano i moduli Zucchetti e JOB. Sui cedolini veri l'impaginazione può non essere riconosciuta: in quel caso si scrivono i numeri a mano.
 
 ## La privacy
 

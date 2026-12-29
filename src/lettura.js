@@ -1,6 +1,6 @@
 // Dal PDF ai numeri. Entra testo con la sua posizione, esce SOLO: id di voci note, importi, mese e anno.
 // Nessuna stringa del documento lascia questo file: lo prova prove/censura.test.js.
-import { CAMPI, MESI, norma, riconosci } from './voci.js';
+import { CAMPI, MESI, MINORI, norma, riconosci } from './voci.js';
 
 const IMPORTO = /^-?(?:\d{1,3}(?:\.\d{3})+|\d{1,6}),\d{2,5}-?$/;
 const pulisci = t => t.replace(/[€%\s]/g, '');
@@ -32,13 +32,22 @@ export function inRighe(pezzi) {
 const COLONNE = [
   ['comp', /^(?:competenze|spettanze)$/], ['tratt', /^(?:trattenute|ritenute)$/],
   ['base', /^(?:base|imponibile|dato base|importo base|importo unitario)$/], ['aliq', /^(?:aliquota|aliq|perc|percentuale)$/],
-  ['qta', /^(?:quantita|qta|q ta|ore|ore gg|ore giorni|giorni|riferimento)$/], ['desc', /^(?:descrizione|voce|voci|descrizione voce)$/],
+  ['qta', /^(?:quantita|qta|q ta|ore|ore gg|ore giorni|giorni|riferimento)$/], ['importo', /^importo$/], ['niente', /^(?:unita(?: di)?(?: misura)?|u m|totale contributi)$/],
+  ['desc', /^(?:(?:voce )?descrizione(?: voce| contributo)?|voce|voci|voci variabili(?: del mese)?|contributo)$/],
 ];
+// Titoli di altri riquadri: lì la tabella delle voci è finita.
+const FINE_TABELLA = /^(?:causale(?: presenze(?: assenze)?)?|presenze|conguaglio|progressivi|ratei|t f r|tfr|comunicazioni|assegno nucleo familiare|retribuzione utile t ?f ?r)$/;
+// Da qui in giù i totali sono dell'anno, non del mese.
+const ANNUALE = /^(?:progressivi|progressivi annui|conguaglio|dati annuali|totali annui)$/;
+const TOTALI = ['totComp', 'totTratt', 'netto'];
+const UNITA = /^(?:giorni|ore|gg|hh|mese|mesi|nr|n|km)$/;
 
 export function leggi(pezzi) {
   const righe = inRighe(pezzi);
   const esito = { mese: null, anno: null, voci: [], campi: {} };
+  const campi = {}, annuale = {};
   let colonne = null, pagina = 0, pezziUsati = 0;
+  for (const r of righe) if (annuale[r.pag] === undefined && r.celle.some(c => ANNUALE.test(norma(c.t)))) annuale[r.pag] = r.y + 8;
 
   righe.forEach((r, i) => {
     if (r.pag !== pagina) { colonne = null; pagina = r.pag; }
@@ -47,48 +56,84 @@ export function leggi(pezzi) {
       const m = norma(c.t).match(new RegExp(`^(?:(?:mese|periodo)(?: di)?(?: paga| retribuzione)? )?(${MESI.join('|')}) (20\\d\\d)$`));
       if (m) { esito.mese = MESI.indexOf(m[1]) + 1; esito.anno = +m[2]; pezziUsati++; }
     }
-    // caselle: il numero è subito a destra, oppure subito sotto
-    let casella = false;
+    // caselle: il numero è subito a destra, oppure subito sotto e prima della casella accanto
+    let casella = false, chiude = false;
     r.celle.forEach((c, j) => {
-      const campo = CAMPI.find(k => k.re.test(norma(c.t)));
-      if (!campo) return;
+      const campo = [...CAMPI, ...MINORI].find(k => k.re.test(norma(c.t)));
+      if (!campo || (!TOTALI.includes(campo.id) && r.y <= (annuale[r.pag] ?? -Infinity))) return;
       casella = true;
-      let val = r.celle[j + 1] && eImporto(r.celle[j + 1].t) ? r.celle[j + 1] : null;
-      for (let k = i + 1; !val && k < righe.length && righe[k].pag === r.pag && r.y - righe[k].y < 26; k++) {
-        const sotto = righe[k].celle.filter(d => eImporto(d.t) && d.x1 > c.x0 - 12 && d.x0 < c.x1 + 12);
-        const lontano = d => Math.min(Math.abs(d.x0 - c.x0), Math.abs(d.x1 - c.x1));
-        val = sotto.sort((a, b) => lontano(a) - lontano(b))[0];
+      const destra = r.celle[j + 1];
+      let val = destra && eImporto(destra.t) ? destra : null;
+      if (!val || TOTALI.includes(campo.id)) chiude = true;
+      const fino = destra ? destra.x0 - 1 : c.x1 + 90;
+      for (let k = i + 1; !val && k < righe.length && righe[k].pag === r.pag && r.y - righe[k].y < 20; k++) {
+        const numeri = righe[k].celle.filter(d => eImporto(d.t));
+        val = numeri.find(d => d.x0 > c.x0 - 12 && d.x0 < fino);
+        if (numeri.length) break; // la casella è vuota: non prendere il numero di quella più in basso
       }
-      if (val && esito.campi[campo.id] === undefined) { esito.campi[campo.id] = numero(val.t); pezziUsati += 2; }
+      if (val && campi[campo.id] === undefined) { campi[campo.id] = numero(val.t); pezziUsati += 2; }
     });
-    if (casella) { colonne = null; return; }
-    // intestazione della tabella
+    if (r.celle.some(c => FINE_TABELLA.test(norma(c.t)))) chiude = true;
+    // intestazione: la tabella delle voci, oppure il riquadro dei contributi che alcuni programmi tengono a parte
     const testa = r.celle.map(c => ({ ...c, col: COLONNE.find(([, re]) => re.test(norma(c.t)))?.[0] })).filter(c => c.col);
-    if (testa.some(c => c.col === 'comp') && testa.some(c => c.col === 'tratt')) { colonne = testa; return; }
-    if (!colonne) return;
-    // una riga della tabella
-    const riga = { id: null, comp: 0, tratt: 0 };
-    const testo = [];
-    for (const c of r.celle) {
-      if (!eImporto(c.t)) { testo.push(c); continue; }
-      const dist = h => Math.min(Math.abs(h.x1 - c.x1), Math.abs((h.x0 + h.x1 - c.x0 - c.x1) / 2));
-      const col = colonne.filter(h => h.col !== 'desc').sort((a, b) => dist(a) - dist(b))[0].col;
-      if (col !== 'qta') riga[col] = numero(c.t);
+    const ci = k => testa.some(c => c.col === k);
+    if (ci('comp') && ci('tratt')) { colonne = [testa.map(c => c.col === 'importo' ? { ...c, col: 'niente' } : c)]; return; }
+    if (ci('importo') && ci('aliq') && ci('base')) {
+      colonne = [];
+      for (const c of testa) { // lo stesso riquadro può ripetersi affiancato
+        if (c.col === 'desc' || !colonne.length) colonne.push([]);
+        colonne.at(-1).push(c.col === 'importo' ? { ...c, col: 'tratt' } : c);
+      }
+      return;
     }
-    if (!riga.comp && !riga.tratt) return;
-    const inizio = Math.min(...colonne.filter(h => ['qta', 'base', 'aliq', 'comp', 'tratt'].includes(h.col)).map(h => h.x0));
-    const desc = testo.filter(c => c.x0 < inizio && !/^[A-Z]{0,2}\d{1,6}\*?$/.test(c.t)).map(c => c.t).join(' ').replace(/^[A-Z]{0,2}\d{3,6} (?=\D)/, '');
-    const lato = riga.tratt ? 'tratt' : 'comp';
-    const trovate = riconosci(desc);
-    const voce = trovate.find(x => x.lato === lato) || null;
-    if (voce) { riga.id = voce.id; pezziUsati++; }
-    pezziUsati++;
-    esito.voci.push(riga);
+    if (chiude) colonne = null;
+    if (casella || !colonne) return;
+    colonne.forEach((col, n) => {
+      const da = n ? col[0].x0 - 6 : -Infinity, a = colonne[n + 1] ? colonne[n + 1][0].x0 - 6 : Infinity;
+      const v = unaRiga(r.celle.filter(c => c.x0 >= da && c.x0 < a), col);
+      if (v) { esito.voci.push(v); pezziUsati += v.id ? 2 : 1; }
+    });
   });
-  const c = esito.campi;
-  if (c.irpefNetta === undefined) { const x = esito.voci.find(v => v.id === 'irpef'); if (x) c.irpefNetta = x.tratt; }
+  completa(esito, campi);
   esito.coperti = contaCoperti(righe, pezziUsati);
   return esito;
+}
+
+function unaRiga(celle, colonne) {
+  const riga = { id: null, comp: 0, tratt: 0 }, testo = [];
+  celle.forEach((c, j) => {
+    if (!eImporto(c.t)) { testo.push(c); return; }
+    // fra parentesi = importo figurativo: scritto per informazione, non entra nei totali
+    if (/^\($/.test(celle[j - 1]?.t) || /^\)$/.test(celle[j + 1]?.t)) return;
+    const dist = h => Math.min(Math.abs(h.x1 - c.x1), Math.abs((h.x0 + h.x1 - c.x0 - c.x1) / 2));
+    const { col } = colonne.filter(h => h.col !== 'desc').sort((a, b) => dist(a) - dist(b))[0];
+    if (['comp', 'tratt', 'base', 'aliq'].includes(col)) riga[col] = numero(c.t);
+    else if (col === 'qta' && c.t.includes('%')) riga.aliq = numero(c.t);
+  });
+  if (!riga.comp && !riga.tratt) return null;
+  const inizio = Math.min(...colonne.filter(h => h.col !== 'desc').map(h => h.x0));
+  const desc = testo.filter(c => c.x0 < inizio && !/^(?:[A-Z]{0,3}\d{1,6}\*?|[*\s]+)$/.test(c.t) && !UNITA.test(norma(c.t)))
+    .map(c => c.t).join(' ').replace(/^[*\s]+/, '').replace(/^[A-Z]{0,3}\d{3,6} (?=\D)/, '');
+  const lato = riga.tratt ? 'tratt' : 'comp';
+  riga.id = riconosci(desc).find(x => x.lato === lato)?.id ?? null;
+  return riga;
+}
+
+function completa(esito, campi) {
+  const c = esito.campi, tot = lato => esito.voci.reduce((s, v) => s + v[lato], 0);
+  for (const k of CAMPI) if (campi[k.id] !== undefined) c[k.id] = campi[k.id];
+  // l'imponibile del mese a volte sta solo sulla riga dei contributi
+  const ivs = esito.voci.find(v => v.id === 'ivs');
+  if (c.impPrev === undefined && ivs?.base) c.impPrev = ivs.base;
+  const fam = (campi.fam1 || 0) + (campi.fam2 || 0) + (campi.fam3 || 0);
+  if (c.detrFam === undefined && fam) c.detrFam = Math.round(fam * 100) / 100;
+  // Tasse e assegni scritti solo in un riquadro: diventano righe, ma soltanto se così il totale torna.
+  const aggiungi = (id, lato, n, totale) => {
+    if (n && totale !== undefined && !esito.voci.some(v => v.id === id) && Math.abs(tot(lato) + n - totale) <= 0.05) esito.voci.push({ id, comp: 0, tratt: 0, [lato]: n });
+  };
+  aggiungi('irpef', 'tratt', c.irpefNetta, c.totTratt);
+  aggiungi('anf', 'comp', campi.anf, c.totComp);
+  if (c.irpefNetta === undefined) { const x = esito.voci.find(v => v.id === 'irpef'); if (x) c.irpefNetta = x.tratt; }
 }
 
 // Quante cose sono rimaste fuori, per dirlo alla persona. Solo conteggi.

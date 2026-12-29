@@ -1,7 +1,7 @@
 import esempio from '../prove/cedolini/esempio.pdf';
 import { pezziDaPdf } from './pdf.js';
 import { leggi } from './lettura.js';
-import { controlla, euro, ogniCento } from './controlli.js';
+import { controlla, euro, giroContabile, ogniCento } from './controlli.js';
 import { CAMPI, MESI, PER_ID, VOCI } from './voci.js';
 import { disegnaCopia, testoCopia, GRUPPI } from './copia.js';
 
@@ -95,7 +95,7 @@ function risultato() {
   const chiedi = esiti.filter(x => x.stato === 'chiedi'), ok = esiti.filter(x => x.stato === 'ok'), boh = esiti.filter(x => x.stato === 'boh');
   const quando = s.mese ? `${'ao'.includes(MESI[s.mese - 1][0]) ? 'Ad' : 'A'} ${MESI[s.mese - 1]}` : 'In questo mese';
   const netto = c.netto ?? (c.totComp - c.totTratt);
-  const tot = c.totComp ?? s.voci.reduce((t, v) => t + v.comp, 0);
+  const tot = (c.totComp ?? s.voci.reduce((t, v) => t + v.comp, 0)) - giroContabile(s);
   const n = (q, uno, tanti) => q === 1 ? `1 ${uno}` : `${q} ${tanti}`;
 
   mostra(testata(),

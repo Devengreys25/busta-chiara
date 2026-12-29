@@ -335,6 +335,172 @@
    "333 0000000"
   ]
  },
+ "zucchetti-giusto": {
+  "chiedi": [],
+  "ignote": 0,
+  "righe": 12,
+  "campi": {
+   "totComp": 2419.1,
+   "totTratt": 664.68,
+   "netto": 1754.0,
+   "impPrev": 2222.0,
+   "impFisc": 2018.1,
+   "irpefLorda": 464.16,
+   "detrLav": 175.94,
+   "irpefNetta": 203.29
+  },
+  "segreti": [
+   "NETTO",
+   "MARIO",
+   "PREMIO PRESENZA SRL",
+   "NTTMRA80A01H501J",
+   "IT60X0542811101000000123456",
+   "IT60X054281110",
+   "1000000123456",
+   "0012345",
+   "Via delle Ferie 104, 00100 Roma",
+   "333 0000000"
+  ]
+ },
+ "zucchetti-errore-contributi": {
+  "chiedi": [
+   "ivs"
+  ],
+  "ignote": 0,
+  "righe": 12,
+  "campi": {
+   "totComp": 2419.1,
+   "totTratt": 679.0,
+   "netto": 1740.0,
+   "impPrev": 2222.0,
+   "impFisc": 1996.7,
+   "irpefLorda": 459.24,
+   "detrLav": 178.1,
+   "irpefNetta": 196.21
+  },
+  "segreti": [
+   "FERIE",
+   "GIOIA",
+   "STIPENDIO & FIGLI SNC",
+   "FREGIO80A41F205V",
+   "IT58A0100503382000000218020",
+   "IT58A010050338",
+   "2000000218020",
+   "77120",
+   "Via delle Ferie 104, 00100 Roma",
+   "333 0000000"
+  ]
+ },
+ "zucchetti-alto": {
+  "chiedi": [],
+  "ignote": 0,
+  "righe": 7,
+  "campi": {
+   "totComp": 5600.0,
+   "totTratt": 2094.77,
+   "netto": 3505.0,
+   "impPrev": 5600.0,
+   "impFisc": 5076.21,
+   "irpefLorda": 1532.77,
+   "detrLav": 0.0,
+   "irpefNetta": 1532.77
+  },
+  "segreti": [
+   "ROSSINVENTATI",
+   "ANNA",
+   "OFFICINA DI FANTASIA SPA",
+   "RSSNNA80A41L219D",
+   "IT10K0306909606100000009999",
+   "IT10K030690960",
+   "6100000009999",
+   "A-4431",
+   "Via delle Ferie 104, 00100 Roma",
+   "333 0000000"
+  ]
+ },
+ "job-giusto": {
+  "chiedi": [],
+  "ignote": 0,
+  "righe": 10,
+  "campi": {
+   "totComp": 2173.58,
+   "totTratt": 299.84,
+   "netto": 1874.0,
+   "impPrev": 1818.0,
+   "impFisc": 1650.91,
+   "irpefLorda": 379.71,
+   "detrLav": 200.22,
+   "irpefNetta": 94.56
+  },
+  "segreti": [
+   "NETTO",
+   "MARIO",
+   "PREMIO PRESENZA SRL",
+   "NTTMRA80A01H501J",
+   "IT60X0542811101000000123456",
+   "IT60X054281110",
+   "1000000123456",
+   "0012345",
+   "Via delle Ferie 104, 00100 Roma",
+   "333 0000000"
+  ]
+ },
+ "job-errore-netto": {
+  "chiedi": [
+   "netto"
+  ],
+  "ignote": 0,
+  "righe": 10,
+  "campi": {
+   "totComp": 2173.58,
+   "totTratt": 299.84,
+   "netto": 1824.0,
+   "impPrev": 1818.0,
+   "impFisc": 1650.91,
+   "irpefLorda": 379.71,
+   "detrLav": 200.22,
+   "irpefNetta": 94.56
+  },
+  "segreti": [
+   "FERIE",
+   "GIOIA",
+   "STIPENDIO & FIGLI SNC",
+   "FREGIO80A41F205V",
+   "IT58A0100503382000000218020",
+   "IT58A010050338",
+   "2000000218020",
+   "77120",
+   "Via delle Ferie 104, 00100 Roma",
+   "333 0000000"
+  ]
+ },
+ "job-alto": {
+  "chiedi": [],
+  "ignote": 0,
+  "righe": 7,
+  "campi": {
+   "totComp": 5600.0,
+   "totTratt": 2094.77,
+   "netto": 3505.0,
+   "impPrev": 5600.0,
+   "impFisc": 5076.21,
+   "irpefLorda": 1532.77,
+   "detrLav": 0.0,
+   "irpefNetta": 1532.77
+  },
+  "segreti": [
+   "ROSSINVENTATI",
+   "ANNA",
+   "OFFICINA DI FANTASIA SPA",
+   "RSSNNA80A41L219D",
+   "IT10K0306909606100000009999",
+   "IT10K030690960",
+   "6100000009999",
+   "A-4431",
+   "Via delle Ferie 104, 00100 Roma",
+   "333 0000000"
+  ]
+ },
  "anno-ignoto-b": {
   "chiedi": [],
   "ignote": 0,

@@ -1,0 +1,24 @@
+# I moduli visti
+
+Fac-simile pubblicati da studi e software house, **guardati** il 29 dicembre 2026. I file non sono nel repository: sono di altri. Le nostre imitazioni, con numeri nostri, le fa `scripts/cedolini_finti.py`.
+
+| Modulo | Dove si vede | Imitazione |
+|---|---|---|
+| Zucchetti | [Studio Miazzo](https://www.studiomiazzo.it/wp-docs/Come%20si%20legge%20la%20busta%20paga%20Zucchetti.pdf) | `prove/cedolini/zucchetti-giusto.pdf` |
+| JOB di Sistemi | [Studio Leandro Guidi](https://www.studioleandroguidi.it/wp-content/uploads/2013/02/cedolino_paga_facsimile.pdf) | `prove/cedolini/job-giusto.pdf` |
+
+## Zucchetti
+- Le tasse stanno **dentro** la tabella: «IRPEF lorda» ha il numero in «Importo base», non fra le trattenute.
+- Gli importi **fra parentesi** sono figurativi: non entrano nei totali.
+- «Assenze Retribuite» toglie dalla paga ciò che ricompare sotto come ferie o permessi. È un giro contabile: il grafico dei 100 € lo esclude.
+- In fondo, dopo «Progressivi», «Imp. INPS» è il totale dell'**anno**.
+- I codici sono lettere e numeri (`Z00001`, `ZPS000`).
+
+## JOB di Sistemi
+- Nella tabella ci sono solo le voci di paga. **Contributi e IRPEF sono in riquadri a parte**, ma contano nel totale delle trattenute.
+- Le etichette sono sopra i numeri. Una casella vuota resta vuota: non si prende il numero della riga più in basso.
+- Il riquadro delle tasse c'è due volte, mese e anno: vale il primo.
+- Sotto la tabella c'è il calendario delle ore, pieno di numeri che non sono soldi.
+
+## Non ancora visti da vicino
+TeamSystem, ADP, INAZ, NoiPA.

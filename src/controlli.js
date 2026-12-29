@@ -40,7 +40,7 @@ export function controlla(s) {
   }
 
   // --- contributi
-  const ivs = voci.find(v => v.id === 'ivs'), base = c.impPrev ?? ivs?.base;
+  const ivs = voci.find(v => v.id === 'ivs'), base = ivs?.base ?? c.impPrev;
   if (!ivs || !(base > 0)) manca('ivs', 'I contributi per la pensione', 'la riga dei contributi o il loro imponibile');
   else {
     const tol = 0.06, trovata = R.aliquoteIvs.find(([a]) => vicino(base * a, ivs.tratt, tol));
@@ -115,10 +115,14 @@ export function controlla(s) {
   return out;
 }
 
+// Alcuni programmi scrivono la paga intera, tolgono le assenze pagate e le riscrivono sotto: non sono soldi veri.
+export const giroContabile = s => gruppo(s, 'assenze');
+
 // Su 100 euro guadagnati, dove vanno. Interi che fanno sempre 100.
 export function ogniCento(s) {
-  const tot = s.campi.totComp ?? somma(s.voci, v => v.comp);
-  const tratt = s.campi.totTratt ?? somma(s.voci, v => v.tratt);
+  const giro = giroContabile(s);
+  const tot = (s.campi.totComp ?? somma(s.voci, v => v.comp)) - giro;
+  const tratt = (s.campi.totTratt ?? somma(s.voci, v => v.tratt)) - giro;
   if (!(tot > 0)) return null;
   const parti = { netto: tot - tratt, contributi: gruppo(s, 'contributi'), irpef: gruppo(s, 'irpef'), addizionali: gruppo(s, 'addizionali') };
   parti.altre = tratt - parti.contributi - parti.irpef - parti.addizionali;

@@ -1,6 +1,6 @@
 # Limiti noti
 
-- **Mai provato su un cedolino vero.** È il limite più importante.
+- **Mai provato sul file di un cedolino vero.** Due moduli li abbiamo solo guardati e imitati. È il limite più importante.
 - Foto e scansioni non si leggono: non contengono testo.
 - PDF con password: vanno salvati senza.
 - Un'etichetta divisa su due righe non viene riconosciuta.

@@ -29,8 +29,8 @@ def ult(r):
 def esente(r):
     return 0 if r > 20000 else .071 if r <= 8500 else .053 if r <= 15000 else .048
 
-def conti(comp, altre, mese, anno=2026, mensilita=14, aliq=.0919, errore=None):
-    lordo = r2(sum(x[1] for x in comp)); prev = float(round(lordo))
+def conti(comp, altre, mese, anno=2026, mensilita=14, aliq=.0919, errore=None, esenti=(), giro=0, tondo=False):
+    lordo = r2(sum(x[1] for x in comp) - giro); prev = float(round(lordo))
     ivs = r2(prev * aliq); agg = r2(max(0, prev - 4685) * .01)
     if errore == "ivs": ivs = r2(ivs + 21.4)
     fisc = r2(lordo - ivs - agg); anno_r = fisc * mensilita; gg = monthrange(anno, mese)[1]
@@ -40,24 +40,93 @@ def conti(comp, altre, mese, anno=2026, mensilita=14, aliq=.0919, errore=None):
     if errore == "irpefLorda": l = r2(fisc * .27)
     netta = r2(max(0, l - d - u))
     s = r2(fisc * esente(anno_r))
+    comp = [*comp, *esenti]
     comp = [*comp, ("Somma esente L.207/24", s)] if s and errore != "sommaesente" else comp
     tratt = [("Contributi IVS", ivs, prev, aliq * 100)]
     if agg: tratt.append(("Contributo aggiuntivo 1%", agg, prev - 4685, 1.0))
+    if giro: tratt.insert(0, ("Assenze Retribuite", giro))
     tratt += [("Ritenute IRPEF", netta), *altre]
     tc, tt = r2(sum(x[1] for x in comp)), r2(sum(x[1] for x in tratt))
     if errore == "sommaTratt": tt = r2(tt + 35)
-    n = r2(tc - tt)
+    n = r2(tc - tt); arr = r2(round(n) - n) if tondo else 0; n = r2(n + arr)
     if errore == "netto": n = r2(n - 50)
-    return dict(comp=comp, tratt=tratt, totComp=tc, totTratt=tt, netto=n, impPrev=prev, impFisc=fisc, irpefLorda=l, detrLav=d, ultDetr=u, irpefNetta=netta, mese=mese, anno=anno)
+    return dict(arr=arr, comp=comp, tratt=tratt, totComp=tc, totTratt=tt, netto=n, impPrev=prev, impFisc=fisc, irpefLorda=l, detrLav=d, ultDetr=u, irpefNetta=netta, mese=mese, anno=anno)
 
 def riga(c, y, celle):
     for x, t, destra in celle:
         (c.drawRightString if destra else c.drawString)(x, y, t)
 
+def testata(c, d, chi, y=800):
+    riga(c, y, [(40, "Ragione sociale", 0), (430, "Periodo di retribuzione", 0)])
+    riga(c, y - 10, [(40, chi["azienda"], 0), (430, f"{MESI[d['mese']-1]} {d['anno']}", 0)])
+    riga(c, y - 22, [(40, chi["via"], 0), (300, "CEDOLINO INVENTATO PER LE PROVE", 0)])
+    riga(c, y - 36, [(40, "Codice dipendente", 0), (140, "COGNOME E NOME", 0), (400, "Codice Fiscale", 0)])
+    riga(c, y - 46, [(40, chi["matricola"], 0), (140, chi["cognome"] + " " + chi["nome"], 0), (400, chi["cf"], 0)])
+    riga(c, y - 58, [(40, "01-01-1980", 0), (140, "Livello 4", 0), (300, "Tel. 333 0000000", 0)])
+
+def pagina_z(c, d, chi):
+    """Imita la disposizione dei moduli Zucchetti: tutto nel corpo, tasse comprese; importi figurativi fra parentesi; totali dell'anno in fondo."""
+    testata(c, d, chi); y = 722
+    riga(c, y, [(100, "MINIMO", 0), (190, "S.MINIMO", 0), (520, "TOTALE", 0)]); riga(c, y - 9, [(160, fmt(d["comp"][0][1]) + "000", 1), (560, fmt(d["comp"][0][1]) + "000", 1)]); y -= 26
+    riga(c, y, [(70, "VOCI VARIABILI DEL MESE", 0), (330, "IMPORTO BASE", 1), (420, "RIFERIMENTO", 1), (490, "TRATTENUTE", 1), (560, "COMPETENZE", 1)]); y -= 14
+    def corpo(cod, testo, base=None, rif=None, t=None, k=None, fig=None):
+        nonlocal y
+        celle = [(30, "*  *" if k else "", 0), (52, f"{cod} {testo}", 0)]
+        if base is not None: celle.append((330, base, 1))
+        if rif: celle.append((400, rif[0], 1)); celle.append((404, rif[1], 0))
+        if t: celle.append((485, fmt(t), 1))
+        if k: celle.append((555, fmt(k), 1))
+        if fig: celle += [(505, "(", 0), (555, fmt(fig), 1), (558, ")", 0)]
+        riga(c, y, [x for x in celle if x[1]]); y -= 11
+    for i, (t, k) in enumerate(d["comp"]): corpo(f"Z{i*50+1:05d}", t, "17,25538", ("8,00000", "ORE"), k=k)
+    corpo("F00001", "Fringe benefit auto", fig=213.25)
+    irp = [x for x in d["tratt"] if x[0] == "Ritenute IRPEF"][0]
+    for i, x in enumerate(x for x in d["tratt"] if x is not irp):
+        corpo("ZPS000" if "sindac" in x[0] else f"Z{i+700:05d}", x[0], fmt(x[2]) if len(x) > 2 else None, (f"{x[3]:.5f}".replace(".", ","), "%") if len(x) > 2 else None, t=x[1])
+    y -= 8
+    for cod, t, k in (("F02000", "Imponibile IRPEF", "impFisc"), ("F02010", "IRPEF lorda", "irpefLorda"), ("F02500", "Detrazioni lav.dip.", "detrLav"), ("F02703", "Ulteriore detrazione L.207/24", "ultDetr")):
+        if d[k]: corpo(cod, t, fmt(d[k]))
+    corpo("F03020", "Ritenute IRPEF", t=irp[1]); y -= 8
+    corpo("", "Retribuzione utile T.F.R.", fmt(d["impPrev"] + 200)); corpo("", "Imp. INAIL", fmt(d["impPrev"]), ("0723", ""))
+    riga(c, 250, [(30, "PROGRESSIVI", 0)]); riga(c, 247, [(120, "Imp. INPS", 0), (210, "Imp. INAIL", 0), (300, "Imp. IRPEF", 0), (390, "IRPEF pagata", 0)])
+    riga(c, 236, [(165, fmt(d["impPrev"] * 8), 1), (255, fmt(d["impPrev"] * 8), 1), (345, fmt(d["impFisc"] * 8), 1), (440, fmt(d["irpefNetta"] * 8), 1)])
+    riga(c, 215, [(30, "RATEI", 0), (120, "Residuo AP", 0), (210, "Maturato", 0), (300, "Goduto", 0)]); riga(c, 204, [(40, "Ferie", 0), (240, "40,00000", 1), (330, "8,00000", 1)])
+    riga(c, 190, [(450, "TOTALE COMPETENZE", 0), (575, fmt(d["totComp"]), 1)]); riga(c, 178, [(450, "TOTALE TRATTENUTE", 0), (575, fmt(d["totTratt"]), 1)])
+    riga(c, 166, [(450, "ARROTONDAMENTO", 0), (575, fmt(d["arr"]), 1)]); riga(c, 152, [(480, "NETTO DEL MESE", 0)]); riga(c, 140, [(575, fmt(d["netto"]) + " €", 1)])
+    riga(c, 124, [(430, "BANCA INVENTATA", 0)]); riga(c, 114, [(430, chi["iban"], 0)])
+
+def pagina_j(c, d, chi):
+    """Imita la disposizione dei moduli JOB di Sistemi: nella tabella solo le voci; contributi, IRPEF e totali in riquadri separati."""
+    testata(c, d, chi); y = 700
+    riga(c, y, [(30, "VOCE", 0), (60, "DESCRIZIONE", 0), (260, "Unita' di", 0), (345, "Quantita'", 1), (410, "Base", 1), (470, "TRATTENUTE", 1), (545, "COMPETENZE", 1), (552, "C", 0), (562, "I", 0)]); y -= 14
+    fuori = ("Contributi IVS", "Contributo aggiuntivo 1%", "Ritenute IRPEF")
+    for i, (t, k) in enumerate(d["comp"]):
+        riga(c, y, [(40, str(i * 11), 1), (60, t, 0), (260, "GIORNI" if i == 0 else "ORE", 0), (345, "8,000", 1), (410, "12,42904", 1), (545, fmt(k), 1), (552, "*", 0), (562, "*", 0)]); y -= 11
+    for i, x in enumerate(x for x in d["tratt"] if x[0] not in fuori): riga(c, y, [(40, str(700 + i), 1), (60, x[0], 0), (470, fmt(x[1]), 1)]); y -= 11
+    riga(c, 480, [(30, "Causale presenze/assenze", 0), (560, "Totale", 0)])
+    for i, t in enumerate(("Ore lavorate ordinarie", "Ferie", "Malattia")): riga(c, 466 - i * 11, [(30, t, 0), *[(180 + g * 22, "8,00", 1) for g in range(12)], (560, "96,00", 1)])
+    ivs = [x for x in d["tratt"] if x[0] in fuori[:2]]
+    riga(c, 420, [(30, "IMPONIBILE CONTRIBUTIVO", 0), (150, "IMPONIBILE CONTR. ARROT.", 0), (290, "RETRIBUZIONE UTILE TFR", 0)]); riga(c, 411, [(140, fmt(d["impPrev"]), 1), (280, fmt(d["impPrev"]), 1), (400, fmt(d["impPrev"] + 50), 1)])
+    riga(c, 396, [(30, "DESCRIZIONE CONTRIBUTO", 0), (175, "ALIQ.", 1), (235, "IMPONIBILE", 1), (290, "IMPORTO", 1), (300, "DESCRIZIONE CONTRIBUTO", 0), (415, "ALIQ.", 1), (462, "IMPONIBILE", 1), (500, "IMPORTO", 1), (590, "TOTALE CONTRIBUTI", 1)])
+    celle = []
+    for x, dx in zip(ivs, ((30, 175, 235, 290), (300, 415, 462, 500))): celle += [(dx[0], "INPS" if x is ivs[0] else x[0], 0), (dx[1], f"{x[3]:.3f}".replace(".", ","), 1), (dx[2], fmt(x[2]), 1), (dx[3], fmt(x[1]), 1)]
+    riga(c, 385, celle); riga(c, 370, [(590, fmt(sum(x[1] for x in ivs)), 1)])
+    for y0, titolo, m in ((340, "MESE", 1), (290, "ANNO", 9)):
+        riga(c, y0 + 9, [(10, titolo[0], 0)])
+        riga(c, y0, [(30, "IMPONIBILE FISCALE", 0), (125, "IRPEF LORDA", 0), (200, "DETR. LAV.DIPENDENTE", 0), (305, "GG", 0), (330, "DETR. CONIUGE", 0), (410, "DETR. FIGLI", 0), (480, "ULT. DETRAZIONE", 0)])
+        cel = [(115, fmt(d["impFisc"] * m), 1), (190, fmt(d["irpefLorda"] * m), 1), (295, fmt(d["detrLav"] * m), 1), (312, "30", 0)]
+        if d["ultDetr"]: cel.append((560, fmt(d["ultDetr"] * m), 1))
+        riga(c, y0 - 9, cel); riga(c, y0 - 19, [(30, "IRPEF NETTA", 0), (125, "IMPOSTA SOSTITUTIVA", 0)]); riga(c, y0 - 28, [(115, fmt(d["irpefNetta"] * m), 1)])
+    riga(c, 200, [(100, "TOTALE COMPETENZE", 0), (210, "TOTALE TRATTENUTE", 0), (320, "ARR. PRECEDENTE", 0), (410, "ARR. ATTUALE", 0), (490, "NETTO IN BUSTA", 0)])
+    riga(c, 190, [(200, fmt(d["totComp"]), 1), (310, fmt(d["totTratt"]), 1), (480, fmt(d["arr"]), 1), (575, fmt(d["netto"]), 1)])
+    riga(c, 170, [(30, "BONIFICO BANCARIO " + chi["iban"], 0)])
+
 def pagina(nome, d, chi, forma):
     c = canvas.Canvas(os.path.join(QUI, nome + ".pdf"), pagesize=(595, 842), invariant=1)
     c.setTitle(chi["nome"]); c.setAuthor(chi["azienda"])
     c.setFont("Helvetica", 8); y = 800
+    if forma in "ZJ":
+        c.setFont("Helvetica", 7); (pagina_z if forma == "Z" else pagina_j)(c, d, chi); c.showPage(); c.save(); return
     B = chi["iban"]
     riga(c, y, [(40, chi["azienda"], 0), (300, "CEDOLINO INVENTATO PER LE PROVE", 0)]); y -= 14
     riga(c, y, [(40, chi["via"], 0), (300, f"Matricola {chi['matricola']}", 0), (430, f"{MESI[d['mese']-1]} {d['anno']}", 0)]); y -= 14
@@ -118,6 +187,13 @@ CASI = [
     ("errore-netto-b", ROSSI, "B", dict(comp=[("Stipendio", 2050.0)], altre=ADD, mese=2, errore="netto"), ["netto"], 0),
     ("bonus-mancante-a", FERIE, "A", dict(comp=[("Paga base", 1200.0)], altre=[], mese=7, errore="sommaesente", mensilita=13), ["sommaesente"], 0),
     ("dicembre-a", NETTO, "A", dict(comp=[("Retribuzione ordinaria", 1980.0), ("Tredicesima", 1980.0)], altre=ADD, mese=12), [], 0),
+    # le due imitazioni di moduli veri: vedi vault/Come-funziona/Moduli.md
+    ("zucchetti-giusto", NETTO, "Z", dict(comp=[("Retribuzione", 2140.0), ("Ferie godute", 98.4), ("Permessi P.A.R. goduti", 98.4), ("Festivita' non godute", 82.3)], altre=[("Arrotond. mese pr.", .78), ("Trattenuta sindacale", 21.4), *ADD], giro=196.8, mese=10, mensilita=13, tondo=True), [], 0),
+    ("zucchetti-errore-contributi", FERIE, "Z", dict(comp=[("Retribuzione", 2140.0), ("Ferie godute", 98.4), ("Permessi P.A.R. goduti", 98.4), ("Festivita' non godute", 82.3)], altre=[("Arrotond. mese pr.", .78), ("Trattenuta sindacale", 21.4), *ADD], giro=196.8, mese=10, mensilita=13, tondo=True, errore="ivs"), ["ivs"], 0),
+    ("zucchetti-alto", ROSSI, "Z", dict(comp=[("Retribuzione", 5600.0)], altre=ADD, mese=5, mensilita=13, tondo=True), [], 0),
+    ("job-giusto", NETTO, "J", dict(comp=[("Retribuzione ordinaria", 1466.54), ("Lav.str.fino a 48 ore (15%)", 99.43), ("Carenza malattia", 209.51), ("Integraz.malattia c/ditta", 42.5)], altre=ADD, mese=3, tondo=True, esenti=[("Rimborso spese documentate", 355.6)]), [], 0),
+    ("job-errore-netto", FERIE, "J", dict(comp=[("Retribuzione ordinaria", 1466.54), ("Lav.str.fino a 48 ore (15%)", 99.43), ("Carenza malattia", 209.51), ("Integraz.malattia c/ditta", 42.5)], altre=ADD, mese=3, tondo=True, esenti=[("Rimborso spese documentate", 355.6)], errore="netto"), ["netto"], 0),
+    ("job-alto", ROSSI, "J", dict(comp=[("Retribuzione ordinaria", 5600.0)], altre=ADD, mese=5, mensilita=13, tondo=True), [], 0),
     ("anno-ignoto-b", NETTO, "B", dict(comp=[("Stipendio", 1980.0)], altre=ADD, mese=3, anno=2024), [], 0),
 ]
 if __name__ == "__main__":
