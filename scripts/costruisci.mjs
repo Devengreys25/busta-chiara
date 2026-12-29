@@ -7,7 +7,7 @@ const r = await build({ entryPoints: ['src/app.js'], bundle: true, minify: true,
 const js = r.outputFiles[0].text.replace(/<\/script/gi, '<\\/script').replace(/<!--/g, '\\x3c!--');
 const css = readFileSync('src/stile.css', 'utf8');
 const h = x => `'sha256-${createHash('sha256').update(x).digest('base64')}'`;
-const csp = ["default-src 'none'", `script-src ${h(js)}`, `style-src ${h(css)}`, "style-src-attr 'unsafe-inline'", "connect-src 'none'", "form-action 'none'", "base-uri 'none'"].join('; ');
+const csp = ["default-src 'none'", `script-src ${h(js)}`, `style-src ${h(css)}`, "style-src-attr 'unsafe-inline'", "img-src data:", "connect-src 'none'", "form-action 'none'", "base-uri 'none'"].join('; ');
 const html = readFileSync('src/pagina.html', 'utf8').replace('__CSP__', () => csp).replace('__CSS__', () => css).replace('__JS__', () => js);
 mkdirSync('docs', { recursive: true });
 writeFileSync('docs/index.html', html); writeFileSync('docs/.nojekyll', '');

@@ -25,6 +25,7 @@ Si legge su GitHub oppure con [Obsidian](https://obsidian.md): *Apri cartella co
 - [Aggiungere una voce di paga](Guide/Aggiungere-una-voce.md)
 - [Aggiungere un anno](Guide/Aggiungere-un-anno.md)
 - [Le prove](Guide/Prove.md)
+- [Il sito e i tester](Guide/Sito-e-tester.md)
 
 ## Il perché delle cose
 - [Le decisioni prese](Decisioni/README.md)
