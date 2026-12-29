@@ -1,7 +1,8 @@
 // La pizzeria: il pizzaiolo che parla e la cucina dove finiscono le fette. Disegni fatti a mano, niente immagini.
-// Nella cucina si conta: ogni ciocco, scatola, lampione o moneta è un euro su 100 guadagnati.
+// Nella cucina si conta: ogni ciocco, pizza da parte, lampione o moneta è un euro su 100 guadagnati.
 import { el } from './pezzi.js';
 import { GRUPPI } from './copia.js';
+import { fette } from './pizza.js';
 
 const S = 'http://www.w3.org/2000/svg';
 const n = (t, a = {}, ...f) => { const e = document.createElementNS(S, t); for (const [k, v] of Object.entries(a)) e.setAttribute(k, v); e.append(...f.flat(Infinity).filter(Boolean)); return e; };
@@ -43,45 +44,71 @@ export function menu(portate) {
 const DICE = {
   netto: k => `La pizza è tua: ${k} € su 100 arrivano sul conto.`,
   irpef: k => `${k} ${k === 1 ? 'ciocco' : 'ciocchi'} di legna: le tasse. Tengono acceso il forno di tutti, cioè ospedali, scuole e strade.`,
-  contributi: k => `${k} ${k === 1 ? 'scatola messa' : 'scatole messe'} da parte: i contributi. Le riapri con la pensione, oppure se ti ammali o resti senza lavoro.`,
+  contributi: k => `${k} ${k === 1 ? 'pizza messa' : 'pizze messe'} da parte: i contributi. Le ritrovi con la pensione, oppure se ti ammali o resti senza lavoro.`,
   addizionali: k => `${k} ${k === 1 ? 'lampione acceso' : 'lampioni accesi'} fuori dalla finestra: Regione e Comune, per i servizi di dove abiti.`,
   altre: k => `${k} ${k === 1 ? 'moneta' : 'monete'} nel barattolo: quote, rate, mensa e altro. Le trovi una per una in «Righe».`,
 };
-const POSTI = { contributi: [18, 91], irpef: [50, 91], netto: [50, 9], addizionali: [83, 9], altre: [84, 91] };
+const POSTI = { irpef: [34, 14.5], addizionali: [82.5, 20.5], contributi: [82.5, 32], netto: [42, 93], altre: [84.5, 93] };
+
+function pizzetta(x, y, r, giro) {
+  const g = [n('circle', { cx: x, cy: y + r * 0.12, r, fill: '#8a5a2c' }), n('circle', { cx: x, cy: y, r, fill: '#e2a257' }), n('circle', { cx: x, cy: y, r: r * 0.77, fill: '#f8e6bd' })];
+  for (let i = 0; i < 4; i++) { const a = giro + i * 1.57, u = x + Math.cos(a) * r * 0.42, v = y + Math.sin(a) * r * 0.42; g.push(i === 3 ? o(u, v, r * 0.22, r * 0.12, '#43894c', { transform: `rotate(${giro * 57} ${u} ${v})` }) : [o(u, v, r * 0.17, r * 0.17, '#3b2430'), o(u, v, r * 0.07, r * 0.07, '#b9543c')]); }
+  return n('g', { class: 'pizzetta' }, g);
+}
 
 // parti: [{ id, su100 }], già arrotondate a 100.
 export function cucina(parti, inizio) {
   const di = id => Math.max(0, Math.round(parti.find(x => x.id === id)?.su100 || 0));
-  const tasse = di('irpef'), scatole = Math.min(16, di('contributi')), luci = Math.min(6, di('addizionali')), monete = Math.min(24, di('altre'));
-  const f = 0.55 + Math.min(1, tasse / 25) * 0.6;   // più tasse, più fiamma
-  const fiamma = (x, k, c1, c2, dopo) => n('g', { transform: `translate(${x} 158) scale(${k * f})` }, n('g', { class: 'fiamma ' + dopo }, p('M0 0C-20 0-21-20-10-33C-9-25-4-25-5-33C-6-46 2-54 7-62C6-48 21-38 20-19C20-6 12 0 0 0Z', c1), p('M1 0C-9 0-11-11-4-19C-2-13 1-17 2-28C9-20 12-14 11-8C10-3 7 0 1 0Z', c2)));
+  const tasse = di('irpef'), daParte = Math.min(16, di('contributi')), luci = Math.min(6, di('addizionali')), monete = Math.min(24, di('altre'));
+  const f = 0.75 + Math.min(1, tasse / 25) * 0.5;   // più tasse, più fiamma
+  const fiamma = (x, k, dopo) => n('g', { transform: `translate(${x} 168) scale(${k * f})` }, n('g', { class: 'fiamma ' + dopo },
+    p('M0 0C-20 0-21-20-10-33C-9-25-4-25-5-33C-6-46 2-54 7-62C6-48 21-38 20-19C20-6 12 0 0 0Z', '#e4501f'), p('M0 0C-15 0-16-15-8-26C-6-19-2-20-2-27C-2-36 3-42 6-48C6-36 16-29 15-15C15-5 9 0 0 0Z', '#fb9a2e'), p('M1 0C-9 0-11-10-4-17C-2-12 1-15 2-25C9-18 12-13 11-7C10-3 7 0 1 0Z', '#ffe58f')));
   const mattoni = [];
-  for (let r = 0; r < 9; r++) for (let c = 0; c < 9; c++) mattoni.push(q(96 + c * 21 - (r % 2) * 10, 52 + r * 13, 18, 10, (r * 5 + c * 3) % 4 ? '#c9694a' : '#b85537', 2));
+  for (let r = 0; r < 11; r++) for (let c = 0; c < 11; c++) mattoni.push(q(8 + c * 22 - (r % 2) * 11, 26 + r * 14, 20, 12, ['#d2694a', '#c65b3e', '#dd7c5b', '#cc6244'][(r * 5 + c * 3) % 4], 2.5));
+  const arco = Array.from({ length: 11 }, (_, i) => { const a = Math.PI * (1 + i / 10), x = 124 + Math.cos(a) * 76, y = 160 + Math.sin(a) * 68; return q(x - 8, y - 11, 16, 22, i % 2 ? '#f6dcae' : '#eccb94', 3, { transform: `rotate(${(a * 180 / Math.PI + 90).toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)})` }); });
   const legna = [];
-  for (let i = 0, riga = 0, posto = 0; i < Math.min(tasse, 45); i++) { const quanti = 9 - (riga % 2); const x = 118 + riga % 2 * 7.5 + posto * 15, y = 252 - riga * 13; legna.push(o(x, y, 7, 7, '#7a4424'), o(x, y, 5.2, 5.2, '#e2a257'), o(x, y, 2.4, 2.4, '#c47a33')); if (++posto === quanti) { posto = 0; riga++; } }
-  const svg = n('svg', { viewBox: '0 0 360 322', role: 'img', 'aria-label': `La cucina, su 100 euro guadagnati: ${parti.filter(x => di(x.id)).map(x => `${GRUPPI[x.id].nome} ${di(x.id)}`).join(', ')}` },
-    n('defs', {}, n('clipPath', { id: 'cupola' }, p('M96 168V128C96 80 134 52 180 52S264 80 264 128V168Z')), n('clipPath', { id: 'bocca' }, p('M127 160V138C127 112 150 97 180 97S233 112 233 138V160Z'))),
-    q(0, 264, 360, 58, '#8f2010'), q(0, 262, 360, 4, '#6d1609'),
-    // la canna fumaria
-    q(166, 0, 28, 60, '#a4482d'), q(161, 34, 38, 8, '#8c3a22', 2),
-    // forno e legnaia
-    n('g', { 'clip-path': 'url(#cupola)' }, q(90, 40, 180, 130, '#e0906f'), mattoni),
-    p('M119 160V138C119 107 146 89 180 89S241 107 241 138V160Z', '#8c3a22'), p('M127 160V138C127 112 150 97 180 97S233 112 233 138V160Z', '#2a0f08'),
-    n('g', { 'clip-path': 'url(#bocca)' }, o(180, 162, 62, 26, '#7c2510'), tasse > 0 ? [fiamma(147, 0.85, '#e8662a', '#ffc95a', 'b'), fiamma(213, 0.8, '#e8662a', '#ffc95a', 'c'), fiamma(180, 1.05, '#f07c2c', '#ffe08a', 'a')] : null),
-    o(180, 157, 40, 8, '#c47a33'), o(180, 155, 38, 7, '#e2a257'), o(180, 154.5, 31, 5, '#d9412a'), [[164, 154], [178, 157], [194, 153], [181, 152]].map(([x, y]) => o(x, y, 5, 1.9, '#fff6e3')),
-    q(86, 163, 188, 12, '#e8c79a', 3), q(86, 172, 188, 3, '#c79a63'), q(96, 175, 168, 89, '#b85537'), p('M106 264V200C106 187 115 182 126 182H234C245 182 254 187 254 200V264Z', '#4a180c'), legna,
-    // le scatole per dopo
-    q(10, 262, 78, 4, '#6d1609'), Array.from({ length: scatole }, (_, i) => { const x = 16 + (i * 7 % 5), y = 252 - i * 11.5; return [q(x, y, 62, 10.5, '#d8b07a', 1.5), q(x, y, 62, 3.2, '#f0d3a4', 1.5), q(x + 24, y + 5, 14, 3, '#bd2f18', 1)]; }),
-    // la finestra sulla strada
-    q(286, 54, 64, 92, '#7a4424', 4), q(291, 59, 54, 82, '#2b2a4a'), p('M291 141V118H303V108H318V122H330V112H345V141Z', '#191832'),
-    Array.from({ length: luci }, (_, i) => { const x = 318 + (i - (luci - 1) / 2) * Math.min(18, 48 / luci); return [o(x, 86, 10, 10, '#ffd98a', { opacity: 0.28 }), q(x - 1, 88, 2, 53, '#8a86b8'), o(x, 86, 4.5, 5, '#ffe9a8')]; }),
-    q(281, 144, 74, 6, '#955a31', 2),
-    // il bancone e il barattolo
-    q(282, 216, 78, 48, '#a4482d'), q(276, 210, 84, 8, '#e8c79a', 2),
-    monete > 0 && [q(300, 172, 40, 38, '#fff6e3', 6, { opacity: 0.55 }), Array.from({ length: monete }, (_, i) => o(309 + (i % 3) * 11, 206 - Math.floor(i / 3) * 4.4, 5.4, 2.4, i % 2 ? '#c98f25' : '#f2c14b')), q(298, 168, 44, 6, '#c47a33', 3)]);
+  for (let i = 0, fila = 0, posto = 0; i < Math.min(tasse, 45); i++) { const passo = tasse > 28 ? 14.5 : 18, r = passo / 2 - 0.6, quanti = Math.floor(172 / passo) - (fila % 2), x = 124 - (quanti - 1) * passo / 2 + posto * passo, y = 262 - r - fila * passo * 0.87; legna.push(o(x, y, r, r, '#7a4424'), o(x, y, r * 0.76, r * 0.76, '#f0bd78'), o(x, y, r * 0.44, r * 0.44, '#dc9a50'), o(x, y, r * 0.2, r * 0.2, '#f0bd78')); if (++posto === quanti) { posto = 0; fila++; } }
+  const col = daParte > 12 ? 4 : 3, ripiani = Math.max(3, Math.ceil(daParte / col)), alto = 108 / ripiani, largo = 84 / col, rp = Math.min(largo, alto) / 2 - 2.2;
+  const piastrelle = Array.from({ length: 19 }, (_, i) => q(i * 20 - 1, 0, 1.6, 266, 'var(--fuga)')).concat(Array.from({ length: 14 }, (_, i) => q(0, i * 20 - 6, 360, 1.6, 'var(--fuga)')));
+  const cosa = (id, ...x) => { const g = n('g', { class: 'cosa ' + id }, x); if (di(id)) { g.classList.add('viva'); g.addEventListener('click', () => scegli(id)); } return g; };
+  const tua = fette([{ id: 'netto', su100: 100 }])[0].forme.map(x => p(x.d, x.c));
+  const svg = n('svg', { viewBox: '0 0 360 424', role: 'img', 'aria-label': `La cucina, su 100 euro guadagnati: ${parti.filter(x => di(x.id)).map(x => `${GRUPPI[x.id].nome} ${di(x.id)}`).join(', ')}` },
+    n('defs', {}, n('clipPath', { id: 'cupola' }, p('M10 180V130C10 62 62 24 124 24S238 62 238 130V180Z')), n('clipPath', { id: 'bocca' }, p('M58 172V152C58 116 88 100 124 100S190 116 190 152V172Z')),
+      n('radialGradient', { id: 'brace', cx: '50%', cy: '100%', r: '95%' }, n('stop', { offset: '0', 'stop-color': '#ff9a3a' }), n('stop', { offset: '.5', 'stop-color': '#a83412' }), n('stop', { offset: '1', 'stop-color': '#2a0f08' })),
+      n('linearGradient', { id: 'sera', x2: '0', y2: '1' }, n('stop', { offset: '0', 'stop-color': '#2f3566' }), n('stop', { offset: '1', 'stop-color': '#c86a5a' }))),
+    piastrelle,
+    // il forno: la legna delle tasse sotto, il fuoco sopra
+    cosa('irpef', q(102, 0, 44, 40, '#b5523a'), n('g', { 'clip-path': 'url(#cupola)' }, q(0, 20, 250, 170, '#f0b08c'), mattoni), arco,
+      p('M58 172V152C58 116 88 100 124 100S190 116 190 152V172Z', tasse ? 'url(#brace)' : '#2a0f08'),
+      n('g', { 'clip-path': 'url(#bocca)' }, tasse > 0 && [fiamma(88, 0.75, 'b'), fiamma(161, 0.7, 'c'), fiamma(104, 0.95, 'c'), fiamma(145, 0.9, 'b'), fiamma(124, 1.12, 'a'), [[96, 'b'], [131, 'a'], [152, 'c']].map(([x, k]) => n('circle', { cx: x, cy: 128, r: 1.7, fill: '#ffd98a', class: 'scintilla ' + k }))],
+        tasse > 0 && [q(76, 161, 58, 11, '#6b3518', 5.5, { transform: 'rotate(-5 105 166)' }), q(114, 161, 58, 11, '#83441f', 5.5, { transform: 'rotate(6 143 166)' }), o(172, 167.5, 4.6, 4.6, '#f0bd78'), o(77, 169, 4.6, 4.6, '#f0bd78')]),
+      q(2, 172, 244, 13, '#fff0d0', 4), q(2, 181, 244, 4, '#dcb987', 2), q(10, 185, 228, 81, '#c65b3e'), p('M30 266V212C30 198 40 191 54 191H194C208 191 218 198 218 212V266Z', '#42160b'), legna),
+    // la finestra: i lampioni di dove abiti
+    cosa('addizionali', q(254, 8, 86, 72, '#fff0d0', 5), q(260, 14, 74, 60, 'url(#sera)', 2), !luci && [n('circle', { cx: 274, cy: 27, r: 6, fill: '#fff0d0' }), n('circle', { cx: 277, cy: 25, r: 5.4, fill: '#393a68' })],
+      p('M260 74V56H270V48H284V60H296V52H308V44H322V57H334V74Z', '#241f45'), [[264, 60], [274, 53], [278, 59], [300, 57], [312, 49], [316, 55], [327, 62]].map(([x, y]) => q(x, y, 3, 3.6, '#ffd98a', 0.5)),
+      Array.from({ length: luci }, (_, i) => { const x = 297 + (i - (luci - 1) / 2) * Math.min(24, 62 / luci); return [n('circle', { cx: x, cy: 31, r: 10, fill: '#ffe08a', opacity: 0.35, class: 'alone' }), q(x - 1.1, 33, 2.2, 41, '#120f28'), n('circle', { cx: x, cy: 31, r: 5, fill: '#fff3c4' })]; })),
+    // la vetrinetta: le pizze da parte
+    cosa('contributi', q(246, 128, 102, 138, '#8a4a26', 7), q(252, 144, 90, 116, '#ffe9bf', 3),
+      Array.from({ length: ripiani }, (_, i) => [q(252, 147 + (i + 1) * alto - 2, 90, 3, '#c98f55')]), Array.from({ length: daParte }, (_, i) => { const fila = ripiani - 1 - Math.floor(i / col); return pizzetta(255 + largo * (i % col + 0.5), 147 + (fila + 1) * alto - 2.5 - rp, rp, i * 1.3); }),
+      p('M258 144H280L252 190V152Z', '#fff', { opacity: 0.28 }), p('M296 144H304L252 232V218Z', '#fff', { opacity: 0.2 }), q(337, 194, 3.5, 18, '#5e2f15', 1.7)),
+    // il banco, con la tua pizza
+    q(0, 266, 360, 12, '#fff0d0'), q(0, 276, 360, 4, '#dcb987'), q(0, 280, 360, 144, 'var(--banco)'), [306, 338, 372, 404].map(y => q(0, y, 360, 1.6, 'rgba(60,20,8,.13)')),
+    o(152, 344, 132, 50, 'rgba(60,20,8,.28)'),
+    cosa('netto', q(262, 326, 92, 15, '#c98f55', 7.5, { transform: 'rotate(-9 262 333)' }), o(150, 334, 130, 55, '#a96c36'), o(150, 330, 130, 55, '#dba566'), o(150, 332, 112, 46, '#8a5a2c'),
+      n('g', { transform: 'translate(150 325) scale(1.1 .47)' }, tua),
+      [[112, 'a'], [150, 'b'], [186, 'c']].map(([x, k]) => tratto(`M${x} 300C${x - 9} 290 ${x + 9} 283 ${x} 272S${x + 7} 256 ${x} 247`, '#fff6e3', 4.5)).map((e, i) => { e.setAttribute('class', 'fumo ' + 'abc'[i]); return e; })),
+    // il barattolo delle altre voci
+    monete > 0 && cosa('altre', o(325, 366, 24, 6, 'rgba(60,20,8,.28)'), q(303, 312, 44, 53, '#fff6e3', 8, { opacity: 0.45 }), Array.from({ length: monete }, (_, i) => [o(313 + (i % 3) * 12, 360.5 - Math.floor(i / 3) * 5.2, 6, 2.9, '#a8701a'), o(313 + (i % 3) * 12, 359.2 - Math.floor(i / 3) * 5.2, 6, 2.9, '#f7cd5c')]), q(301, 306, 48, 9, '#bd2f18', 4), q(308, 319, 4, 26, '#fff', 2, { opacity: 0.6 })));
   const nota = parla(inizio), tasti = [];
   let scelto = null;
+  function scegli(id) {
+    scelto = scelto === id ? null : id;
+    for (const y of tasti) y.ariaPressed = String(y.dataset.id === scelto);
+    svg.classList.toggle('scelta', !!scelto);
+    for (const g of svg.querySelectorAll('.cosa')) g.classList.toggle('questa', !!scelto && g.classList.contains(scelto));
+    nota.di(scelto ? DICE[scelto](di(scelto)) : inizio);
+  }
   for (const x of parti) { const k = di(x.id); if (!k || !POSTI[x.id]) continue; const [l, t] = POSTI[x.id];
-    const b = el('button', { type: 'button', className: 'targa', ariaPressed: 'false', style: `left:${l}%;top:${t}%`, onclick: () => { scelto = scelto === x.id ? null : x.id; for (const y of tasti) y.ariaPressed = String(y.dataset.id === scelto); nota.di(scelto ? DICE[scelto](k) : inizio); } }, x.id === 'addizionali' ? 'Comune' : GRUPPI[x.id].nome, ' ', el('b', {}, String(k))); b.dataset.id = x.id; tasti.push(b); }
+    const b = el('button', { type: 'button', className: 'targa', ariaPressed: 'false', style: `left:${l}%;top:${t}%`, onclick: () => scegli(x.id) }, x.id === 'addizionali' ? 'Comune' : GRUPPI[x.id].nome, ' ', el('b', {}, `${k} €`)); b.dataset.id = x.id; tasti.push(b); }
   return el('figure', { className: 'sala cucina' }, el('div', { className: 'scena' }, svg, tasti), nota.nodo);
 }

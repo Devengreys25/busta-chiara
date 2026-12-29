@@ -5,7 +5,7 @@
 --ok:#2c6b38;--chiedi:#7d3a00;--chiedi-f:#ffe2b0;--sale:#2c6b38;--scende:#c67514;--fuoco:#2c6b38;
 --netto:#d9412a;--contributi:#f4dfb0;--irpef:#86200f;--addizionali:#f2c14b;--altre:#4d8a4b;--ignote:#9a8674;--raggio:1rem}
 @media(prefers-color-scheme:dark){:root{--campo:#8f2412;--campo-2:#64170a;--foglio:#1f100c;--piano:#321c15;--inchiostro:#fdeedd;--tenue:#d2b3a3;--riga:#4a2d23;--blu:#ffa48c;--blu-t:#2a0f08;
---ok:#94d3a0;--chiedi:#ffcf8a;--chiedi-f:#402a10;--sale:#94d3a0;--scende:#f0a04a;--fuoco:#ffd98a}.sala{--muro:#7d4a26!important}}
+--ok:#94d3a0;--chiedi:#ffcf8a;--chiedi-f:#402a10;--sale:#94d3a0;--scende:#f0a04a;--fuoco:#ffd98a}.sala{--muro:#7d4a26!important}.cucina{--fuga:#3c5e4c!important;--banco:#7d4522!important;background:linear-gradient(#2d4a3c 60%,var(--banco) 60%)!important}}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;background:var(--foglio)}
 body{margin:0;background:var(--foglio);color:var(--inchiostro);font:400 1.0625rem/1.5 Gabarito,"Avenir Next","Segoe UI",system-ui,sans-serif}
@@ -68,10 +68,15 @@ button:active,.scegli:active{transform:translateY(1px)}
 .carta{position:relative;background:var(--foglio);border-radius:.5rem;padding:1.1rem .8rem .35rem;box-shadow:inset 0 0 0 .3rem var(--foglio),inset 0 0 0 calc(.3rem + 1.5px) var(--blu)}
 .carta .vai:last-child,.carta>details:last-child{border-bottom:0}
 .mano{position:absolute;top:-.75rem;width:2.1rem;height:auto}.mano.sinistra{left:.1rem}.mano.destra{left:4.3rem}
-.cucina{padding:0;overflow:hidden}.cucina .parla{padding:.9rem .9rem 0}
+.cucina{--fuga:#fdf6e4;--banco:#c4793f;background:linear-gradient(#dfe6c8 60%,var(--banco) 60%);padding:0;overflow:hidden}.cucina .parla{padding:.9rem .9rem 0}
 .scena{position:relative}.scena svg{display:block;width:100%;height:auto}
-.targa{position:absolute;transform:translate(-50%,-50%);background:#3f1208;color:#fff6e3;border-radius:2rem;min-height:2.75rem;padding:.3rem .75rem;font-size:1rem;font-weight:600;white-space:nowrap}.targa b{font-weight:800;font-size:1.15rem}
-.targa:active{transform:translate(-50%,-48%)}.targa[aria-pressed=true]{background:#fff6e3;color:#3a140c}
+.targa{position:absolute;transform:translate(-50%,-50%);background:#3f1208;color:#fff6e3;border-radius:.7rem;min-height:2.75rem;padding:.25rem .6rem;font-size:.98rem;font-weight:600;white-space:nowrap}.targa b{font-weight:800;font-size:1.12rem}
+.targa[aria-pressed=true]{background:#ffd98a;color:#3a140c}.targa:active{transform:translate(-50%,-48%)}
+/* si tocca un oggetto e gli altri si fanno da parte */
+.cosa{transition:opacity .25s}.viva{cursor:pointer}.scelta .cosa:not(.questa){opacity:.28}
+.fumo{opacity:0;animation:fumo 3.6s infinite ease-out}.fumo.b,.scintilla.b{animation-delay:1.2s}.fumo.c,.scintilla.c{animation-delay:2.1s}@keyframes fumo{0%{opacity:0;transform:translateY(8px)}35%{opacity:.75}100%{opacity:0;transform:translateY(-14px)}}
+.scintilla{animation:scintilla 2.4s infinite ease-out}@keyframes scintilla{0%{opacity:0;transform:translateY(26px)}30%{opacity:1}100%{opacity:0;transform:translateY(-22px)}}
+.alone{animation:alone 3s infinite alternate}@keyframes alone{to{opacity:.6}}
 .fiamma{transform-box:fill-box;transform-origin:50% 100%;animation:arde .7s infinite alternate ease-in-out}.fiamma.b{animation-duration:.55s}.fiamma.c{animation-duration:.85s}@keyframes arde{from{transform:scale(1,.9) skewX(-3deg)}to{transform:scale(.94,1.1) skewX(4deg)}}
 .campo-blu .gruppi button{display:grid;grid-template-columns:1.25rem 1fr auto;gap:.7rem;align-items:center;width:100%;min-height:2.9rem;padding:.2rem 0;background:none;text-align:left;font-weight:600;line-height:1.1;border-radius:.3rem}
 .gruppi i{width:1.25rem;height:1.25rem;border-radius:50%;border:.2rem solid #e2a257}

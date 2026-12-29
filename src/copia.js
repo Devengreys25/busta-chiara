@@ -2,7 +2,7 @@ import { pizzaSuTela } from './pizza.js';
 // La copia da condividere: nasce da pochi numeri interi e da scritte fisse. Non riceve il cedolino.
 export const GRUPPI = {
   netto: { nome: 'A te', ruolo: 'La tua pizza', spiega: 'Questa è tua: arriva sul conto, bella calda.', col: '#d9412a' },
-  contributi: { nome: 'Pensione', ruolo: 'Le scatole per dopo', spiega: 'Questa la metto in scatola per dopo. Va all\'INPS: pensione, malattia, disoccupazione. L\'azienda ne aggiunge altra, che qui non vedi.', col: '#f4dfb0' },
+  contributi: { nome: 'Pensione', ruolo: 'Le pizze per dopo', spiega: 'Questa la metto da parte per dopo. Va all\'INPS: pensione, malattia, disoccupazione. L\'azienda ne aggiunge altra, che qui non vedi.', col: '#f4dfb0' },
   irpef: { nome: 'Tasse', ruolo: 'La legna del forno', spiega: 'Questa è la legna del forno. È l\'IRPEF, la tassa sul reddito: va allo Stato, già con gli sconti che ti spettano.', col: '#86200f' },
   addizionali: { nome: 'Regione e Comune', ruolo: 'I lampioni in strada', spiega: 'Questa accende i lampioni di dove abiti. Quasi sempre a rate, sul reddito dell\'anno prima.', col: '#f2c14b' },
   altre: { nome: 'Altro', ruolo: 'Le monete nel barattolo', spiega: 'Monete nel barattolo. Quote, rate, mensa e altre voci. Le trovi una per una in «Righe».', col: '#4d8a4b' },

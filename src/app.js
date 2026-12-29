@@ -54,7 +54,7 @@ function inizio(errore) {
         portata('Ho una busta', 'Perché cambia, se è giusta, cosa torna.', 'Dammi qua, controllo gli ingredienti.', ['confronta', 'giusto', 'conguaglio', 'mano'], () => file.click()),
         portata('Cambio lavoro', 'Offerte, dimissioni, partita IVA.', 'Cambi pizzeria? Prima facciamo due conti.', ['simula', 'offerte', 'uscita', 'piva']),
         portata('Sono solo curioso', 'Gli altri, gli straordinari, il TFR.', 'Sbircia pure nelle altre cucine.', ['posizione', 'ora', 'tfr'])])),
-      blocco('In cucina, su 100 €', cucina(finto, 'Ogni ciocco e ogni scatola è un euro. Tocca un cartello.')),
+      blocco('In cucina, su 100 €', cucina(finto, 'La pizza grande è tua. Tocca il forno o la vetrinetta.')),
       blocco('La tua busta non esce da qui', el('div', { className: 'trama' }, el('div', {},
         el('p', {}, 'La pagina ha le connessioni bloccate. Vuoi la prova? Metti la ', el('b', {}, 'modalità aereo'), ' e poi apri il file: funziona lo stesso.'),
         el('p', {}, 'Tiene solo le voci di paga che conosce, con gli importi. Nome, codice fiscale, IBAN e azienda non vengono conservati.')))),
@@ -194,7 +194,7 @@ function vistaRiassunto({ avviso, parti, netto, tot, chiedi, ok }) {
       el('button', { className: 'vai', onclick: () => vaiA('righe') }, el('span', {}, 'Le righe, una per una', el('small', {}, 'Cos\'è, perché c\'è, chi l\'ha deciso.'))),
       ral && el('button', { className: 'vai', onclick: stipendio }, el('span', {}, `La tua RAL è circa ${(Math.round(ral.ral / 100) * 100).toLocaleString('it-IT', { useGrouping: 'always' })} €`, el('small', {}, 'Confrontala con gli altri e guarda quanto salirà.'))),
       s.mese && c && origine === 'tuo' && el('label', { className: 'scegli vai' }, el('span', {}, 'Perché è cambiato? Confronta un altro mese', el('small', {}, 'Scegli il PDF di un mese diverso.')), el('input', { type: 'file', accept: 'application/pdf,.pdf', multiple: true, onchange: e => apriTanti([...e.target.files], [s]) }))),
-    parti && c && !ignote && !serio(s.voci) && blocco('In cucina, su 100 €', cucina(parti, 'Ogni ciocco, scatola o moneta è un euro su 100. Tocca un cartello.')),
+    parti && c && !ignote && !serio(s.voci) && blocco('In cucina, su 100 €', cucina(parti, 'La pizza grande è tua. Ogni altro oggetto è un euro su 100: toccali.')),
     accumuli(), parti && condividi(parti), s.coperti && copertura(), piede())];
 }
 
@@ -278,7 +278,7 @@ function spiegazione(voce) {
 function rapporto() {
   const v = s.voci, c = s.campi, t = lato => v.reduce((n, x) => n + x[lato], 0);
   const torna = (lato, k) => c[k] === undefined ? 'totale non trovato' : Math.abs(t(lato) - c[k]) <= 0.05 ? 'torna' : 'non torna';
-  return ['Busta Chiara 0.17', `Contratto: ${s.ccnl || 'codice non trovato'}`, `Righe lette: ${v.length}, capite: ${v.filter(x => x.id).length}`, `Mese trovato: ${s.mese ? 'sì' : 'no'}`,
+  return ['Busta Chiara 0.18', `Contratto: ${s.ccnl || 'codice non trovato'}`, `Righe lette: ${v.length}, capite: ${v.filter(x => x.id).length}`, `Mese trovato: ${s.mese ? 'sì' : 'no'}`,
     `Somma guadagnato: ${torna('comp', 'totComp')}`, `Somma trattenute: ${torna('tratt', 'totTratt')}`,
     `Caselle non trovate: ${CAMPI.filter(k => c[k.id] === undefined).map(k => k.nome).join(', ') || 'nessuna'}`].join('\n');
 }
