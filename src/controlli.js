@@ -1,6 +1,7 @@
 // I controlli. Ognuno dice: torna, da chiedere, oppure non lo so controllare (e perché).
 // Mai «l'azienda ha sbagliato»: una differenza spesso ha una ragione che dal cedolino non si vede.
 import { FONTI, REGOLE, irpefLordaMese } from './regole.js';
+import { sommaScritto } from './strumenti.js';
 import { PER_ID, RATEI } from './voci.js';
 
 export const euro = n => n.toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: 'always' }) + ' €';
@@ -123,7 +124,8 @@ export function controlla(s) {
     }
   }
   if (gruppo(s, 'addizionali')) di('addizionali', 'Le tasse di Regione e Comune', 'boh', 'Si calcolano sul reddito dell\'anno scorso e cambiano da un Comune all\'altro: da questo foglio non si possono verificare.');
-  di('minimi', 'La paga minima del tuo contratto', 'boh', 'Dipende dal contratto e dal livello. Si controlla a parte, con la domanda «Mi pagano il giusto?».');
+  const scritto = sommaScritto(s.scritto);
+  di('minimi', 'La paga minima del tuo contratto', 'boh', scritto ? `Sulla busta c'è scritto ${euro(scritto)} al mese, fra paga base e contingenza. Per sapere se è quella giusta usa la domanda «Mi pagano il giusto?».` : 'Dipende dal contratto e dal livello. Si controlla a parte, con la domanda «Mi pagano il giusto?».');
   return out;
 }
 

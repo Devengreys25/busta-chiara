@@ -200,8 +200,8 @@ function vistaRiassunto({ avviso, parti, netto, tot, chiedi, ok }) {
     el('div', { className: 'intro', style: 'padding-top:0' },
       origine === 'esempio' && el('p', { className: 'tenue' }, 'Esempio: persona, azienda e numeri sono inventati.'),
       avviso && el('p', { role: 'alert' }, avviso),
-      el('h1', {}, el('span', { className: 'prima' }, c ? `${mese ? `${/^[ao]/.test(mese) ? 'Ad' : 'A'} ${mese}` : 'Questo mese'} ti arrivano` : 'Il netto'), el('span', { className: 'importo' }, c ? euro(netto) : 'non trovato')),
-      parti && el('p', { className: 'frase' }, `Ne hai guadagnati ${euro(tot)}. ${c ? `Gli altri ${euro(Math.max(0, tot - netto))} non sono spariti: ecco chi se li è mangiati.` : ''}`),),
+      el('h1', {}, el('span', { className: 'prima' }, c ? `${mese ? `${/^[ao]/.test(mese) ? 'Ad' : 'A'} ${mese}` : 'Questo mese'} ti arrivano netti` : 'Il netto'), el('span', { className: 'importo' }, c ? euro(netto) : 'non trovato')),
+      parti && el('p', { className: 'frase' }, 'Il lordo, cioè la paga prima di contributi e tasse, è ', el('b', {}, euro(tot)), `. ${c ? `La differenza, ${euro(Math.max(0, tot - netto))}, non è sparita: ecco chi se l'è mangiata.` : ''}`),),
     parti && pizza(parti, tipo ? [el('b', {}, `Questo mese: ${tipo.nome}.`), ` ${tipo.perche} Tocca una fetta e ti dico chi l'ha presa.`] : 'Ogni fetta è una parte di quello che hai guadagnato. Toccala per sapere chi l\'ha presa.'))),
   foglio('riassunto',
     ignote > 0 && origine !== 'mano' && el('p', { role: 'alert' }, `Ho letto solo una parte del cedolino: non so dirti cosa sono ${euro(ignote)} di trattenute. Il netto e i totali restano validi.`),
@@ -295,7 +295,7 @@ function spiegazione(voce) {
 function rapporto() {
   const v = s.voci, c = s.campi, t = lato => v.reduce((n, x) => n + x[lato], 0);
   const torna = (lato, k) => c[k] === undefined ? 'totale non trovato' : Math.abs(t(lato) - c[k]) <= 0.05 ? 'torna' : 'non torna';
-  return ['Busta Chiara 0.27', `Contratto: ${s.ccnl || 'codice non trovato'}`, `Righe lette: ${v.length}, capite: ${v.filter(x => x.id).length}`, `Mese trovato: ${s.mese ? 'sì' : 'no'}`,
+  return ['Busta Chiara 0.28', `Contratto: ${s.ccnl || 'codice non trovato'}`, `Righe lette: ${v.length}, capite: ${v.filter(x => x.id).length}`, `Mese trovato: ${s.mese ? 'sì' : 'no'}`,
     `Somma guadagnato: ${torna('comp', 'totComp')}`, `Somma trattenute: ${torna('tratt', 'totTratt')}`,
     `Caselle non trovate: ${CAMPI.filter(k => c[k.id] === undefined).map(k => k.nome).join(', ') || 'nessuna'}`].join('\n');
 }

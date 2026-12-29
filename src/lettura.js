@@ -77,7 +77,7 @@ export function leggi(pezzi) {
 
 function leggiCon(pezzi, tolleranza) {
   const righe = inRighe(pezzi, tolleranza);
-  const esito = { mese: null, anno: null, ccnl: null, agenzia: false, livello: null, qualifica: null, finora: null, mensile: null, aParte: null, ratei: [], ore: false, voci: [], campi: {} };
+  const esito = { mese: null, anno: null, ccnl: null, agenzia: false, livello: null, qualifica: null, finora: null, mensile: null, scritto: null, aParte: null, ratei: [], ore: false, voci: [], campi: {} };
   const campi = {}, annuale = {}, livelli = [], lavori = new Set();
   let colonne = null, pagina = 0, pezziUsati = 0;
   for (const r of righe) if (annuale[r.pag] === undefined && r.celle.some(c => ANNUALE.test(norma(c.t)))) annuale[r.pag] = r.y + 8;
@@ -109,6 +109,7 @@ function leggiCon(pezzi, tolleranza) {
       }
     });
     esito.mensile ??= pagaMensile(righe, i);
+    if (!colonne) esito.scritto ??= minimoScritto(righe, i);
     const griglia = ratei(righe, i); if (griglia.length) { esito.ratei.push(...griglia); esito.ore ||= r.celle.some(c => /\(ORE\)/i.test(c.t)); pezziUsati += griglia.length * 4; colonne = null; return; }
     const aParte = imposta(righe, i); if (aParte) campi.aParte ??= aParte;
     const rateo = unRateo(r); if (rateo) { esito.ratei.push(rateo); pezziUsati += 5; colonne = null; return; }
@@ -179,6 +180,20 @@ function pagaMensile(righe, i) {
     const v = righe[k].celle.find(d => eImporto(d.t) && d.x0 > c.x0 - 12); if (v) return numero(v.t);
   }
   return null;
+}
+// Il riquadro in alto con i pezzi della paga: «Paga base 1.500,00 Contingenza 520,00», oppure i nomi sopra e i numeri sotto.
+const PEZZI = [['base', /^(?:retr(?:ibuzione)? base|paga base|minimo(?: tabellare| contrattuale)?)$/], ['contingenza', /^(?:ind(?:ennita)? )?conting(?:enza)?$/], ['edr', /^e ?d ?r$/], ['ear', /^e ?a ?r$/]];
+function minimoScritto(righe, i) {
+  const r = righe[i], out = { base: 0, contingenza: 0, edr: 0, ear: 0 }, quale = t => PEZZI.find(([, re]) => re.test(norma(t)))?.[0];
+  if (r.celle.some(c => eImporto(c.t.split(' ')[0]))) { // accanto: nome, numero, nome, numero
+    // il riquadro può occupare più righe: si leggono anche le tre sotto, se sono vicine
+    if (!r.celle.some(c => quale(c.t) === 'base')) return null;
+    for (const x of righe.slice(i, i + 4).filter(x => x.pag === r.pag && r.y - x.y < 36)) for (const m of x.celle.map(c => c.t).join(' ').matchAll(/([A-Za-z][A-Za-z.' ]*?)\s+(\d[\d.]*,\d{2,5})(?=\s|$)/g)) { const k = quale(m[1]); if (k) out[k] ||= numero(m[2]); }
+  } else if (r.celle.some(c => quale(c.t) === 'base')) {
+    const sotto = righe[i + 1]; if (!sotto || sotto.pag !== r.pag || r.y - sotto.y > 14) return null;
+    for (const d of sotto.celle) if (eImporto(d.t)) { const k = quale(r.celle.findLast(c => c.x0 <= d.x0 + 4)?.t || ''); if (k) out[k] ||= numero(d.t); }
+  }
+  return out.base >= 500 ? out : null; // sotto è una paga a ore o a giorni, o un part-time molto piccolo: meglio niente
 }
 // Ferie e permessi in una griglia: i titoli sopra, «Maturati, Goduti, Residui totali» sotto, i numeri ancora sotto.
 const GRIGLIA = [['residuo', /^res(?:idui)? anni prec$/], ['maturato', /^maturati$/], ['goduto', /^goduti$/], ['saldo', /^residui(?: totali)?$/]];

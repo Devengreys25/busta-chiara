@@ -133,7 +133,7 @@ def pagina_g(c, d, chi):
     et(697, (22, "CODICE", 0), (175, "DIPENDENTE", 0), (318, "CODICE FISCALE", 0), (485, "LIVELLO", 0)); da(684, (18, chi["matricola"], 0), (90, f"{chi['cognome']} {chi['nome']}", 0), (316, chi["cf"], 0), (482, "B1", 0))
     et(676, (22, "MATRICOLA", 0), (66, "DATA NASCITA", 0)); da(664, (63, "01/01/1980", 0), (180, "333 0000000", 0), (341, "Impiegati", 0))
     et(653.5, (209, "ORE LAV.", 0), (498, "SET.INPS", 0)); da(641, (208, "152", 0), (234, "00", 0), (512, "5CNEL V212", 0))
-    et(630.8, (226, "E L E M E N T I  D E L L A  R E T R I B U Z I O N E", 0)); da(620.8, (18, "Paga base", 0), (202, "1900,00", 1), (208, "Contingenza", 0), (367, "500,00", 1))
+    et(630.8, (226, "E L E M E N T I  D E L L A  R E T R I B U Z I O N E", 0)); da(620.8, (18, "Paga base", 0), (202, "1900,00", 1), (208, "Contingenza", 0), (367, "500,00", 1)); da(610.6, (18, "EAR", 0), (202, "40,00", 1), (208, "Integrazioni", 0), (367, "159,00", 1))
     et(592, (504, "TOTALE", 0)); da(580, (576, "2400,00", 1))
     et(572.7, (28, "CODICE", 0), (116, "DESCRIZIONE VOCE", 0), (235, "ORE/GIORNI", 0), (286, "IMPORTO UNITARIO", 0), (362, "IMPORTI FIGURATI", 0), (439, "C O M P E T E N Z E", 0), (515, "T R A T T E N U T E", 0))
     y = 559.7; da(y, (63, "GG Detr:  31", 0)); y -= 10.2; da(y, (63, "Data inizio missione 01/02/2025", 0)); y -= 10.2

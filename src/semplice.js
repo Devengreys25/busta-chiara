@@ -54,7 +54,7 @@ export function disegnaFoglio(d, aMano) {
   f(700, 34, CHIARO); s(d.quando, 72, 104);
   f(700, 40, '#fff'); s('Ti arrivano', 72, 196);
   let px = 128; do { f(800, px); px -= 4; } while (g.measureText(euro(d.netto)).width > 550); g.fillStyle = '#fff'; s(euro(d.netto), 66, 316);
-  f(500, 28, CHIARO); s(`Hai guadagnato ${euro(d.totComp)}`, 72, 390); s(`e ti hanno tolto ${euro(d.totTratt)}.`, 72, 428);
+  f(500, 28, CHIARO); s(`Hai guadagnato ${euro(d.totComp)} lordi`, 72, 390); s(`e ti hanno tolto ${euro(d.totTratt)}.`, 72, 428);
   pizzaSuTela(g, d.parti, 836, 248, 150);
   d.parti.forEach((p, n) => { const y = 102 + n * 60; bollo(p.id, 1012, y - 7); f(800, 32, '#fff'); s(`${p.su100}%`, 1030, y + 4); f(500, 20, CHIARO); s(GRUPPI[p.id].nome, 1030, y + 26); });
   f(500, 20, CHIARO); s('Ogni fetta è una parte di quello che hai guadagnato.', 686, 462);

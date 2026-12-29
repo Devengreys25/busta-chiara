@@ -47,8 +47,8 @@ export function pizza(parti, invito, { legenda = true } = {}) {
   // Lo scontrino: guadagnato, meno tolto, uguale quello che resta. Ogni riga tolta si tocca, come la sua fetta.
   const mio = vive.find(p => p.id === 'netto'), tolte = vive.filter(p => p.id !== 'netto').sort((a, b) => b.euro - a.euro), tutto = vive.reduce((t, p) => t + p.euro, 0);
   const righe = legenda ? tolte.map(p => tasto(p.id, { className: 'tolta' }, el('span', {}, GRUPPI[p.id].nome, el('small', {}, `${p.su100}%`)), el('b', {}, `− ${euro(p.euro)}`))) : [];
-  const totale = legenda && mio && tasto('netto', { className: 'resta' }, el('span', {}, 'Resta a te', el('small', {}, `${mio.su100}%`)), el('b', {}, euro(mio.euro)));
-  const scontrino = legenda && el('div', { className: 'gruppi' }, el('p', { className: 'conto-titolo' }, 'Il conto del mese'), el('p', { className: 'paga-intera' }, el('span', {}, 'Hai guadagnato'), el('b', {}, euro(tutto))), righe, totale);
+  const totale = legenda && mio && tasto('netto', { className: 'resta' }, el('span', {}, 'Resta a te', el('small', {}, 'netto')), el('b', {}, euro(mio.euro)));
+  const scontrino = legenda && el('div', { className: 'gruppi' }, el('p', { className: 'conto-titolo' }, 'Il conto del mese'), el('p', { className: 'paga-intera' }, el('span', {}, 'Hai guadagnato', el('small', {}, 'lordo')), el('b', {}, euro(tutto))), righe, totale);
   const tasti = [...etichette, ...righe, ...(totale ? [totale] : [])];
   return el('figure', { className: 'pizza' }, el('div', { className: 'tonda' }, svg, etichette), lui.nodo, scontrino);
 }

@@ -199,6 +199,7 @@ dt{font-weight:700;color:var(--blu);font-size:.98rem}
 .chiedi h3{color:var(--chiedi);font-size:1.35rem}
 .chiedi blockquote{margin:0;font-weight:600}
 .chiedi button{background:var(--chiedi);color:var(--chiedi-f)}
+.pronta blockquote{margin:0;font-weight:600}.pronta button{background:var(--blu);color:var(--blu-t)}
 [role=alert]{background:var(--chiedi-f);color:var(--chiedi);padding:1rem 1.1rem;border-radius:var(--raggio);font-weight:500}
 canvas{width:100%;max-width:26rem;height:auto;border-radius:var(--raggio);display:block}
 pre{white-space:pre-wrap;font:inherit;font-size:.95rem;color:var(--tenue);background:var(--piano);border-radius:var(--raggio);padding:1rem;margin:0}

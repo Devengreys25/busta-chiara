@@ -16,6 +16,11 @@ export function minimo({ ccnl, livello, anni = 0, orario = 100, fissa, quando })
   return { esito, sa, vecchia: vecchia(p, quando), base, scatti, n, atteso, scarto: c2(fissa - atteso), dal: t.dal };
 }
 
+// Il minimo scritto sulla busta stessa: vale per ogni contratto e ogni anno, senza tabelle da tenere aggiornate.
+export const sommaScritto = x => x ? c2(x.base + x.contingenza + x.edr + x.ear) : 0;
+// Se conosciamo il minimo che viene dopo quella data, si può dire a che cifra deve arrivare.
+export const prossimo = (ccnl, livello, quando) => { const t = CONTRATTI[ccnl]?.paghe?.tabelle.find(t => t.dal > quando && t.livelli[livello]); return t ? { dal: t.dal, minimo: t.livelli[livello] } : null; };
+
 // Il conguaglio: le tasse giuste sull'anno intero contro quelle già tolte. I mesi che mancano si stimano uguali alla media.
 export function conguaglio({ imponibile, irpef, bonus = 0, familiari = 0, mesi, mancano = 0, extra = 0, giorni = 365 }) {
   const media = imponibile / mesi, k = (mesi + mancano) / mesi, quota = giorni / 365;

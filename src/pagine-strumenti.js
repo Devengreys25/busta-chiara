@@ -2,7 +2,7 @@ import { ARCHIVIO_CNEL, A_MANO, CONTRATTI, conPaghe } from './contratti.js';
 import { euro } from './controlli.js';
 import { blocco, el, perc, peso, riga } from './pezzi.js';
 import { dataLunga, fra, num, oggi, strumento, tondo } from './strumento.js';
-import { NASPI, conguaglio, dueTfr, finePreavviso, giorniPreavviso, mesiMaturati, minimo, naspi, offerta, oraExtra, uscita } from './strumenti.js';
+import { NASPI, conguaglio, dueTfr, finePreavviso, giorniPreavviso, mesiMaturati, minimo, naspi, offerta, oraExtra, prossimo, sommaScritto, uscita } from './strumenti.js';
 import { anno } from './simula.js';
 import { MESI } from './voci.js';
 
@@ -25,14 +25,25 @@ export function tabellaMia(aggiorna) {
     el('small', {}, 'Il divisore dice quante ore fanno un mese. 173 è il più comune a 40 ore. Questi numeri restano sul telefono e spariscono quando chiudi.'));
 }
 
+// Senza tabella per quel mese o quel contratto: il minimo lo dice la busta, e la domanda da fare è se è quello giusto.
+function dallaBusta(mio, fissa, x, copia) {
+  const [anno, mese] = G.quando.split('-'), sopra = fissa - mio, poi = prossimo(G.ccnl, G.livello, G.quando), noto = G.ccnl !== A_MANO;
+  const domanda = `Buongiorno, sul cedolino di ${MESI[mese - 1]} ${anno} il mio minimo, cioè paga base e contingenza, è ${euro(mio)} lordi al mese. Mi confermate che è quello previsto dal contratto${noto ? ` per il ${x.etichetta(G.livello).replace(/^L/, 'l')}` : ''} in quel mese?`;
+  return { prima: 'Il minimo scritto sulla tua busta è', grande: euro(mio), frase: !fra(fissa, 100, 20000) ? 'È la somma di paga base e contingenza.' : sopra > 1 ? `Tu prendi ${euro(sopra)} in più al mese, fra superminimo e altre voci fisse.` : 'È quasi tutta la tua paga fissa: non vedo un superminimo.', esito: [
+    el('div', { className: 'nota pronta' }, p(`${noto ? 'Di quel mese' : 'Di questo contratto'} non ho la tabella, quindi non ti dico se è quello giusto. Puoi chiederlo così:`), el('blockquote', {}, domanda), el('button', { onclick: e => copia(domanda, e.currentTarget) }, 'Copia la domanda')),
+    poi && poi.minimo > mio && blocco('Il prossimo aumento', p('Dal ', el('b', {}, dataLunga(poi.dal)), ' il minimo del tuo livello è ', el('b', {}, euro(poi.minimo)), `: ${euro(poi.minimo - mio)} in più. Da quel mese controlla che sulla busta salga anche il tuo.`), sopra > 1 && tenue('Se hai un superminimo «assorbibile», l\'aumento può essere scalato da lì: il totale allora non cambia.')),
+    blocco('Se vuoi controllare da solo', p('Il contratto si legge gratis nell\'', el('a', { href: ARCHIVIO_CNEL, target: '_blank', rel: 'noopener noreferrer' }, 'archivio del CNEL'), '. Cerca «tabelle retributive» e il tuo livello.'))] };
+}
+
 // ---- Mi pagano il giusto? ----
-const G = { ccnl: 'H011', livello: '4', anni: 0, orario: '100', fissa: '', apprendista: false, quando: '', nota: '' };
+const G = { ccnl: 'H011', livello: '4', anni: 0, orario: '100', fissa: '', apprendista: false, quando: '', nota: '', scritto: null };
 export function paginaGiusto({ barra, piede, s, copia }) {
   const paghe = CONTRATTI[s?.ccnl]?.paghe;
-  Object.assign(G, { quando: s?.mese && s.anno ? `${s.anno}-${String(s.mese).padStart(2, '0')}-01` : oggi(), nota: '' });
+  Object.assign(G, { quando: s?.mese && s.anno ? `${s.anno}-${String(s.mese).padStart(2, '0')}-01` : oggi(), nota: '', scritto: null });
   if (paghe && G.ccnl !== s.ccnl) Object.assign(G, { ccnl: s.ccnl, livello: paghe.solito });
   if (paghe && s.livello) G.livello = s.livello;
-  if (s?.ccnl && !paghe) Object.assign(G, { ccnl: A_MANO, livello: 'mio' });
+  if ((s?.ccnl || s?.scritto) && !paghe) Object.assign(G, { ccnl: A_MANO, livello: 'mio' });
+  if (s?.scritto) G.scritto = { n: sommaScritto(s.scritto), ccnl: G.ccnl, livello: G.livello };
   if (paghe) {
     const ora = !s.mensile && s.ore && s.voci.find(v => v.id === 'paga' && v.ore > 0 && v.base > 0), fisse = s.mensile || s.voci.filter(v => ['paga', 'contingenza', 'edr', 'superminimo', 'scatti'].includes(v.id)).reduce((t, v) => t + v.comp, 0);
     G.fissa = ora ? (ora.base * paghe.divisore).toFixed(2).replace('.', ',') : fisse > 0 ? fisse.toFixed(2).replace('.', ',') : '';
@@ -45,11 +56,14 @@ export function paginaGiusto({ barra, piede, s, copia }) {
     c.altro('Anni in azienda, orario, apprendistato.', tenue('Lavori con un\'agenzia? Scegli il contratto dell\'azienda dove lavori. Il livello è scritto in alto sul cedolino. La paga fissa somma paga base, contingenza, scatti e superminimo.'), c.scelta('Anni compiuti in questa azienda', 'anni', anniScelta), c.testo('Orario in percentuale', 'orario', '100 è tempo pieno, 50 è metà.'),
     c.spunta('Sono apprendista', 'apprendista', 'La tua paga può partire più bassa: scegli il livello con cui ti pagano adesso.'))]; }, () => {
     const fissa = num(G.fissa), orario = num(G.orario), x = CONTRATTI[G.ccnl].paghe;
+    const mio = G.scritto?.ccnl === G.ccnl && G.scritto.livello === G.livello ? G.scritto.n : 0;
+    const r = (G.ccnl !== A_MANO || x.tabelle[0].livelli.mio) && fra(orario, 10, 100) ? minimo({ ...G, anni: +G.anni, orario, fissa }) : null;
+    if (mio && !r) return dallaBusta(mio, fissa, x, copia);
     if (!fra(fissa, 100, 20000) || !fra(orario, 10, 100)) return manca('Mi pagano il giusto?', G.fissa ? 'Controlla: la paga è quella lorda di un mese, l\'orario va da 10 a 100.' : 'Tre risposte e te lo dico.');
     if (G.ccnl === A_MANO && !x.tabelle[0].livelli.mio) return manca('Mi pagano il giusto?', 'Scrivi il minimo del tuo livello, preso dalla tabella del contratto.');
-    const r = minimo({ ...G, anni: +G.anni, orario, fissa }), senza = !r?.sa && r?.n > 0;
+    const senza = !r?.sa && r?.n > 0;
     if (!r) return manca('Questo mese non lo so', `Non ho la tabella dei minimi in vigore il ${dataLunga(G.quando)}: la mia parte dal ${dataLunga(x.tabelle[0].dal)}.`);
-    const domanda = `Buongiorno, vorrei capire come è composta la mia paga fissa. Per il ${x.etichetta(G.livello).toLowerCase()}${orario < 100 ? `, al ${perc(orario)} di orario,` : ''} trovo ${euro(r.base)} lordi al mese di minimo${r.scatti ? ` e ${euro(r.scatti)} di scatti` : ''}, ma sul cedolino ne vedo ${euro(fissa)}. Mi aiutate a capire la differenza?`;
+    const domanda = `Buongiorno, vorrei capire come è composta la mia paga fissa. Per il ${x.etichetta(G.livello).replace(/^L/, 'l')}${orario < 100 ? `, al ${perc(orario)} di orario,` : ''} trovo ${euro(r.base)} lordi al mese di minimo${r.scatti ? ` e ${euro(r.scatti)} di scatti` : ''}, ma sul cedolino ne vedo ${euro(fissa)}. Mi aiutate a capire la differenza?`;
     const testi = { ok: r.scarto > 1 ? ['Sei sopra il minimo di', tondo(r.scarto), 'Al mese, lordi. Quello in più di solito si chiama superminimo.' + (senza ? ' Dentro ci sono anche gli scatti, che non so quanto valgono.' : '')] : ['Sei al minimo del contratto', '', senza ? 'Il minimo c\'è. Con i tuoi anni potresti avere anche degli scatti: qui non so di quanto, chiedilo.' : 'La paga fissa è quella prevista per il tuo livello.'],
       scatti: ['Controlla gli scatti', '', `Il minimo c'è, ma con ${G.anni} anni di lavoro mi aspettavo anche ${euro(r.scatti)} di scatti.`],
       sotto: ['C\'è una cosa da chiedere', '', `La paga che hai scritto è ${euro(Math.abs(r.scarto))} sotto quella che mi aspettavo. Può esserci un motivo che da qui non vedo.`] }[r.esito];
@@ -58,6 +72,7 @@ export function paginaGiusto({ barra, piede, s, copia }) {
       r.vecchia && el('p', { role: 'alert' }, `Dal ${dataLunga(x.incerto)} questi minimi potrebbero essere saliti: la mia tabella è di prima. Quello vero può essere più alto.`),
       blocco('I due numeri', barre([['La tua paga fissa', fissa, 'tu', '', euro(fissa)], ['Il minimo che mi aspetto', r.atteso, '', r.n ? `${r.n === 1 ? 'uno scatto compreso' : `${r.n} scatti compresi`}` : '', euro(r.atteso)]])),
       blocco('Prima di preoccuparti', el('div', { className: 'righe' },
+        mio > 0 && orario === 100 && riga('Il minimo scritto sulla tua busta', el('b', {}, euro(mio)), p(Math.abs(mio - r.base) < 0.06 ? 'È lo stesso del contratto, al centesimo.' : mio < r.base ? `Nel contratto, dal ${dataLunga(r.dal)}, è ${euro(r.base)}. Può essere diviso in altre voci, oppure manca l'ultimo aumento: vale la pena chiederlo.` : `Nella mia tabella è ${euro(r.base)}. Può esserci un aumento che non conosco, o una voce in più.`)),
         riga('Il livello è quello giusto?', null, p('È il controllo che conta di più: il livello dipende da quello che fai ogni giorno, non dal nome sul biglietto da visita. Le mansioni di ogni livello sono descritte nel contratto.')),
         riga('Cosa può spiegare una differenza', null, p('Apprendistato, livello d\'ingresso, part-time, scatti che partono da una data diversa, un contratto aziendale. Per questo c\'è una domanda e non un\'accusa.')),
         riga('Cosa non controllo', null, p(`${G.ccnl === A_MANO ? 'I minimi li hai scritti tu.' : `Minimi in vigore dal ${dataLunga(r.dal)}, ${x.avviso}.`} Non controllo straordinari, premi e indennità.`)))) ] };

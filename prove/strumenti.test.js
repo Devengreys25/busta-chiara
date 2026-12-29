@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { conguaglio, dueTfr, finePreavviso, giorniPreavviso, mesiMaturati, minimo, naspi, offerta, oraExtra, uscita } from '../src/strumenti.js';
+import { conguaglio, dueTfr, finePreavviso, giorniPreavviso, mesiMaturati, minimo, naspi, offerta, oraExtra, uscita, prossimo, sommaScritto } from '../src/strumenti.js';
 const vicino = (a, b, t = 0.02) => assert.ok(Math.abs(a - b) <= t, `${a} ≠ ${b}`);
 
 test('minimo: sopra, senza scatti, sotto, part-time, data senza tabella', () => {
@@ -33,6 +33,10 @@ test('uscita: le parti fanno il totale', () => {
   const u = uscita({ ral: 25200, mensilita: 14, divisore: 168, ferieOre: 40, mesi13: 6, mesi14: 3, anni: 2 });
   vicino(u.ferie, 428.57); vicino(u.t13, 900); vicino(u.t14, 450); vicino(u.netto, 1243.64); vicino(u.tfr, 2680.63); vicino(u.totale, u.netto + u.tfr);
   assert.equal(uscita({ ral: 25200, mensilita: 14, divisore: 168, tfrQui: false, anni: 3 }).totale, 0); vicino(uscita({ ral: 25200, mensilita: 14, divisore: 168, saltati: 15 }).preavviso, 1050);
+});
+test('minimo scritto sulla busta: somma e prossimo aumento', () => {
+  vicino(sommaScritto({ base: 1500, contingenza: 520, edr: 10.33, ear: 40.28 }), 2070.61); assert.equal(sommaScritto(null), 0);
+  assert.deepEqual(prossimo('H011', '4', '2026-08-01'), { dal: '2026-11-01', minimo: 1816.68 }); assert.equal(prossimo('H011', '4', '2099-01-01'), null); assert.equal(prossimo('J241', 'x', '2026-01-01'), null);
 });
 test('NASpI: soglia, massimo, tredici settimane', () => { vicino(naspi(14400, 52).importo, 900); vicino(naspi(24000, 52).importo, 1228.36); assert.equal(naspi(90000, 52).importo, 1584.7); assert.equal(naspi(24000, 12).mesi, 0); assert.equal(naspi(24000, 300).mesi, 24); });
 test('offerte: la strada conta', () => {
