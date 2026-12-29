@@ -56,7 +56,7 @@ button:active,.scegli:active{transform:translateY(1px)}
 .campo-blu .cartello{position:absolute;transform:translate(-50%,-50%);background:#3f1208;color:#fff6e3;border-radius:2rem;min-height:2.75rem;padding:.3rem .95rem;font-size:1.05rem;white-space:nowrap}
 .campo-blu .cartello.mio{background:#fff6e3;color:#3a140c;font-size:1.2rem;font-weight:800}
 .campo-blu .cartello[aria-pressed=true]{box-shadow:0 0 0 3px #ffd98a}
-/* il pizzaiolo parla con un fumetto, tiene il menù e lavora in cucina */
+/* il pizzaiolo parla con un fumetto, fa le domande e lavora in cucina */
 .parla{display:grid;grid-template-columns:5.4rem 1fr;gap:1rem;align-items:end}
 .pizzaiolo{display:block;width:100%;height:auto;overflow:visible}
 .spiega{position:relative;align-self:center;background:#fff6e3;color:#3a140c;border-radius:1.1rem;padding:.75rem 1rem;font-size:1.08rem;line-height:1.32;min-height:4.3rem;display:flow-root;align-content:center}
@@ -65,9 +65,6 @@ button:active,.scegli:active{transform:translateY(1px)}
 .dice .baffi{animation:baffi .22s 5 alternate}.dice .ciglia{animation:ciglia .9s}@keyframes baffi{to{transform:translateY(2.5px)}}@keyframes ciglia{30%,70%{transform:translateY(-3.5px)}}
 .sala{--muro:#f2c98a;background:var(--muro);border-radius:var(--raggio);padding:1.1rem .8rem .8rem}
 .sala .parla{padding-inline:.3rem}
-.carta{position:relative;background:var(--foglio);border-radius:.5rem;padding:1.1rem .8rem .35rem;box-shadow:inset 0 0 0 .3rem var(--foglio),inset 0 0 0 calc(.3rem + 1.5px) var(--blu)}
-.carta .vai:last-child,.carta>details:last-child{border-bottom:0}
-.mano{position:absolute;top:-.75rem;width:2.1rem;height:auto}.mano.sinistra{left:.1rem}.mano.destra{left:4.3rem}
 .cucina{--fuga:#fdf6e4;--banco:#c4793f;background:linear-gradient(#dfe6c8 60%,var(--banco) 60%);padding:0;overflow:hidden}.cucina .parla{padding:.9rem .9rem 0}
 .scena{position:relative}.scena svg{display:block;width:100%;height:auto}
 .targa{position:absolute;transform:translate(-50%,-50%);background:#3f1208;color:#fff6e3;border-radius:.7rem;min-height:2.75rem;padding:.25rem .6rem;font-size:.98rem;font-weight:600;white-space:nowrap}.targa b{font-weight:800;font-size:1.12rem}
@@ -91,16 +88,8 @@ button:active,.scegli:active{transform:translateY(1px)}
 .gruppi b{font-size:1.3rem;font-weight:800}
 .campo-blu .gruppi [aria-pressed=true]{text-decoration:underline;text-underline-offset:.25em;text-decoration-thickness:2px}
 .netto{background:var(--netto)}.contributi{background:var(--contributi)}.irpef{background:var(--irpef)}.addizionali{background:var(--addizionali)}.altre{background:var(--altre)}.ignote{background:var(--ignote)}
-/* il menù: il gruppo è una barra piena, le sue voci sono rientrate e appese a una linea */
-.menu>details{border:0;margin-bottom:.55rem}
-.menu>details>summary{min-height:4.4rem;padding:.6rem .9rem;background:var(--piano);border-radius:.6rem}
-.menu>details>summary>span:first-child{font-size:1.3rem;font-weight:700}.menu summary small{display:block;font-weight:400;margin-top:.1rem}
-.menu .quante{min-width:1.7rem;height:1.7rem;display:grid;place-items:center;border-radius:1rem;background:var(--foglio);color:var(--blu);font-weight:700;font-size:1rem}
-.menu>details[open]>summary{background:var(--blu)}.menu>details[open]>summary>span:first-child,.menu>details[open]>summary small{color:var(--blu-t)}.menu>details[open]>summary::after{border-color:var(--blu-t)}
-.menu>details>.elenco{border:0;margin:0 0 1rem 1.3rem}
-.menu .elenco .vai{position:relative;border:0;padding:.6rem 0 .6rem 1.5rem;font-size:1.05rem;font-weight:600}
-.menu .elenco .vai::before{content:"";position:absolute;left:0;top:0;width:1rem;height:50%;border:solid var(--blu);border-width:0 0 2.5px 2.5px;border-bottom-left-radius:.5rem}
-.menu .elenco .vai:not(:last-child)>span::before{content:"";position:absolute;left:0;top:0;bottom:0;width:2.5px;background:var(--blu)}
+.domande{margin-top:1rem}.domande .vai{background:var(--foglio);color:var(--inchiostro);font-size:1.15rem;padding:.85rem 1.1rem}.domande .vai::after{border-color:var(--blu)}.domande .tutte{background:none;color:inherit;text-decoration:underline;text-underline-offset:.25em}
+.nascosto{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
 
 /* scelte a un tocco, passi e cursore */
 .scelte{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:.4rem}.scelte button{padding:.6rem .3rem}.scelte [aria-pressed=true]{background:var(--blu);color:var(--blu-t)}

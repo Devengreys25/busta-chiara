@@ -33,14 +33,6 @@ export function parla(...inizio) {
   } };
 }
 
-// Il menù lo tiene in mano lui.
-const mano = lato => n('svg', { viewBox: '0 0 34 26', class: 'mano ' + lato, 'aria-hidden': 'true' }, q(1, 0, 32, 13, '#fff6e3', 5), [0, 1, 2, 3].map(i => q(2 + i * 7.6, 7, 7, 18 - (i % 3 ? 0 : 3), '#efb48f', 3.5)));
-export function menu(portate) {
-  const lui = parla('Che ti porto?');
-  const carta = el('div', { className: 'carta menu' }, mano('sinistra'), mano('destra'), portate.map(({ battuta, nodo }) => { nodo.addEventListener('toggle', () => { if (nodo.open) { lui.di(battuta); for (const x of portate) if (x.nodo !== nodo) x.nodo.open = false; } else if (!portate.some(x => x.nodo.open)) lui.di('Che ti porto?'); }); return nodo; }));
-  return el('div', { className: 'sala' }, lui.nodo, carta);
-}
-
 const DICE = {
   netto: k => `La pizza è tua: ${k} € su 100 arrivano sul conto.`,
   irpef: k => `${k} ${k === 1 ? 'ciocco' : 'ciocchi'} di legna: le tasse. Tengono acceso il forno di tutti, cioè ospedali, scuole e strade.`,
