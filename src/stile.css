@@ -108,6 +108,12 @@ button:active,.scegli:active{transform:translateY(1px)}
 .bollo>summary>span,.bollo[open]>summary>span:first-child{color:inherit}.bollo summary b{white-space:normal;font-size:1.35rem;font-weight:800;line-height:1.1}.bollo small{display:block;color:inherit;font-weight:500}.bollo>div{border-top:1px solid rgb(0 0 0/.18);padding:.7rem 0;margin:0!important}.bollo a,.bollo .tenue{color:inherit}
 .boh{display:grid;gap:1rem}
 .scorte div>span{display:block;font-weight:600}.scorte strong,.scorte small{display:block}.scorte strong{font-weight:700;line-height:1.2}.intutto{background:var(--piano);border-radius:var(--raggio);padding:.8rem 1rem;font-size:1.1rem}
+/* il contratto: schede con il numero che conta */
+.clausole{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem;align-items:start}
+.clausola{border:0;border-radius:1.4rem;background:#f2c98a;color:#3a140c;padding:0 1rem}.clausola:nth-child(4n+2){background:#a9c79b}.clausola:nth-child(4n+3){background:#ffa892}.clausola:nth-child(4n){background:#ffd05c}
+.clausola>summary{display:block;position:relative;padding:.9rem 1.2rem .9rem 0;min-height:7.6rem}.clausola>summary::after{position:absolute;right:.1rem;top:1.25rem;border-color:currentColor}
+.clausola>summary>span,.clausola[open]>summary>span:first-child{color:inherit}.clausola summary small{display:block;color:inherit;font-weight:600;line-height:1.2}.clausola summary b{display:block;white-space:normal;font-size:1.75rem;font-weight:800;line-height:1.02;letter-spacing:-.02em;margin:.25rem 0}
+.clausola[open]{grid-column:1/-1}.clausola[open]>summary{min-height:0}.clausola>p{margin:0 0 .7rem!important}.clausola .art{font-weight:700;border-top:1px solid rgb(0 0 0/.18);padding-top:.6rem}
 /* approfondimenti: un ciocco per le tasse, una scatola per la pensione */
 .porta:not(:empty){padding:.9rem}.campo-blu .porta .vai,.porta .vai{background:var(--su);color:#3a140c;padding:.8rem 1.1rem;font-size:1.1rem}
 .barre summary>span:first-child{display:block}.barre summary i{display:block;height:1.25rem;margin-top:.4rem;min-width:1.25rem;border-radius:.65rem}
@@ -239,6 +245,7 @@ summary b small{display:block;text-align:right;font-weight:500;font-size:.92rem}
   .foglio>.dentro.affianca{grid-template-columns:1fr 1fr;gap:3.5rem}
   .foglio>.dentro.stretto>*{max-width:44rem}
   .banco{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:1.6rem;align-items:start}.segue{position:sticky;top:5rem;bottom:auto;max-height:calc(100vh - 6rem);box-shadow:none}.segue .parla{grid-template-columns:4.6rem 1fr}.banco>.tenue{grid-column:1}.timbri,.domandine{grid-template-columns:repeat(2,minmax(0,1fr))}.parole{columns:2;column-gap:3rem}.parole details{break-inside:avoid}
+  .clausole{grid-template-columns:repeat(4,minmax(0,1fr))}.clausola[open]{grid-column:span 2}
   .foglio>.dentro.riassunto{grid-template-columns:1fr 1fr;gap:3rem;align-items:start}.riassunto>.piatti,.riassunto>[role=alert]{grid-column:1/-1}.piatti{grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:1rem}
   .viste{position:sticky;top:0;bottom:auto;border-top:0;border-bottom:1px solid var(--riga);grid-template-columns:repeat(4,max-content);gap:.3rem;padding:.5rem max(3rem,calc((100vw - 68rem)/2 + 3rem))}
   .viste button{padding:.4rem 1rem}

@@ -16,6 +16,7 @@ import { paginaSemplice } from './pagina-semplice.js';
 import { paginaStipendio } from './pagina-stipendio.js';
 import { ralDaBusta } from './stipendio.js';
 import { paginaPensione, paginaTasse } from './pagina-destinazioni.js';
+import { AGENZIA, CLAUSOLE, PER_LEGGE } from './clausole.js';
 import { paginaLivelli } from './pagina-livelli.js';
 import { facsimile } from './pagina-facsimile.js';
 import { paginaSimula } from './pagina-simula.js';
@@ -94,7 +95,6 @@ const aBusta = () => { apriRisultato(); vaiA('righe'); };
 const daFac = pagina => () => { mostra(pagina({ barra, piede, s, copia: copiaTesto, indietro: aBusta })); scrollTo(0, 0); };
 async function comeFatta() { if (!s) await apri(esempio.slice().buffer, 'esempio'); if (s) aBusta(); }
 const stipendio = () => { entra(); mostra(paginaStipendio({ barra, piede, s, simula, indietro: () => apriRisultato(), livelli: daFac(paginaLivelli) })); scrollTo(0, 0); };
-const elenco = (titolo, ids) => blocco(titolo, voci(ids));
 async function leggiFile(file) {
   const letti = [];
   for (const f of file) { try { letti.push(leggi(await pezziDaPdf(new Uint8Array(await f.arrayBuffer())))); } catch { /* un file che non si apre non ferma gli altri */ } }
@@ -235,18 +235,23 @@ function vistaControlli({ chiedi, ok, boh }) {
       blocco('E il resto?', el('div', { className: 'righe' }, boh.length > 0 && riga(boh.length === 1 ? 'Una cosa che da qui non si può sapere' : `${boh.length} cose che da qui non si possono sapere`, null, el('div', { className: 'boh' }, boh.map(e => el('div', {}, el('b', {}, e.titolo), el('p', {}, e.testo), fonte(e))))), riga('Ho letto male un numero? Correggilo', null, modulo()))), piede())];
 }
 
+// Una scheda del contratto: il numero che conta in grande, il resto si apre.
+const scheda = x => el('details', { className: 'clausola' }, el('summary', {}, el('span', {}, el('small', {}, x.titolo), el('b', {}, x.grande), el('small', {}, x.sotto))), x.testo.map(t => el('p', {}, t)), x.art && el('p', { className: 'art' }, `Nel contratto: ${x.art}.`));
+const schede = lista => el('div', { className: 'clausole' }, lista.map(scheda));
 function vistaContratto() {
-  const c = CONTRATTI[s.ccnl], sit = SITUAZIONI[situazione], art = c?.situazioni?.[situazione], soloAgenzia = AGENZIE.includes(s.ccnl);
-  return [testa(c ? c.nome : 'Il tuo contratto', c ? `È il CCNL scritto sul tuo cedolino, codice ${s.ccnl}: il regolamento che decide paga minima, ferie e straordinari.` : 'CCNL vuol dire contratto collettivo nazionale: il regolamento del tuo settore, che decide paga minima, ferie e straordinari.'),
-    foglio('stretto',
-      el('section', { className: 'blocco' },
-        !c && el('p', {}, 'Dal 1° maggio 2026 il suo codice deve stare sul cedolino, tipo H011. Qui non l\'ho trovato: se lo conosci, sceglilo.'),
-        c && s.agenzia && el('p', {}, soloAgenzia ? 'Questo però è il contratto dell\'agenzia. Per la paga conta quello dell\'azienda dove lavori: se lo conosci, sceglilo.' : 'È il contratto dell\'azienda dove lavori: per la paga conta questo, non quello dell\'agenzia.'),
-        el('label', { className: 'campo' }, 'Contratto', el('select', { onchange: e => { s.ccnl = e.target.value || null; aggiorna(); } }, el('option', { value: '' }, 'Non lo so, o non è in elenco'), Object.entries(CONTRATTI).filter(([k]) => k !== A_MANO).sort((a, b) => a[1].nome.localeCompare(b[1].nome)).map(([k, x]) => el('option', { value: k, selected: k === s.ccnl }, `${x.nome}, ${k}`)))),
-        el('label', { className: 'campo' }, 'La tua situazione', el('select', { onchange: e => { situazione = e.target.value; aggiorna(); } }, el('option', { value: '' }, 'Scegli, se una di queste è la tua'), Object.entries(SITUAZIONI).map(([k, x]) => el('option', { value: k, selected: k === situazione }, x.nome)))),
-        sit && el('div', { className: 'nota' }, sit.testo.map(t => el('p', {}, t)), art && el('p', {}, el('b', {}, 'Nel tuo CCNL: '), `${diArticoli(art)}.`))),
-      elenco('Cosa puoi fare adesso', ['livelli', 'tasse', 'pensione', 'giusto', 'conguaglio', 'simula', 'ora', 'tfr', 'offerte', 'uscita', 'piva']),
-      blocco('Dove leggerlo', el('p', {}, 'Il testo completo dei contratti è gratis nell\'', el('a', { href: ARCHIVIO_CNEL, target: '_blank', rel: 'noopener noreferrer' }, 'archivio del CNEL'), c?.articoli ? '. In «La busta» ti dico a quale articolo guardare.' : '. In «La busta» ti dico quale capitolo cercare.')), piede())];
+  const c = CONTRATTI[s.ccnl], sit = SITUAZIONI[situazione], art = c?.situazioni?.[situazione], soloAgenzia = AGENZIE.includes(s.ccnl), agenzia = s.agenzia || soloAgenzia || situazione === 'agenzia';
+  const letto = CLAUSOLE[s.ccnl]?.(s.livello), scelte = el('details', { className: 'altro', open: !c }, el('summary', {}, el('span', {}, c ? 'Non è il tuo? Cambia contratto' : 'Scegli il tuo contratto', el('small', {}, 'O dimmi se sei apprendista, part-time, a termine.'))), el('div', { className: 'blocco' },
+    el('label', { className: 'campo' }, 'Contratto', el('select', { onchange: e => { s.ccnl = e.target.value || null; aggiorna(); } }, el('option', { value: '' }, 'Non lo so, o non è in elenco'), Object.entries(CONTRATTI).filter(([k]) => k !== A_MANO).sort((a, b) => a[1].nome.localeCompare(b[1].nome)).map(([k, x]) => el('option', { value: k, selected: k === s.ccnl }, `${x.nome}, ${k}`)))),
+    el('label', { className: 'campo' }, 'La tua situazione', el('select', { onchange: e => { situazione = e.target.value; aggiorna(); } }, el('option', { value: '' }, 'Scegli, se una di queste è la tua'), Object.entries(SITUAZIONI).map(([k, x]) => el('option', { value: k, selected: k === situazione }, x.nome))))));
+  const lui = parla(soloAgenzia ? 'Questo è il contratto dell\'agenzia. Per paga e ferie conta quello dell\'azienda dove lavori: se lo conosci, sceglilo.' : c ? `Codice ${s.ccnl}, scritto sulla busta. ${letto ? 'Ho raccolto le cose principali: tocca quello che ti interessa.' : 'Decide paga minima, ferie e straordinari.'}` : 'È il CCNL, il regolamento del tuo settore. Sulla busta non trovo il codice, tipo H011: se lo conosci, sceglilo.');
+  return [campoBlu(barra(), el('div', { className: 'intro' }, el('h1', {}, c ? c.nome : 'Il tuo contratto'), lui.nodo)),
+    foglio('largo', scelte,
+      sit && el('div', { className: 'righe' }, riga(`${sit.nome}: cosa cambia`, null, sit.testo.map(t => el('p', {}, t)), art && el('p', {}, el('b', {}, 'Nel tuo CCNL: '), `${diArticoli(art)}.`))),
+      letto ? blocco('Cosa ti spetta', agenzia && el('p', { className: 'tenue' }, 'Con un\'agenzia prova, preavviso e malattia possono seguire il contratto dell\'agenzia: chiedi quale vale.'), schede(letto), el('p', { className: 'tenue' }, 'Sono riassunti, e il tuo contratto aziendale può dare di più. Prima di decidere qualcosa leggi l\'articolo.'))
+        : blocco('Cosa ti spetta per legge', el('p', { className: 'tenue' }, 'Questo contratto non l\'ho ancora letto tutto. Intanto, questo vale per tutti.'), schede(PER_LEGGE)),
+      agenzia && blocco('Gli aiuti per chi lavora con un\'agenzia', el('p', {}, 'Li hai perché ti assume un\'agenzia. Li dà Ebitemp, l\'ente del settore, e si chiedono online.'), schede(AGENZIA), el('p', { className: 'tenue' }, 'Importi 2026, lordi. Ogni aiuto ha le sue condizioni: ', el('a', { href: 'https://ebitemp.it/', target: '_blank', rel: 'noopener noreferrer' }, 'controllale sul sito'), ' prima di chiedere.')),
+      blocco('E la paga?', el('div', { className: 'azioni' }, [['livelli'], ['giusto'], ['simula']].map(([id]) => el('button', { className: 'vai', onclick: STRUMENTI[id][2] }, STRUMENTI[id][0])), el('button', { onclick: tutte }, 'Tutte le domande'))),
+      blocco('Dove leggerlo', el('p', {}, 'Il testo completo dei contratti è gratis nell\'', el('a', { href: ARCHIVIO_CNEL, target: '_blank', rel: 'noopener noreferrer' }, 'archivio del CNEL'), '.')), piede())];
 }
 
 function accumuli() {
@@ -291,7 +296,7 @@ function spiegazione(voce) {
 function rapporto() {
   const v = s.voci, c = s.campi, t = lato => v.reduce((n, x) => n + x[lato], 0);
   const torna = (lato, k) => c[k] === undefined ? 'totale non trovato' : Math.abs(t(lato) - c[k]) <= 0.05 ? 'torna' : 'non torna';
-  return ['Busta Chiara 0.23', `Contratto: ${s.ccnl || 'codice non trovato'}`, `Righe lette: ${v.length}, capite: ${v.filter(x => x.id).length}`, `Mese trovato: ${s.mese ? 'sì' : 'no'}`,
+  return ['Busta Chiara 0.24', `Contratto: ${s.ccnl || 'codice non trovato'}`, `Righe lette: ${v.length}, capite: ${v.filter(x => x.id).length}`, `Mese trovato: ${s.mese ? 'sì' : 'no'}`,
     `Somma guadagnato: ${torna('comp', 'totComp')}`, `Somma trattenute: ${torna('tratt', 'totTratt')}`,
     `Caselle non trovate: ${CAMPI.filter(k => c[k.id] === undefined).map(k => k.nome).join(', ') || 'nessuna'}`].join('\n');
 }

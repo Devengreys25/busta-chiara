@@ -27,6 +27,7 @@ Si legge su GitHub oppure con [Obsidian](https://obsidian.md): *Apri cartella co
 - [I contratti collettivi](Regole/Contratti.md)
 - [Quanto prendono gli altri](Regole/Retribuzioni.md)
 - [I livelli](Regole/Livelli.md)
+- [Cosa c'è nei contratti](Regole/Clausole.md)
 - [Dove vanno tasse e contributi](Regole/Destinazioni.md)
 
 ## Guide pratiche

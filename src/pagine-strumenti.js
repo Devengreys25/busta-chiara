@@ -115,7 +115,7 @@ export function paginaUscita({ barra, piede, s, dato }) {
     c.altro('Ferie rimaste, contratto, date, TFR.', c.testo('Ferie e permessi non usati, in ore', 'ferie', 'Se il cedolino li conta in giorni, moltiplica per 8.', 'Per esempio 40'), c.scelta('Contratto', 'ccnl', [['', 'Un altro, o non lo so'], ...PAGHE.map(([k, q]) => [k, `${q.nome}, ${k}`])], null, true),
     coi && c.scelta('Livello', 'livello', x.ordine.map(l => [l, x.etichetta(l)])),
     c.data(U.caso === 'dimissioni' ? 'Giorno in cui dai le dimissioni' : 'Ultimo giorno di lavoro', 'data'),
-    U.caso === 'dimissioni' && !coi && c.testo('Giorni di preavviso', 'giorni', U.ccnl === 'I192' ? 'La tabella di questo contratto non l\'ho trovata in chiaro: cerca l\'articolo «preavviso». Per chi si dimette vale la metà di quello previsto per l\'azienda.' : 'È nel contratto, alla voce «preavviso»: dipende da livello e anni.', 'Per esempio 30'),
+    U.caso === 'dimissioni' && !coi && c.testo('Giorni di preavviso', 'giorni', U.ccnl === 'I192' ? 'Articolo 45. Nei primi 5 anni è la metà di: un mese per D, C1 e C; un mese e mezzo per B1 e B; due mesi e mezzo per A1 e A. Parte dal 1° o dal 16 del mese.' : 'È nel contratto, alla voce «preavviso»: dipende da livello e anni.', 'Per esempio 30'),
     U.caso === 'dimissioni' && c.testo('Giorni di preavviso che non fai', 'saltati', 'Se vai via prima, l\'azienda può trattenerli dall\'ultima busta.'),
     c.scelta('Mensilità', 'mensilita', MENSILITA, null, true),
     +U.mensilita > 12 && el('div', { className: 'coppia' }, c.testo('Mesi di tredicesima', 'mesi13', 'Vuoto: li conto io.', 'Da gennaio'), +U.mensilita > 13 && c.testo('Mesi di 14ª', 'mesi14', 'Vuoto: li conto io.', 'Da luglio')),
