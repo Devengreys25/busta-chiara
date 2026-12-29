@@ -70,5 +70,7 @@ export const PAROLE = [
   ['Detrazione', 'Uno sconto sulle tasse. «Lorda» è la tassa senza sconti, «netta» quella con gli sconti.'],
   ['Conguaglio', 'Il ricalcolo delle tasse a fine anno. Può farti un regalo o rovinarti dicembre.'],
   ['TFR', 'Trattamento di fine rapporto, la «liquidazione». Una parte di paga che si accumula e ti danno quando te ne vai.'],
+  ['Superminimo', 'Quello che l\'azienda ti dà in più del minimo del contratto.'],
+  ['Assorbibile', 'Si dice del superminimo: quando il contratto aumenta, l\'aumento si prende da lì e la paga totale resta uguale.'],
   ['Ratei', 'I pezzetti di ferie, tredicesima e quattordicesima che maturi ogni mese.'],
 ];

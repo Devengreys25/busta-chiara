@@ -185,7 +185,7 @@ def pagina_s(c, d, chi):
     et(785, (32, "CODICE DITTA", 0), (285, "MESE DI RETRIBUZIONE", 0)); da(774, (32, chi["azienda"], 0), (440, f"{MESI[d['mese']-1].upper()} {d['anno']}", 1)); da(752, (32, chi["via"], 0))
     et(743, (32, "COD.DIP.", 0), (57, "COGNOME E NOME", 0), (262, "CODICE FISCALE", 0)); da(730, (55, chi["matricola"], 1), (62, chi["cognome"] + " " + chi["nome"], 0), (262, chi["cf"], 0), (480, "1/01/1980", 0))
     et(696, (32, "ASSUNZIONE", 0), (262, "CONTRATTO DI LAVORO - CNEL  C011", 0), (405, "DESCRIZIONE QUALIFICA", 0), (500, "LIVELLO", 0)); da(684, (38, "1/03/2025", 0), (262, "INVENTATO E PROVE", 0), (405, "OPERAI", 0), (500, "C3", 0))
-    et(672, (38, "RETR.BASE", 0), (101, "IND.CONTING.", 0)); da(663, (92, n5(1500), 1), (155, n5(520), 1))
+    et(672, (38, "RETR.BASE", 0), (101, "IND.CONTING.", 0), (166, "SUPERM.ASSOR", 0)); da(663, (92, n5(1500), 1), (155, n5(520), 1), (220, n5(60), 1))
     et(632, (99, "FERIE (ORE)", 0), (242, "PERMESSI RIDUZIONE ORARIO (ORE)", 0), (438, "PERMESSI EX FESTIVITA' (ORE)", 0))
     for x in (0, 178, 357): et(623, (30 + x, "RES. ANNI PREC.", 0), (77 + x, "MATURATI", 0), (114 + x, "GODUTI", 0), (153 + x, "RESIDUI TOTALI", 0))
     da(616, (108, "120,00", 1), (148, "125,50", 1), (198, "5,50-", 1), (247, "4,00", 1), (286, "20,00", 1), (325, "16,00", 1), (379, "8,00", 1))

@@ -209,9 +209,9 @@ function pagaMensile(righe, i) {
   return null;
 }
 // Il riquadro in alto con i pezzi della paga: «Paga base 1.500,00 Contingenza 520,00», oppure i nomi sopra e i numeri sotto.
-const PEZZI = [['base', /^(?:retr(?:ibuzione)? base|paga base|minimo(?: tabellare| contrattuale)?)$/], ['contingenza', /^(?:ind(?:ennita)? )?conting(?:enza)?$/], ['edr', /^e ?d ?r$/], ['ear', /^e ?a ?r$/]];
+const PEZZI = [['base', /^(?:retr(?:ibuzione)? base|paga base|minimo(?: tabellare| contrattuale)?)$/], ['contingenza', /^(?:ind(?:ennita)? )?conting(?:enza)?$/], ['edr', /^e ?d ?r$/], ['ear', /^e ?a ?r$/], ['superAss', /^superm\w*(?: ind\w*)? ass\w*$/], ['superNo', /^superm\w*(?: ind\w*)? n(?:on)? ass\w*$/], ['super', /^(?:superm\w*|s minimo)(?: ind\w*)?$/]];
 function minimoScritto(righe, i) {
-  const r = righe[i], out = { base: 0, contingenza: 0, edr: 0, ear: 0 }, quale = t => PEZZI.find(([, re]) => re.test(norma(t)))?.[0];
+  const r = righe[i], out = { base: 0, contingenza: 0, edr: 0, ear: 0, superAss: 0, superNo: 0, super: 0 }, quale = t => PEZZI.find(([, re]) => re.test(norma(t)))?.[0];
   if (r.celle.some(c => eImporto(c.t.split(' ')[0]))) { // accanto: nome, numero, nome, numero
     // il riquadro può occupare più righe: si leggono anche le tre sotto, se sono vicine
     if (!r.celle.some(c => quale(c.t) === 'base')) return null;

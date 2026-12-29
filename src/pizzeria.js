@@ -133,6 +133,12 @@ Object.assign(DISEGNI, {
   conguaglio: () => [mini([{ id: 'netto', su100: 82 }, { id: 'irpef', su100: 18 }], 44, 46, 32), tratto('M106 52C108 28 94 12 74 14', '#3a140c', 5), tratto('M83 5 73 14 83 24', '#3a140c', 5)],
   // l'orologio con un'ora in più
   ora: () => [n('circle', { cx: 54, cy: 43, r: 34, fill: 'rgba(60,20,8,.2)' }), n('circle', { cx: 53, cy: 40, r: 34, fill: '#e2a257' }), n('circle', { cx: 53, cy: 40, r: 27, fill: '#fffdf8' }), p('M53 40V13A27 27 0 0 1 76.400 26.500Z', '#d9432a'), tratto('M53 40V20M53 40 68 48', '#3a140c', 4.5), n('circle', { cx: 94, cy: 62, r: 14, fill: '#2c6b38' }), tratto('M94 55V69M87 62H101', '#fff6e3', 4)],
+  // i gradini del contratto, e tu a metà
+  livelli: () => [[8, 62, 16], [30, 48, 30], [52, 34, 44], [74, 20, 58], [96, 6, 72]].map(([x, y, h], i) => q(x, y, 19, h, i === 2 ? '#d9432a' : '#fffdf8', 2)).concat(n('circle', { cx: 61.5, cy: 14, r: 7, fill: '#efb48f' }), p('M54 8C53 2 70 2 69 8L68 11H55Z', '#fff6e3'), p('M52 34C52 24 71 24 71 34Z', '#2c6b38')),
+  // due torte a strati: la base e il basilico sopra
+  superminimo: () => [q(16, 40, 36, 38, '#e2a257', 3), q(16, 20, 36, 20, '#2c6b38', 3), q(68, 28, 36, 50, '#e2a257', 3), q(68, 20, 36, 8, '#2c6b38', 2), tratto('M8 78H112', '#3a140c', 3.5), tratto('M57 48 63 54 57 60', '#3a140c', 3.5)],
+  // la busta che deve ancora arrivare
+  simula: () => [q(20, 24, 80, 52, 'rgba(60,20,8,.2)', 4), q(18, 20, 80, 52, '#fffdf8', 4), q(34, 6, 48, 44, '#fff0d0', 2), q(41, 13, 26, 4, '#a32812', 1.5), q(41, 21, 34, 3.4, '#cdb8a6', 1.5), q(41, 28, 34, 3.4, '#cdb8a6', 1.5), p('M18 28 58 54 98 28V68A4 4 0 0 1 94 72H22A4 4 0 0 1 18 68Z', '#f4dfb0'), n('circle', { cx: 94, cy: 22, r: 13, fill: '#3a140c' }), n('text', { x: 94, y: 28.5, 'text-anchor': 'middle', fill: '#fff6e3', 'font-size': 18, 'font-weight': 800 }, '?')],
   // la porta e lo scatolone
   uscita: () => [q(20, 4, 44, 74, '#7d4a26', 3), q(26, 10, 32, 68, '#ffd98a', 1), p('M26 10 46 16V84L26 78Z', '#a32812'), n('circle', { cx: 41, cy: 49, r: 2.200, fill: '#ffd05c' }), q(70, 46, 38, 32, '#dcb27a', 2), q(70, 46, 38, 8, '#b98a50', 2), q(85, 46, 8, 14, '#fff0d0', 1), p('M78 46C76 34 84 30 86 40C88 28 98 30 95 46Z', '#4d8a4b')],
 });

@@ -54,3 +54,13 @@ test('TFR: un anno solo, poi la tassa del fondo che scende', () => {
   vicino(dueTfr({ ral: 27000, anni: 25, rendimento: 3 }).tassaFondo, 0.12, 1e-9); vicino(dueTfr({ ral: 27000, anni: 40, rendimento: 3 }).tassaFondo, 0.09, 1e-9);
   assert.ok(dueTfr({ ral: 27000, anni: 10, rendimento: -5 }).fondo < dueTfr({ ral: 27000, anni: 10, rendimento: -5 }).azienda);
 });
+
+test('superminimo: l\'esempio della fonte, e un aumento più grande del superminimo', async () => {
+  const { dopoAumento, dallaBusta } = await import('../src/superminimo.js'), k = (minimo, superminimo, aumento, assorbibile) => dopoAumento({ minimo, superminimo, aumento, assorbibile });
+  assert.deepEqual(k(2000, 500, 250, true), { minimo: 2250, superminimo: 250, mangiato: 250, totale: 2500, piu: 0 }); assert.equal(k(2000, 500, 250, false).totale, 2750); assert.deepEqual(k(1500, 40, 100, true), { minimo: 1600, superminimo: 0, mangiato: 40, totale: 1600, piu: 60 });
+  assert.equal(dallaBusta(null), null); assert.equal(dallaBusta({ voci: [{ id: 'superminimo', comp: 80, tratt: 0 }], scritto: null }).superminimo, 80);
+});
+test('riposo: i quadratini sommano i giorni, e i saldi sotto zero non contano', async () => {
+  const { quadratini } = await import('../src/riposo.js'), q = quadratini([{ id: 'ferie', saldo: 35 }, { id: 'exfest', saldo: 74 }, { id: 'rol', saldo: -8 }, { id: 'bancaore', saldo: 4 }]), somma = id => q.flat().filter(p => !id || p.id === id).reduce((t, p) => t + p.a - p.da, 0);
+  vicino(somma(), 113 / 8, 1e-6); vicino(somma('exfest'), 74 / 8, 1e-6); assert.equal(somma('rol'), 0); assert.equal(q.length, 15); assert.deepEqual(q[4].map(p => p.id), ['ferie', 'exfest']); assert.equal(quadratini([{ id: 'ferie', saldo: 0 }]).length, 0);
+});

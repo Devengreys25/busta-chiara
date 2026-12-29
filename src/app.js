@@ -16,6 +16,8 @@ import { paginaSemplice } from './pagina-semplice.js';
 import { paginaStipendio } from './pagina-stipendio.js';
 import { paginaFirma } from './pagina-firma.js';
 import { paginaPizza } from './pagina-pizza.js';
+import { paginaSuperminimo } from './pagina-superminimo.js';
+import { riposo } from './riposo.js';
 import { ralDaBusta } from './stipendio.js';
 import { paginaPensione, paginaTasse } from './pagina-destinazioni.js';
 import { AGENZIA, CLAUSOLE, PER_LEGGE } from './clausole.js';
@@ -83,6 +85,7 @@ const STRUMENTI = {
   ora: ['Quanto vale un\'ora in più?', 'La mozzarella in più, tolte le tasse.', apriPagina(paginaOraExtra)],
   pizzatua: ['La pizza per te', 'Cosa hai oltre alla paga, e cosa puoi chiedere.', apriPagina(paginaPizza)],
   firma: ['Sto per firmare', 'Primo lavoro: cosa deve esserci scritto.', apriPagina(x => paginaFirma({ ...x, simula: () => simula(), livelli: STRUMENTI.livelli[2] }))],
+  superminimo: ['Cos\'è il superminimo?', 'E cosa vuol dire «assorbibile».', apriPagina(paginaSuperminimo)],
   tfr: ['Quanto TFR ho?', 'La fetta che ti metti via per dopo.', apriPagina(paginaTfr)],
 };
 const DETTAGLI = { irpef: ['Dove vanno, voce per voce', STRUMENTI.tasse[2]], contributi: ['Dove vanno e quanto valgono', STRUMENTI.pensione[2]] };
@@ -92,7 +95,7 @@ function tutte() {
   const file = el('input', { type: 'file', accept: 'application/pdf,.pdf', multiple: true, className: 'nascosto', ariaLabel: 'Scegli due PDF', onchange: e => { if (e.target.files.length) apriTanti([...e.target.files]); } });
   const gruppo = (titolo, ids) => blocco(titolo, el('div', { className: 'elenco' }, ids.map(id => el('button', { className: 'vai', onclick: STRUMENTI[id][2] || (() => file.click()) }, STRUMENTI[id][0]))));
   mostra(campoBlu(barra(), el('div', { className: 'intro' }, el('h1', {}, 'Tutte le domande'))), foglio('stretto', file,
-    gruppo('La mia busta', ['pizzatua', 'facsimile', 'livelli', 'giusto', 'confronta', 'conguaglio', 'ora', 'mano']), gruppo('Cambio lavoro', ['firma', 'simula', 'offerte', 'uscita', 'piva']), gruppo('Dove vanno i soldi', ['tasse', 'pensione', 'tfr', 'posizione']), piede()));
+    gruppo('La mia busta', ['pizzatua', 'facsimile', 'livelli', 'superminimo', 'giusto', 'confronta', 'conguaglio', 'ora', 'mano']), gruppo('Cambio lavoro', ['firma', 'simula', 'offerte', 'uscita', 'piva']), gruppo('Dove vanno i soldi', ['tasse', 'pensione', 'tfr', 'posizione']), piede()));
   scrollTo(0, 0);
 }
 const voci = (ids, scegliFile) => el('div', { className: 'elenco' }, ids.map(id => { const [n, sotto, fa] = STRUMENTI[id]; return el('button', { className: 'vai', onclick: fa || scegliFile }, el('span', {}, n, el('small', {}, sotto))); }));
@@ -234,12 +237,12 @@ function vistaDomande() {
   return [testa('Cosa vuoi sapere?', 'Uso i numeri della tua busta, così non li riscrivi.'), foglio('stretto',
     el('button', { className: 'annuncio tua', onclick: STRUMENTI.pizzatua[2] }, pizzaiolo(), el('span', {}, el('b', {}, 'La pizza per te'), el('small', {}, 'Cosa hai oltre alla paga, e cosa puoi chiedere.'))),
     el('div', { className: 'piatti chieste' }, PRIMA.map(([id, sotto]) => piatto({ id, titolo: STRUMENTI[id][0], sotto, fa: STRUMENTI[id][2] }))),
-    blocco('E poi', voci(['firma', 'livelli', 'simula', 'posizione', 'tasse', 'pensione', 'tfr'])), piede())];
+    blocco('E poi', voci(['firma', 'livelli', 'superminimo', 'simula', 'posizione', 'tasse', 'pensione', 'tfr'])), piede())];
 }
 
 function vistaRighe() {
   return [testa('La tua busta', origine === 'esempio' ? 'È un esempio, con numeri inventati. Tocca quello che non capisci.' : 'Un fac-simile con i tuoi numeri: tienilo accanto a quella vera e tocca quello che non capisci.'),
-    foglio('largo', facsimile({ s, spiega: spiegazione, scegliVoce, apri: { livelli: daFac(paginaLivelli), pensione: daFac(paginaPensione), tasse: daFac(paginaTasse), stipendio } }),
+    foglio('largo', facsimile({ s, spiega: spiegazione, scegliVoce, apri: { livelli: daFac(paginaLivelli), pensione: daFac(paginaPensione), tasse: daFac(paginaTasse), superminimo: daFac(paginaSuperminimo), stipendio } }),
       blocco('Parole date per scontate', el('div', { className: 'righe parole' }, PAROLE.map(([p, t]) => riga(p, null, el('p', {}, t))))), piede())];
 }
 
@@ -269,22 +272,12 @@ function vistaContratto() {
       carta({ titolo: letto ? 'Cosa ti spetta' : 'Cosa ti spetta per legge', sotto: letto ? c.nome : 'Il tuo contratto può darti di più', schede: letto || PER_LEGGE, inizio: letto ? 'Che ti porto? Scegli un capitolo, poi tocca una riga.' : 'Questo contratto non l\'ho ancora letto tutto. Intanto, questo vale per tutti.',
         agenzia: agenzia && { schede: AGENZIA, piede: el('p', { className: 'nota-carta' }, 'Li dà Ebitemp, l\'ente del settore. Importi 2026, lordi: ', el('a', { href: 'https://ebitemp.it/', target: '_blank', rel: 'noopener noreferrer' }, 'controlla le condizioni sul sito'), '.') } }),
       letto && el('p', { className: 'tenue' }, `Sono riassunti, e il tuo contratto aziendale può dare di più. Prima di decidere qualcosa leggi l'articolo.${agenzia ? ' Con un\'agenzia prova, preavviso e malattia possono seguire il contratto dell\'agenzia: chiedi quale vale.' : ''}`),
-      blocco('E la paga?', el('div', { className: 'azioni' }, [['livelli'], ['giusto'], ['simula']].map(([id]) => el('button', { className: 'vai', onclick: STRUMENTI[id][2] }, STRUMENTI[id][0])), el('button', { onclick: () => vaiA('domande') }, 'Tutte le domande'))),
-      blocco('Dove leggerlo', el('p', {}, 'Il testo completo dei contratti è gratis nell\'', el('a', { href: ARCHIVIO_CNEL, target: '_blank', rel: 'noopener noreferrer' }, 'archivio del CNEL'), '.')), piede())];
+      el('a', { className: 'vai testo-cnel', href: ARCHIVIO_CNEL, target: '_blank', rel: 'noopener noreferrer' }, el('span', {}, 'Leggi il contratto intero', el('small', {}, `Gratis, nell'archivio del CNEL.${c ? ` Cerca ${s.ccnl}.` : ''}`))),
+      blocco('E la paga?', el('div', { className: 'piatti chieste' }, [['livelli', 'La scala, gradino per gradino.'], ['giusto', 'Il minimo e quello che prendi.'], ['superminimo', 'E perché un aumento può non sentirsi.'], ['simula', 'Fra un anno, o con un altro livello.']].map(([id, sotto]) => piatto({ id, titolo: STRUMENTI[id][0], sotto, fa: STRUMENTI[id][2] })))),
+      piede())];
 }
 
-function accumuli() {
-  if (!s.ratei?.length) return null;
-  const f = n => n.toLocaleString('it-IT', { maximumFractionDigits: 1 }), totale = s.ratei.reduce((t, x) => t + Math.max(0, x.saldo), 0);
-  const nota = r => { const x = s.ratei.find(k => k.id === r.id); return x && riga(`${r.nome}, cosa sono`, null, el('p', {}, r.spiega), el('p', {}, `Quest'anno: ${f(x.maturato)} maturate e ${f(x.goduto)} usate. Dall'anno scorso ne avevi ${f(x.residuo)}. Quelle vecchie possono avere una scadenza, o essere pagate: chiedi quando.`)); };
-  return blocco(s.ratei.every(x => x.saldo <= 0) ? 'Ferie e permessi' : 'Hai da parte',
-    el('div', { className: 'scorte' }, s.ratei.map(x => el('div', {}, el('span', {}, RATEI.find(r => r.id === x.id).nome), el('b', {}, f(s.ore ? x.saldo / 8 : x.saldo)), s.ore && [el('strong', {}, x.saldo / 8 === 1 ? 'giorno di lavoro' : 'giorni di lavoro'), el('small', {}, `${f(x.saldo)} ore`)]))),
-    s.ore && s.ratei.length > 1 && totale > 0 && el('p', { className: 'intutto' }, 'In tutto ', el('b', {}, `${f(totale / 8)} giorni di lavoro`), totale >= 40 && `, cioè circa ${f(totale / 40)} settimane a casa`, '.'),
-    s.ratei.map(x => { const c = x.residuo + x.maturato; return c > 0 && x.goduto >= 0 && el('div', { className: 'usate' }, el('span', {}, `${RATEI.find(r => r.id === x.id).nome}: usate`), el('b', {}, perc(Math.min(100, x.goduto / c * 100), 0)), peso(x.goduto / c)); }),
-    s.ratei.some(x => x.saldo < 0) && el('p', {}, 'Sotto zero vuol dire che ne hai già usate più di quante ne hai maturate: le recuperi nei prossimi mesi. Se vai via prima, possono toglierle dall\'ultima busta: chiedi.'),
-    el('p', { className: 'tenue' }, s.ore ? 'Un giorno di lavoro sono 8 ore: sabati e domeniche non contano. La percentuale è su tutte quelle avute finora, comprese quelle dell\'anno scorso.' : 'Il cedolino non dice se sono ore o giorni: di solito, se superano la trentina, sono ore.'),
-    el('div', { className: 'righe' }, RATEI.map(nota)));
-}
+const accumuli = () => s.ratei?.length > 0 && blocco(s.ratei.every(x => x.saldo <= 0) ? 'Ferie e permessi' : 'Hai da parte', riposo(s));
 
 const scegliVoce = v => { const lato = v.tratt ? 'tratt' : 'comp'; return el('select', { ariaLabel: 'Che voce è?', onchange: e => { v.id = e.target.value || null; aggiorna(); } }, el('option', { value: '' }, 'Scegli…'), VOCI.filter(x => x.lato === lato).map(x => el('option', { value: x.id }, x.nome))); };
 
@@ -316,7 +309,7 @@ function spiegazione(voce) {
 function rapporto() {
   const v = s.voci, c = s.campi, t = lato => v.reduce((n, x) => n + x[lato], 0);
   const torna = (lato, k) => c[k] === undefined ? 'totale non trovato' : Math.abs(t(lato) - c[k]) <= 0.05 ? 'torna' : 'non torna';
-  return ['Busta Chiara 0.32', `Contratto: ${s.ccnl || 'codice non trovato'}`, `Righe lette: ${v.length}, capite: ${v.filter(x => x.id).length}`, `Mese trovato: ${s.mese ? 'sì' : 'no'}`,
+  return ['Busta Chiara 0.33', `Contratto: ${s.ccnl || 'codice non trovato'}`, `Righe lette: ${v.length}, capite: ${v.filter(x => x.id).length}`, `Mese trovato: ${s.mese ? 'sì' : 'no'}`,
     `Somma guadagnato: ${torna('comp', 'totComp')}`, `Somma trattenute: ${torna('tratt', 'totTratt')}`,
     `Caselle non trovate: ${CAMPI.filter(k => c[k.id] === undefined).map(k => k.nome).join(', ') || 'nessuna'}`].join('\n');
 }
