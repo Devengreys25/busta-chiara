@@ -122,6 +122,26 @@ const DISEGNI = {
   semplice: () => fogliodi(32, 3, 56, 76, 4, mini([{ id: 'netto', su100: 72 }, { id: 'contributi', su100: 10 }, { id: 'irpef', su100: 18 }], 60, 32, 21), q(42, 61, 36, 5, '#3a140c', 2), q(48, 70, 24, 3.6, '#cdb8a6', 1.5)),
   mesi: () => [mini([{ id: 'netto', su100: 66 }, { id: 'contributi', su100: 10 }, { id: 'irpef', su100: 24 }], 36, 40, 30), mini([{ id: 'netto', su100: 80 }, { id: 'contributi', su100: 9 }, { id: 'irpef', su100: 11 }], 86, 46, 30)],
 };
+Object.assign(DISEGNI, {
+  // la tua pizzeria: tenda a righe, porta e vetrina
+  piva: () => [q(22, 34, 76, 44, '#fffdf8', 2), q(30, 48, 18, 30, '#7d4a26', 2), n('circle', { cx: 44, cy: 64, r: 1.8, fill: '#ffd05c' }), q(56, 48, 34, 20, '#cfe3da', 2), mini([{ id: 'netto', su100: 84 }, { id: 'irpef', su100: 16 }], 73, 58, 8), [0, 1, 2, 3, 4, 5].map(i => p(`M${18 + i * 14} 14H${32 + i * 14}V34A7 7 0 0 1 ${18 + i * 14} 34Z`, i % 2 ? '#fff6e3' : '#a32812')), q(36, 4, 48, 10, '#3a140c', 2)],
+  // due proposte affiancate
+  offerte: () => [fogliodi(12, 10, 44, 60, -6, q(19, 20, 30, 5, '#a32812', 1.5), [32, 41, 50].map(y => q(19, y, 24, 3.4, '#cdb8a6', 1.5))), fogliodi(64, 8, 44, 60, 6, q(71, 18, 30, 5, '#2c6b38', 1.5), [30, 39, 48].map(y => q(71, y, 24, 3.4, '#cdb8a6', 1.5))), n('circle', { cx: 60, cy: 66, r: 14, fill: '#3a140c' }), n('text', { x: 60, y: 73, 'text-anchor': 'middle', fill: '#fff6e3', 'font-size': 20, 'font-weight': 800 }, '?')],
+  // la bilancia: da una parte la tua paga, dall'altra il minimo
+  giusto: () => [tratto('M60 10V72', '#3a140c', 4.5), tratto('M44 76H76', '#3a140c', 5), tratto('M24 22 96 14', '#3a140c', 4.5), tratto('M24 22 14 48M24 22 34 48M96 14 86 40M96 14 106 40', '#3a140c', 2.2), p('M8 48H40A16 13 0 0 1 8 48Z', '#a32812'), p('M80 40H112A16 13 0 0 1 80 40Z', '#a32812'), [[18, 44], [30, 44], [24, 38]].map(([x, y]) => o(x, y, 7, 3.6, '#ffd05c')), o(96, 36, 7, 3.6, '#ffd05c'), n('circle', { cx: 60, cy: 12, r: 5, fill: '#ffd05c' })],
+  // una fetta che torna
+  conguaglio: () => [mini([{ id: 'netto', su100: 82 }, { id: 'irpef', su100: 18 }], 44, 46, 32), tratto('M106 52C108 28 94 12 74 14', '#3a140c', 5), tratto('M83 5 73 14 83 24', '#3a140c', 5)],
+  // l'orologio con un'ora in più
+  ora: () => [n('circle', { cx: 54, cy: 43, r: 34, fill: 'rgba(60,20,8,.2)' }), n('circle', { cx: 53, cy: 40, r: 34, fill: '#e2a257' }), n('circle', { cx: 53, cy: 40, r: 27, fill: '#fffdf8' }), p('M53 40V13A27 27 0 0 1 76.400 26.500Z', '#d9432a'), tratto('M53 40V20M53 40 68 48', '#3a140c', 4.5), n('circle', { cx: 94, cy: 62, r: 14, fill: '#2c6b38' }), tratto('M94 55V69M87 62H101', '#fff6e3', 4)],
+  // la porta e lo scatolone
+  uscita: () => [q(20, 4, 44, 74, '#7d4a26', 3), q(26, 10, 32, 68, '#ffd98a', 1), p('M26 10 46 16V84L26 78Z', '#a32812'), n('circle', { cx: 41, cy: 49, r: 2.200, fill: '#ffd05c' }), q(70, 46, 38, 32, '#dcb27a', 2), q(70, 46, 38, 8, '#b98a50', 2), q(85, 46, 8, 14, '#fff0d0', 1), p('M78 46C76 34 84 30 86 40C88 28 98 30 95 46Z', '#4d8a4b')],
+});
+// Le icone della barra in basso: un tratto solo, del colore del testo.
+const ICONE = {
+  riassunto: ['M4 6.500C9 3.300 15 3.300 20 6.500L12 21Z', 'M6.300 10.200C10 8.200 14 8.200 17.700 10.200'], righe: ['M6 3H18V21L15 19 12 21 9 19 6 21Z', 'M9 8H15M9 12H15'], controlli: ['M12 3 20 6V11.500C20 16.500 16.500 19.500 12 21 7.500 19.500 4 16.500 4 11.500V6Z', 'M8.500 11.800 11 14.300 15.500 9.500'],
+  contratto: ['M12 6.500C9.500 4.500 6.500 4.200 3.500 4.500V18.500C6.500 18.200 9.500 18.500 12 20.500 14.500 18.500 17.500 18.200 20.500 18.500V4.500C17.500 4.200 14.500 4.500 12 6.500Z', 'M12 6.500V20.500'], domande: ['M4 4.500H20V16.500H12.500L8 20.500V16.500H4Z', 'M10 8.800A2 2 0 1 1 12 11.100V11.700M12 13.900V14'],
+};
+export const icona = id => n('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true', class: 'icona', fill: 'none', stroke: 'currentColor', 'stroke-width': 1.9, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, ICONE[id].map(d => n('path', { d })));
 const disegno = id => n('svg', { viewBox: '0 0 120 84', 'aria-hidden': 'true', class: 'disegno' }, DISEGNI[id]());
 // Un piatto: disegno, titolo e una riga. Con `file` diventa un selettore di PDF.
 export function piatto({ id, titolo, sotto, fa, file }) {

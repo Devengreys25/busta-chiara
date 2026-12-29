@@ -36,3 +36,4 @@ Dalle indicazioni di [Taste Skill](https://github.com/Leonxlnx/taste-skill) (lic
 - Le fette piccole hanno sempre la loro riga sotto, con nome e importo. Le righe sono uno scontrino: guadagnato, meno tolto, resta a te. Scelto fra sei bozze, dopo due elenchi con i pallini che si confondevano con lo sfondo.
 - Le azioni principali si vedono senza scorrere, anche su un telefono piccolo.
 - Movimento solo quando arriva la pizza, quando si stacca una fetta, nel fuoco e nel viso del pizzaiolo, mai per chi ha chiesto meno animazioni.
+- **Le domande** hanno una scheda loro nella barra in basso, con sei riquadri illustrati: in fondo al riassunto non si vedevano. La barra resta anche dentro una domanda, così non serve «Ricomincia» per tornare alla busta.

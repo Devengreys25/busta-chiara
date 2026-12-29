@@ -9,7 +9,7 @@ import { confronta, netto as nettoDi, perchéNo } from './confronta.js';
 import { paginaConfronta } from './pagina-confronta.js';
 import { paginaPartitaIva } from './pagina-partita-iva.js';
 import { pizzaDelMese, serio } from './pizza.js';
-import { annuncio, cucina, parla, piatto } from './pizzeria.js';
+import { annuncio, cucina, icona, parla, piatto } from './pizzeria.js';
 import { paginaPosizione } from './pagina-posizione.js';
 import { paginaConguaglio, paginaGiusto, paginaOfferte, paginaOraExtra, paginaTfr, paginaUscita } from './pagine-strumenti.js';
 import { paginaSemplice } from './pagina-semplice.js';
@@ -63,7 +63,7 @@ function inizio(errore) {
       piede()));
 }
 // Gli strumenti: nome, spiegazione, cosa aprono. Servono nella pagina iniziale e dopo aver letto un cedolino.
-const apriPagina = f => () => { entra(); mostra(f({ barra, piede, s, indietro: s && (() => apriRisultato()), dato: dalCedolino(), copia: copiaTesto, leggiFile })); scrollTo(0, 0); };
+const apriPagina = f => () => { entra(); mostraDomanda(f({ barra, piede, s, indietro: s && (() => apriRisultato()), dato: dalCedolino(), copia: copiaTesto, leggiFile })); scrollTo(0, 0); };
 const STRUMENTI = {
   confronta: ['Perché il netto è cambiato?', 'Scegli due PDF insieme, di mesi diversi.'],
   giusto: ['Mi pagano il giusto?', 'La tua paga e il minimo del tuo livello.', apriPagina(paginaGiusto)],
@@ -93,17 +93,17 @@ function tutte() {
 }
 const voci = (ids, scegliFile) => el('div', { className: 'elenco' }, ids.map(id => { const [n, sotto, fa] = STRUMENTI[id]; return el('button', { className: 'vai', onclick: fa || scegliFile }, el('span', {}, n, el('small', {}, sotto))); }));
 const aBusta = () => { apriRisultato(); vaiA('righe'); };
-const daFac = pagina => () => { mostra(pagina({ barra, piede, s, copia: copiaTesto, indietro: aBusta })); scrollTo(0, 0); };
+const daFac = pagina => () => { mostraDomanda(pagina({ barra, piede, s, copia: copiaTesto, indietro: aBusta })); scrollTo(0, 0); };
 async function comeFatta() { if (!s) await apri(esempio.slice().buffer, 'esempio'); if (s) aBusta(); }
-const stipendio = () => { entra(); mostra(paginaStipendio({ barra, piede, s, simula, indietro: () => apriRisultato(), livelli: daFac(paginaLivelli) })); scrollTo(0, 0); };
+const stipendio = () => { entra(); mostraDomanda(paginaStipendio({ barra, piede, s, simula, indietro: () => apriRisultato(), livelli: daFac(paginaLivelli) })); scrollTo(0, 0); };
 async function leggiFile(file) {
   const letti = [];
   for (const f of file) { try { letti.push(leggi(await pezziDaPdf(new Uint8Array(await f.arrayBuffer())))); } catch { /* un file che non si apre non ferma gli altri */ } }
   return letti;
 }
-const simula = () => { entra(); mostra(paginaSimula(barra, piede, s?.ccnl, posiziona, piva, s?.livello)); scrollTo(0, 0); };
-const posiziona = dato => { entra(); mostra(paginaPosizione(barra, piede, dato?.ral ? dato : dalCedolino())); scrollTo(0, 0); };
-const piva = dato => { entra(); mostra(paginaPartitaIva(barra, piede, dato?.ral ? dato : dalCedolino())); scrollTo(0, 0); };
+const simula = () => { entra(); mostraDomanda(paginaSimula(barra, piede, s?.ccnl, posiziona, piva, s?.livello)); scrollTo(0, 0); };
+const posiziona = dato => { entra(); mostraDomanda(paginaPosizione(barra, piede, dato?.ral ? dato : dalCedolino())); scrollTo(0, 0); };
+const piva = dato => { entra(); mostraDomanda(paginaPartitaIva(barra, piede, dato?.ral ? dato : dalCedolino())); scrollTo(0, 0); };
 // Gli altri strumenti partono dalla stessa stima.
 function dalCedolino() {
   const r = ralDaBusta(s);
@@ -172,10 +172,16 @@ function modulo() {
   } }, el('div', { className: 'coppia' }, mese, anno), righe(campi.slice(0, 3)), righe(aMano), righe(campi.slice(3)), avviso, el('button', { className: 'primo', type: 'submit' }, 'Aggiorna i conti'));
 }
 
-const VISTE = [['riassunto', 'Riassunto'], ['righe', 'La busta'], ['controlli', 'Controlli'], ['contratto', 'Contratto']];
+const VISTE = [['riassunto', 'Riassunto'], ['righe', 'La busta'], ['controlli', 'Controlli'], ['contratto', 'Contratto'], ['domande', 'Domande']];
+// La barra in basso. Resta anche dentro le domande: così si torna alla busta senza ricominciare.
+function barraViste(attiva, daChiedere = controlla(s).filter(e => e.stato === 'chiedi').length) {
+  return el('nav', { className: 'viste', ariaLabel: 'Parti del cedolino' }, VISTE.map(([id, nome]) => { const b = el('button', { onclick: () => vaiA(id) }, icona(id), nome, id === 'controlli' && daChiedere > 0 && el('em', { ariaLabel: `${daChiedere} da chiedere` }, String(daChiedere))); b.dataset.va = id; if (id === attiva) b.setAttribute('aria-current', 'page'); return b; }));
+}
+const mostraDomanda = pagina => mostra(s && barraViste('domande'), pagina);
 function apriRisultato(avviso) { vista = 'riassunto'; entra(); risultato(avviso); scrollTo(0, 0); }
 function vaiA(id) {
   vista = id;
+  if (!app.querySelector('[data-vista]')) { risultato(); scrollTo(0, 0); return; }
   for (const x of app.querySelectorAll('[data-vista]')) x.hidden = x.dataset.vista !== id;
   for (const b of app.querySelectorAll('.viste button')) b.dataset.va === id ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current');
   scrollTo(0, 0);
@@ -187,9 +193,9 @@ function risultato(avviso) {
   if (origine === 'mano') esiti = esiti.filter(x => !/^somma(Comp|Tratt)$/.test(x.id));
   const x = { avviso, parti, netto: c.netto ?? (c.totComp - c.totTratt), tot: (c.totComp ?? s.voci.reduce((t, v) => t + v.comp, 0)) - giro, giro,
     chiedi: esiti.filter(e => e.stato === 'chiedi'), ok: esiti.filter(e => e.stato === 'ok'), boh: esiti.filter(e => e.stato === 'boh') };
-  const nav = el('nav', { className: 'viste', ariaLabel: 'Parti del cedolino' }, VISTE.map(([id, nome]) => { const b = el('button', { onclick: () => vaiA(id) }, nome, id === 'controlli' && x.chiedi.length > 0 && el('em', { ariaLabel: `${x.chiedi.length} da chiedere` }, String(x.chiedi.length))); b.dataset.va = id; if (id === vista) b.setAttribute('aria-current', 'page'); return b; }));
+  const nav = barraViste(vista, x.chiedi.length);
   const parte = (id, ...y) => { const e = el('div', { hidden: vista !== id }, y); e.dataset.vista = id; return e; };
-  mostra(nav, parte('riassunto', vistaRiassunto(x)), parte('righe', vistaRighe(x)), parte('controlli', vistaControlli(x)), parte('contratto', vistaContratto(x)));
+  mostra(nav, parte('riassunto', vistaRiassunto(x)), parte('righe', vistaRighe(x)), parte('controlli', vistaControlli(x)), parte('contratto', vistaContratto(x)), parte('domande', vistaDomande()));
 }
 const testa = (titolo, frase) => campoBlu(barra(), el('div', { className: 'intro' }, el('h1', {}, titolo), frase && el('p', { className: 'frase' }, frase)));
 
@@ -214,8 +220,15 @@ function vistaRiassunto({ avviso, parti, netto, tot, chiedi, ok }) {
       s.mese && c && origine === 'tuo' && piatto({ id: 'mesi', titolo: 'Cos\'è cambiato?', sotto: 'Confronta un altro mese.', file: f => apriTanti(f, [s]) })),
     s.fuori?.length > 0 && blocco('In più, fuori dal netto', el('div', { className: 'righe' }, s.fuori.map(v => riga(PER_ID[v.id].nome, el('b', {}, euro(v.comp)), v.giorni > 0 && v.base > 0 && el('p', {}, el('b', {}, `${v.giorni.toLocaleString('it-IT')} da ${euro(v.base)} l'uno.`)), el('p', {}, v.id === 'mensa' ? 'Li ricevi a parte, di solito su una tessera o un\'app: per questo non sono nel bonifico. Controlla che ci siano tutti.' : PER_ID[v.id].spiega)))), el('p', { className: 'tenue' }, 'Sono scritti sulla busta, ma non arrivano sul conto con lo stipendio.')),
     parti && c && !ignote && !serio(s.voci) && blocco('In cucina, su 100 €', cucina(parti, 'La pizza grande è tua. Ogni altro oggetto è un euro su 100: toccali.', DETTAGLI)),
-    accumuli(), s.coperti && copertura(),
-    blocco('Altre domande', el('div', { className: 'elenco' }, voci(['piva', 'offerte', 'uscita']), el('button', { className: 'vai', onclick: tutte }, 'Tutte le domande'))), piede())];
+    accumuli(), s.coperti && copertura(), piede())];
+}
+
+// Le domande che partono da questa busta: sei illustrate, le altre in elenco.
+const PRIMA = [['piva', 'Metterti in proprio, numeri alla mano.'], ['offerte', 'Due lavori a confronto, strada compresa.'], ['giusto', 'La tua paga e il minimo del contratto.'], ['conguaglio', 'Le tasse di troppo tornano.'], ['ora', 'Lo straordinario, tolte le tasse.'], ['uscita', 'Ferie, TFR e preavviso.']];
+function vistaDomande() {
+  return [testa('Cosa vuoi sapere?', 'Uso i numeri della tua busta, così non li riscrivi.'), foglio('stretto',
+    el('div', { className: 'piatti chieste' }, PRIMA.map(([id, sotto]) => piatto({ id, titolo: STRUMENTI[id][0], sotto, fa: STRUMENTI[id][2] }))),
+    blocco('E poi', voci(['livelli', 'simula', 'posizione', 'tasse', 'pensione', 'tfr'])), piede())];
 }
 
 function vistaRighe() {
@@ -250,7 +263,7 @@ function vistaContratto() {
       carta({ titolo: letto ? 'Cosa ti spetta' : 'Cosa ti spetta per legge', sotto: letto ? c.nome : 'Il tuo contratto può darti di più', schede: letto || PER_LEGGE, inizio: letto ? 'Che ti porto? Scegli un capitolo, poi tocca una riga.' : 'Questo contratto non l\'ho ancora letto tutto. Intanto, questo vale per tutti.',
         agenzia: agenzia && { schede: AGENZIA, piede: el('p', { className: 'nota-carta' }, 'Li dà Ebitemp, l\'ente del settore. Importi 2026, lordi: ', el('a', { href: 'https://ebitemp.it/', target: '_blank', rel: 'noopener noreferrer' }, 'controlla le condizioni sul sito'), '.') } }),
       letto && el('p', { className: 'tenue' }, `Sono riassunti, e il tuo contratto aziendale può dare di più. Prima di decidere qualcosa leggi l'articolo.${agenzia ? ' Con un\'agenzia prova, preavviso e malattia possono seguire il contratto dell\'agenzia: chiedi quale vale.' : ''}`),
-      blocco('E la paga?', el('div', { className: 'azioni' }, [['livelli'], ['giusto'], ['simula']].map(([id]) => el('button', { className: 'vai', onclick: STRUMENTI[id][2] }, STRUMENTI[id][0])), el('button', { onclick: tutte }, 'Tutte le domande'))),
+      blocco('E la paga?', el('div', { className: 'azioni' }, [['livelli'], ['giusto'], ['simula']].map(([id]) => el('button', { className: 'vai', onclick: STRUMENTI[id][2] }, STRUMENTI[id][0])), el('button', { onclick: () => vaiA('domande') }, 'Tutte le domande'))),
       blocco('Dove leggerlo', el('p', {}, 'Il testo completo dei contratti è gratis nell\'', el('a', { href: ARCHIVIO_CNEL, target: '_blank', rel: 'noopener noreferrer' }, 'archivio del CNEL'), '.')), piede())];
 }
 
@@ -297,7 +310,7 @@ function spiegazione(voce) {
 function rapporto() {
   const v = s.voci, c = s.campi, t = lato => v.reduce((n, x) => n + x[lato], 0);
   const torna = (lato, k) => c[k] === undefined ? 'totale non trovato' : Math.abs(t(lato) - c[k]) <= 0.05 ? 'torna' : 'non torna';
-  return ['Busta Chiara 0.30', `Contratto: ${s.ccnl || 'codice non trovato'}`, `Righe lette: ${v.length}, capite: ${v.filter(x => x.id).length}`, `Mese trovato: ${s.mese ? 'sì' : 'no'}`,
+  return ['Busta Chiara 0.31', `Contratto: ${s.ccnl || 'codice non trovato'}`, `Righe lette: ${v.length}, capite: ${v.filter(x => x.id).length}`, `Mese trovato: ${s.mese ? 'sì' : 'no'}`,
     `Somma guadagnato: ${torna('comp', 'totComp')}`, `Somma trattenute: ${torna('tratt', 'totTratt')}`,
     `Caselle non trovate: ${CAMPI.filter(k => c[k.id] === undefined).map(k => k.nome).join(', ') || 'nessuna'}`].join('\n');
 }
