@@ -67,11 +67,14 @@ export function controlla(s) {
   // --- tasse
   const contributi = c2(gruppo(s, 'contributi'));
   if (ha('impPrev', 'impFisc') && contributi) {
-    const att = c2(c.impPrev - contributi);
-    if (vicino(att, c.impFisc, 1)) di('impFisc', 'La cifra su cui paghi le tasse', 'ok', `Paghi le tasse su ${euro(c.impFisc)}: la paga meno i contributi, come deve essere.`);
+    // fondo pensione e sanità si tolgono prima delle tasse; ciò che è tassato a parte esce da questa cifra
+    const att = c2(c.impPrev - contributi), fondi = c2(somma(voci.filter(v => ['fondopensione', 'sanitaria'].includes(v.id)), v => v.tratt)), parte = s.aParte || 0;
+    if (!vicino(att, c.impFisc, 1) && vicino(att - fondi - parte, c.impFisc, 0.05)) di('impFisc', 'La cifra su cui paghi le tasse', 'ok', `Paga meno contributi fa ${euro(att)}.${fondi ? ` Tolti ${euro(fondi)} per fondo pensione e sanità` : ' Tolti'}${parte ? `${fondi ? ' e' : ''} ${euro(parte)} tassati a parte` : ''}, fa ${euro(c.impFisc)}: come scritto.`);
+    else if (vicino(att, c.impFisc, 1)) di('impFisc', 'La cifra su cui paghi le tasse', 'ok', `Paghi le tasse su ${euro(c.impFisc)}: la paga meno i contributi, come deve essere.`);
     else di('impFisc', 'La cifra su cui paghi le tasse', 'boh', `Paga meno contributi fa ${euro(att)}, il cedolino usa ${euro(c.impFisc)}. Può essere giusto: fondo pensione, premi, mensilità aggiuntive e rimborsi cambiano questa cifra.`);
   }
-  const speciale = voci.some(v => ['tredicesima', 'quattordicesima', 'premio', 'conguagliocredito', 'conguagliodebito', 'sostitutiva', 'irpefaltre'].includes(v.id));
+  // l'imposta ridotta da sola non disturba, se sappiamo su quale cifra è stata calcolata: quella è già fuori dall'imponibile
+  const speciale = voci.some(v => !(v.id === 'sostitutiva' && s.aParte) && ['tredicesima', 'quattordicesima', 'premio', 'conguagliocredito', 'conguagliodebito', 'sostitutiva', 'irpefaltre'].includes(v.id));
   if (s.mese === 12 || speciale) {
     di('irpefLorda', 'La tassa piena e gli sconti', 'boh', s.mese === 12 ? 'A dicembre si rifanno i conti delle tasse di tutto l\'anno (il conguaglio). Da un solo cedolino non si possono verificare.' : 'In questo mese ci sono premi, mensilità in più o conguagli, che hanno regole di tassazione loro. Da qui non posso verificarle.');
   } else if (!ha('impFisc')) manca('irpefLorda', 'La tassa piena', 'l\'imponibile fiscale');

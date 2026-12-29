@@ -21,6 +21,7 @@ export const VOCI = [
   v('tredicesima', 'comp', 'lordo', 'Tredicesima', 'La mensilità in più di fine anno. Su questa non ci sono le detrazioni mensili, quindi il netto è più basso di un mese normale.', 'tredicesima(?: mensilita)?|13(?: ?ma| ?a)?(?: mensilita)?|gratifica natalizia'),
   v('quattordicesima', 'comp', 'lordo', 'Quattordicesima', 'Una mensilità in più, di solito in estate, prevista solo da alcuni contratti.', 'quattordicesima(?: mensilita)?|14(?: ?ma| ?a)?(?: mensilita)?'),
   v('premio', 'comp', 'lordo', 'Premio', 'Un premio legato ai risultati o deciso dall\'azienda. Alcuni premi pagano meno tasse.', 'premio(?: di)?(?: risultato| produzione| produttivita| presenza)?|una tantum'),
+  v('bilateralecomp', 'comp', 'lordo', 'Quota per l\'ente bilaterale', 'Pochi euro legati all\'ente gestito insieme da aziende e sindacati del settore. Qui te li danno in busta.', '(?:contr(?:ibuto)?|quota|elemento) ente bilaterale(?: azienda)?'),
   v('indennita', 'comp', 'lordo', 'Indennità', 'Un compenso per una condizione particolare del lavoro, per esempio maneggiare denaro.', 'ind(?:ennita)? (?:di )?(?:cassa|funzione|maneggio denaro|reperibilita|disagio|presenza|mansione|vacanza contrattuale)'),
   v('mensa', 'comp', 'lordo', 'Mensa o buoni pasto', 'Il contributo per i pasti. Entro certi limiti non ci paghi tasse.', '(?:ind(?:ennita)? )?(?:di |sost(?:itutiva)? )?mensa|buoni pasto(?: elettronici)?|ticket(?: restaurant)?'),
   v('trasferta', 'comp', 'lordo', 'Trasferta e rimborsi', 'Rimborsi o compensi per lavoro fuori sede. Entro certi limiti non ci paghi tasse.', '(?:ind(?:ennita)? )?(?:di )?trasferta(?: italia| estero)?|rimborso (?:spese|chilometrico|km)|rimborsi spese(?: documentate)?|rimborso spese documentate'),
@@ -36,15 +37,15 @@ export const VOCI = [
 
   v('ivs', 'tratt', 'contributi', 'Contributi per la pensione', 'La tua parte di contributi INPS. L\'azienda ne versa altri, più alti, che non escono dalla tua paga.', '(?:contribut[oi]|ctr|c to|rit(?:enuta)?) (?:ivs|inps|fap|previdenziali?)(?: dipendente| c dip)?|ivs|inps|inps (?:fpld )?ivs(?: c dip)?|inps fpld(?: c dip)?'),
   v('ivs1', 'tratt', 'contributi', 'Contributo aggiuntivo 1%', 'Un 1% in più per la pensione, solo sulla parte di paga mensile più alta.', '(?:contributo|ctr) (?:ivs )?(?:aggiuntivo|agg)(?: ivs)?(?: 1)?|ivs aggiuntivo(?: 1)?'),
-  v('ammortizzatori', 'tratt', 'contributi', 'Fondo cassa integrazione', 'La tua quota per il fondo che paga chi resta senza lavoro per un periodo.', '(?:contribut[oi]|ctr) (?:cigs|fis|cig|fondo integrazione salariale|fsba)|cigs|fis|fsba|fsbs(?: somministr(?:azione)?)?(?: t[id])?(?: c dip)?'),
+  v('ammortizzatori', 'tratt', 'contributi', 'Fondo cassa integrazione', 'La tua quota per il fondo che paga chi resta senza lavoro per un periodo.', '(?:contribut[oi]|ctr) (?:cigs|fis|cig|fondo integrazione salariale|fsba)|(?:contributo )?fondo integr(?:azione)? salariale(?: fis)?|cigs|fis|fsba|fsbs(?: somministr(?:azione)?)?(?: t[id])?(?: c dip)?'),
   v('irpef', 'tratt', 'irpef', 'IRPEF', 'La tassa sul reddito. È già il risultato finale: tassa piena meno le detrazioni.', '(?:ritenut[ae]|trattenut[ae]|imposta)(?: fiscal[ei])?(?: netta)?(?: irpef)?|irpef(?: netta| mese| del mese)?|irpef netta(?: mese)?'),
   v('irpefaltre', 'tratt', 'irpef', 'IRPEF su mensilità aggiuntive o arretrati', 'La tassa su tredicesima, quattordicesima o somme di anni passati.', 'irpef (?:su )?(?:13|14|tredicesima|quattordicesima|arretrati|tass(?:azione)? sep(?:arata)?|mens(?:ilita)? agg(?:iuntiv[ae])?)(?: ma| a)?'),
   v('sostitutiva', 'tratt', 'irpef', 'Imposta ridotta', 'Una tassa più bassa dell\'IRPEF, usata per esempio su premi e alcune maggiorazioni.', 'imp(?:osta)? sost(?:itutiva)?(?: premi| su premi| \\d{1,2})?'),
   v('conguagliodebito', 'tratt', 'irpef', 'Conguaglio di tasse', 'Nei mesi prima avevi pagato meno tasse del dovuto: qui recuperano la differenza.', 'conguaglio (?:irpef )?a debito|debito (?:730|irpef)|conguaglio (?:730|irpef)'),
-  v('addreg', 'tratt', 'addizionali', 'Addizionale regionale', 'La tassa della tua Regione. Si paga a rate sul reddito dell\'anno prima.', 'add(?:izionale|le| le|iz)? reg(?:ionale)?(?: irpef)?'),
-  v('addcom', 'tratt', 'addizionali', 'Addizionale comunale', 'La tassa del tuo Comune. In parte è il saldo dell\'anno prima, in parte un anticipo.', '(?:acconto |saldo |acc )?add(?:izionale|le| le|iz)? com(?:unale)?(?: irpef)?(?: acconto| saldo)?'),
-  v('fondopensione', 'tratt', 'altre', 'Fondo pensione', 'La tua quota per la pensione integrativa, se hai aderito.', 'fondo pensione|previdenza (?:complementare|integrativa)|(?:contributo |ctr )?(?:fondo )?(?:fonte|cometa|fonchim|previmoda|priamo|perseo sirio|espero)(?: dipendente| c dip)?'),
-  v('sanitaria', 'tratt', 'altre', 'Assistenza sanitaria', 'La tua quota per il fondo sanitario previsto dal contratto.', '(?:contributo |ctr )?(?:fondo est|metasalute|sanimoda|san arti|assistenza sanitaria(?: integrativa)?)(?: dipendente| c dip)?'),
+  v('addreg', 'tratt', 'addizionali', 'Addizionale regionale', 'La tassa della tua Regione. Si paga a rate sul reddito dell\'anno prima.', '(?:rata )?add(?:izionale|le| le|iz)? reg(?:ionale)?(?: irpef)?'),
+  v('addcom', 'tratt', 'addizionali', 'Addizionale comunale', 'La tassa del tuo Comune. In parte è il saldo dell\'anno prima, in parte un anticipo.', '(?:rata )?(?:acconto |saldo |acc )?add(?:izionale|le| le|iz)? com(?:unale)?(?: irpef)?(?: acconto| saldo| aggiunt(?:iva)?)?'),
+  v('fondopensione', 'tratt', 'altre', 'Fondo pensione', 'La tua quota per la pensione integrativa, se hai aderito.', 'fondo pensione|previdenza (?:complementare|integrativa)|(?:contributo |ctr )?(?:fondo )?(?:fon ?te|cometa|fonchim|previmoda|priamo|perseo sirio|espero)(?: dipendente| c dip)?'),
+  v('sanitaria', 'tratt', 'altre', 'Assistenza sanitaria', 'La tua quota per il fondo sanitario previsto dal contratto.', 'est contributo|(?:contributo |ctr )?(?:fondo est|metasalute|sanimoda|san arti|assistenza sanitaria(?: integrativa)?)(?: dipendente| c dip)?'),
   v('bilaterale', 'tratt', 'altre', 'Ente bilaterale', 'Una piccola quota per l\'ente gestito insieme da aziende e sindacati del settore.', '(?:contributo |ctr )?(?:ente bilaterale|ebiter|ebinter|ebna)(?: dipendente| c dip)?'),
   v('arrtratt', 'tratt', 'altre', 'Arrotondamento del mese prima', 'I centesimi dati in più il mese scorso, che ora si riprendono.', 'arrotond(?:amento)?(?: mese)?(?: pr(?:ec(?:edente)?)?)?'),
   v('assenzepagate', 'tratt', 'assenze', 'Assenze pagate (giro contabile)', 'Tolgono ferie, permessi e malattia dalla paga intera, perché sono scritti più sotto come voci a parte. Non perdi niente.', 'assenze retribuite'),
@@ -75,7 +76,7 @@ export const CAMPI = [
 // Caselle che servono ai conti ma che non si mostrano da sole.
 export const MINORI = [
   ['fam1', 'detr(?:az(?:ioni)?)? (?:per )?coniuge(?: a carico)?'], ['fam2', 'detr(?:az(?:ioni)?)? (?:per )?figli(?: a carico)?'], ['fam3', 'detr(?:az(?:ioni)?)? (?:per )?altri fam(?:iliari)?(?: a carico)?'],
-  ['anf', 'importo assegno'], ['finora', 'progr(?:essivo)? imp(?:on(?:ibile)?)? (?:fiscale|irpef)'], ['soloNetto', 'netto'],
+  ['anf', 'importo assegno'], ['irpefSost', 'irpef imp sost'], ['finora', 'progr(?:essivo)? imp(?:on(?:ibile)?)? (?:fiscale|irpef)'], ['soloNetto', 'netto'],
 ].map(([id, f]) => ({ id, re: new RegExp(`^(?:${f})$`) }));
 
 // Quello che si accumula: ore o giorni di ferie e permessi.

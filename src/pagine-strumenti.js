@@ -34,7 +34,7 @@ export function paginaGiusto({ barra, piede, s, copia }) {
   if (paghe && s.livello) G.livello = s.livello;
   if (s?.ccnl && !paghe) Object.assign(G, { ccnl: A_MANO, livello: 'mio' });
   if (paghe) {
-    const ora = s.ore && s.voci.find(v => v.id === 'paga' && v.base > 0), fisse = s.voci.filter(v => ['paga', 'contingenza', 'edr', 'superminimo', 'scatti'].includes(v.id)).reduce((t, v) => t + v.comp, 0);
+    const ora = !s.mensile && s.ore && s.voci.find(v => v.id === 'paga' && v.ore > 0 && v.base > 0), fisse = s.mensile || s.voci.filter(v => ['paga', 'contingenza', 'edr', 'superminimo', 'scatti'].includes(v.id)).reduce((t, v) => t + v.comp, 0);
     G.fissa = ora ? (ora.base * paghe.divisore).toFixed(2).replace('.', ',') : fisse > 0 ? fisse.toFixed(2).replace('.', ',') : '';
     G.nota = ora ? `La tua paga è a ore: ${ora.base.toLocaleString('it-IT', { maximumFractionDigits: 5 })} € per ${paghe.divisore} ore, che per questo contratto fanno un mese.` : fisse > 0 ? 'Presa dal cedolino: paga base, contingenza, scatti e superminimo. Controllala.' : '';
   }

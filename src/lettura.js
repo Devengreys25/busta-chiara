@@ -77,7 +77,7 @@ export function leggi(pezzi) {
 
 function leggiCon(pezzi, tolleranza) {
   const righe = inRighe(pezzi, tolleranza);
-  const esito = { mese: null, anno: null, ccnl: null, agenzia: false, livello: null, qualifica: null, finora: null, ratei: [], ore: false, voci: [], campi: {} };
+  const esito = { mese: null, anno: null, ccnl: null, agenzia: false, livello: null, qualifica: null, finora: null, mensile: null, aParte: null, ratei: [], ore: false, voci: [], campi: {} };
   const campi = {}, annuale = {}, livelli = [], lavori = new Set();
   let colonne = null, pagina = 0, pezziUsati = 0;
   for (const r of righe) if (annuale[r.pag] === undefined && r.celle.some(c => ANNUALE.test(norma(c.t)))) annuale[r.pag] = r.y + 8;
@@ -108,6 +108,9 @@ function leggiCon(pezzi, tolleranza) {
         if (sotto && sotto.t.length <= 12) livelli.push(sotto.t);
       }
     });
+    esito.mensile ??= pagaMensile(righe, i);
+    const griglia = ratei(righe, i); if (griglia.length) { esito.ratei.push(...griglia); esito.ore ||= r.celle.some(c => /\(ORE\)/i.test(c.t)); pezziUsati += griglia.length * 4; colonne = null; return; }
+    const aParte = imposta(righe, i); if (aParte) campi.aParte ??= aParte;
     const rateo = unRateo(r); if (rateo) { esito.ratei.push(rateo); pezziUsati += 5; colonne = null; return; }
     if (r.celle.some(c => c.t.trim() === 'H')) esito.ore = true;
     // caselle: il numero è subito a destra, oppure subito sotto e prima della casella accanto
@@ -121,18 +124,28 @@ function leggiCon(pezzi, tolleranza) {
       if (!val || TOTALI.includes(campo.id)) chiude = true;
       const fino = destra ? destra.x0 - 1 : c.x1 + 90;
       for (let k = i + 1; !val && k < righe.length && righe[k].pag === r.pag && r.y - righe[k].y < 20; k++) {
-        const numeri = righe[k].celle.filter(d => eImporto(d.t));
+        // «U.D. 84,00  190,00» in una casella sola: il primo numero è l'ulteriore detrazione, non lo sconto per chi lavora
+        const ud = righe[k].celle.findIndex((d, q) => norma(d.t) === 'u d' && eImporto(righe[k].celle[q + 1]?.t || ''));
+        if (ud >= 0 && campo.id === 'detrLav' && campi.ultDetr === undefined) { campi.ultDetr = numero(righe[k].celle[ud + 1].t); pezziUsati += 2; }
+        const numeri = righe[k].celle.filter((d, q) => eImporto(d.t) && (ud < 0 || q !== ud + 1));
         val = numeri.find(d => (d.x0 > c.x0 - 12 && d.x0 < fino) || (d.x0 <= c.x0 && d.x1 >= c.x1));
         if (numeri.length) break; // la casella è vuota: non prendere il numero di quella più in basso
       }
       if (val && campi[campo.id] === undefined) { campi[campo.id] = numero(val.t); if (campo.id === 'soloNetto') campi.stelle = val.t.includes('*'); pezziUsati += 2; }
+      // la stessa casella una seconda volta, più in basso e con una cifra più alta: è il totale dell'anno fino a qui
+      else if (val && campo.id === 'impFisc' && campi.finora === undefined && numero(val.t) > campi.impFisc && r.celle.length > 2) campi.finora = numero(val.t);
     });
     // il titolo di un riquadro sta su una riga senza importi: «TFR» può anche essere un pezzo di una voce
     if (!r.celle.some(c => eImporto(c.t)) && r.celle.some(c => FINE_TABELLA.test(norma(c.t)))) chiude = true;
     // intestazione: la tabella delle voci, oppure il riquadro dei contributi che alcuni programmi tengono a parte
     const testa = r.celle.map(senzaTratti).map(c => ({ ...c, col: COLONNE.find(([, re]) => re.test(titolo(c.t)))?.[0] })).filter(c => c.col);
     const ci = k => testa.some(c => c.col === k);
-    if (ci('comp') && ci('tratt')) { colonne = [testa.map(c => c.col === 'importo' ? { ...c, col: 'niente' } : c)]; return; }
+    if (ci('comp') && ci('tratt')) {
+      colonne = [testa.map(c => c.col === 'importo' ? { ...c, col: 'niente' } : c)];
+      // «C I N»: la terza colonna di asterischi dice quali righe contano nel netto
+      const n = r.celle.findIndex((c, j) => c.t === 'N' && r.celle[j - 1]?.t === 'I' && r.celle[j - 2]?.t === 'C'); if (n > 0) colonne[0].enne = r.celle[n];
+      return;
+    }
     if (ci('importo') && ci('aliq') && ci('base')) {
       colonne = [];
       for (const c of testa) { // lo stesso riquadro può ripetersi affiancato
@@ -146,13 +159,51 @@ function leggiCon(pezzi, tolleranza) {
     colonne.forEach((col, n) => {
       const da = n ? col[0].x0 - 6 : -Infinity, a = colonne[n + 1] ? colonne[n + 1][0].x0 - 6 : Infinity;
       const v = unaRiga(r.celle.filter(c => c.x0 >= da && c.x0 < a), col);
+      if (v && col.enne) v.conta = r.celle.some(c => c.t === '*' && Math.abs(c.x0 + c.x1 - col.enne.x0 - col.enne.x1) < 10);
       if (v) { esito.voci.push(v); pezziUsati += v.id ? 2 : 1; }
     });
   });
+  if (esito.voci.some(v => v.conta)) esito.voci = esito.voci.filter(v => v.conta !== false);
+  for (const v of esito.voci) delete v.conta;
   completa(esito, campi);
   esito.livello = livelloNoto(esito.ccnl, livelli); esito.qualifica = lavori.size === 1 ? [...lavori][0] : null;
   esito.coperti = contaCoperti(righe, pezziUsati);
   return esito;
+}
+
+// «RETRIBUZIONE MENSILE» in un riquadro, accanto a quella oraria o giornaliera: è la paga intera, qualunque sia il mese
+function pagaMensile(righe, i) {
+  const r = righe[i], c = r.celle.find(x => norma(x.t) === 'retribuzione mensile');
+  if (!c || !r.celle.some(x => /^retribuzione (?:oraria|giornaliera)$/.test(norma(x.t)))) return null;
+  for (let k = i + 1; k < righe.length && righe[k].pag === r.pag && r.y - righe[k].y < 20; k++) {
+    const v = righe[k].celle.find(d => eImporto(d.t) && d.x0 > c.x0 - 12); if (v) return numero(v.t);
+  }
+  return null;
+}
+// Ferie e permessi in una griglia: i titoli sopra, «Maturati, Goduti, Residui totali» sotto, i numeri ancora sotto.
+const GRIGLIA = [['residuo', /^res(?:idui)? anni prec$/], ['maturato', /^maturati$/], ['goduto', /^goduti$/], ['saldo', /^residui(?: totali)?$/]];
+const GRUPPI = [['ferie', /^ferie(?: ore| giorni)?$/], ['rol', /^permessi riduzione orario(?: ore| giorni)?$/], ['exfest', /^permessi ex festivita(?: ore| giorni)?$/]];
+function ratei(righe, i) {
+  const gruppi = righe[i].celle.map(c => GRUPPI.find(([, re]) => re.test(norma(c.t)))?.[0]).filter(Boolean);
+  if (gruppi.length < 2) return [];
+  const vicine = righe.slice(i + 1, i + 5).filter(r => r.pag === righe[i].pag && righe[i].y - r.y < 24);
+  const testa = vicine.flatMap(r => r.celle).map(c => ({ ...c, id: GRIGLIA.find(([, re]) => re.test(norma(c.t)))?.[0] })).filter(c => c.id).sort((a, b) => a.x0 - b.x0);
+  if (testa.length !== gruppi.length * 4) return [];
+  const out = gruppi.map(id => ({ id, maturato: 0, goduto: 0, residuo: 0, saldo: null }));
+  for (const d of vicine.flatMap(r => r.celle).filter(d => eImporto(d.t))) {
+    const k = testa.findLastIndex(c => c.x0 <= d.x0 + 4); if (k >= 0) out[Math.floor(k / 4)][testa[k].id] = numero(d.t);
+  }
+  return out.filter(x => x.saldo !== null);
+}
+// «Imposta sostitutiva»: una parte di paga tassata a parte, con la sua cifra e la sua tassa
+function imposta(righe, i) {
+  const r = righe[i], j = r.celle.findIndex((c, k) => norma(c.t) === 'imponibile' && norma(r.celle[k + 1]?.t || '') === 'imposta');
+  if (j < 0 || !righe.slice(Math.max(0, i - 3), i + 1).some(x => x.pag === r.pag && x.y - r.y < 12 && x.celle.some(c => norma(c.t) === 'imposta sostitutiva'))) return null;
+  for (let k = i + 1; k < righe.length && righe[k].pag === r.pag && r.y - righe[k].y < 14; k++) {
+    const v = righe[k].celle.filter(d => eImporto(d.t) && d.x0 > r.celle[j].x0 - 12).slice(0, 2).map(d => numero(d.t));
+    if (v.length === 2) return { base: v[0], tassa: v[1] };
+  }
+  return null;
 }
 
 // «FERIE : Matur. 133,541 Goduto 144,000 Res.AP 45,486 Saldo 35,027»
@@ -165,7 +216,7 @@ function unRateo(r) {
 }
 
 function unaRiga(celle, colonne) {
-  const riga = { id: null, comp: 0, tratt: 0 }, testo = [];
+  const riga = { id: null, comp: 0, tratt: 0 }, testo = [], aGiorni = celle.some(c => /^(?:giorni|gg)$/.test(norma(c.t)));
   celle.forEach((c, j) => {
     if (!eImporto(c.t)) { testo.push(c); return; }
     // fra parentesi = importo figurativo: scritto per informazione, non entra nei totali
@@ -173,7 +224,7 @@ function unaRiga(celle, colonne) {
     const dist = h => Math.min(Math.abs(h.x1 - c.x1), Math.abs((h.x0 + h.x1 - c.x0 - c.x1) / 2));
     const { col } = colonne.filter(h => h.col !== 'desc').sort((a, b) => dist(a) - dist(b))[0];
     if (['comp', 'tratt', 'base', 'aliq'].includes(col)) riga[col] = numero(c.t);
-    else if (col === 'qta') riga[c.t.includes('%') ? 'aliq' : 'ore'] = numero(c.t);
+    else if (col === 'qta') riga[c.t.includes('%') ? 'aliq' : aGiorni ? 'giorni' : 'ore'] = numero(c.t);
   });
   if (!riga.comp && !riga.tratt) return null;
   const inizio = Math.min(...colonne.filter(h => h.col !== 'desc').map(h => h.x0));
@@ -201,6 +252,11 @@ function completa(esito, campi) {
   const aggiungi = (id, lato, n, totale) => {
     if (n && totale !== undefined && !esito.voci.some(v => v.id === id) && Math.abs(tot(lato) + n - totale) <= 0.05) esito.voci.push({ id, comp: 0, tratt: 0, [lato]: n });
   };
+  // IRPEF e imposta ridotta insieme: due righe, solo se la somma scritta e il totale lo confermano
+  const p = campi.aParte, due = p && c.irpefNetta !== undefined && Math.abs(c.irpefNetta + p.tassa - campi.irpefSost) <= 0.02 && Math.abs(tot('tratt') + campi.irpefSost - c.totTratt) <= 0.05;
+  if (due && !esito.voci.some(v => ['irpef', 'sostitutiva'].includes(v.id))) {
+    esito.aParte = p.base; esito.voci.push({ id: 'irpef', comp: 0, tratt: c.irpefNetta }, { id: 'sostitutiva', comp: 0, tratt: p.tassa });
+  }
   aggiungi('irpef', 'tratt', c.irpefNetta, c.totTratt);
   aggiungi('anf', 'comp', campi.anf, c.totComp);
   if (c.irpefNetta === undefined) { const x = esito.voci.find(v => v.id === 'irpef'); if (x) c.irpefNetta = x.tratt; }

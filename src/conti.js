@@ -10,6 +10,7 @@ const perc = n => n.toLocaleString('it-IT', { maximumFractionDigits: 2 }) + '%';
 export function contoVoce(v) {
   const n = v.comp || v.tratt;
   if (v.ore > 0 && v.base > 0 && Math.abs(v.ore * v.base - n) <= 0.02 + n * 0.0005) return `${cifra(v.ore)} ore × ${cifra(v.base, 5)} € = ${cifra(n)} €`;
+  if (v.giorni > 0 && v.base > 0 && Math.abs(v.giorni * v.base - n) <= 0.02 + n * 0.0005) return `${cifra(v.giorni)} giorni × ${cifra(v.base, 5)} € = ${cifra(n)} €`;
   if (v.aliq > 0 && v.base > 0 && Math.abs(v.base * v.aliq / 100 - n) <= 0.06) return `${cifra(v.base)} € × ${perc(v.aliq)} = ${cifra(n)} €`;
   return '';
 }
@@ -24,8 +25,9 @@ export function contiTasse(s) {
   const c = s.campi, R = REGOLE[s.anno], out = [], su = (titolo, passi, fa, foglio, nota) => out.push({ titolo, passi, fa: c2(fa), foglio, torna: foglio === undefined ? null : Math.abs(fa - foglio) <= 1, nota });
   const contributi = c2(s.voci.filter(v => PER_ID[v.id]?.gruppo === 'contributi').reduce((t, v) => t + v.tratt, 0));
   if (c.impPrev && c.impFisc && contributi) {
-    const n = c.impPrev - contributi;
-    su('Imponibile fiscale', [['Imponibile INPS', cifra(c.impPrev)], ['meno i contributi', '−' + cifra(contributi)]], n, c.impFisc, Math.abs(n - c.impFisc) > 1 ? 'La differenza può venire da premi, rimborsi, fondo pensione o voci che contano solo per l\'INPS o solo per il fisco.' : Math.abs(n - c.impFisc) > 0.02 ? 'I pochi centesimi di differenza sono arrotondamenti.' : '');
+    const tolti = [['meno fondo pensione e sanità', s.voci.filter(v => ['fondopensione', 'sanitaria'].includes(v.id)).reduce((t, v) => t + v.tratt, 0)], ['meno la parte tassata a parte', s.aParte || 0]].filter(x => x[1]);
+    const torna = Math.abs(c.impPrev - contributi - c.impFisc) > 1 && Math.abs(tolti.reduce((t, x) => t - x[1], c.impPrev - contributi) - c.impFisc) <= 0.05 ? tolti : [], n = torna.reduce((t, x) => t - x[1], c.impPrev - contributi);
+    su('Imponibile fiscale', [['Imponibile INPS', cifra(c.impPrev)], ['meno i contributi', '−' + cifra(contributi)], ...torna.map(([t, v]) => [t, '−' + cifra(v)])], n, c.impFisc, Math.abs(n - c.impFisc) > 1 ? 'La differenza può venire da premi, rimborsi, fondo pensione o voci che contano solo per l\'INPS o solo per il fisco.' : Math.abs(n - c.impFisc) > 0.02 ? 'I pochi centesimi di differenza sono arrotondamenti.' : '');
   }
   if (!R || !c.impFisc) return out;
   const netta = c.irpefNetta ?? s.voci.find(v => v.id === 'irpef')?.tratt;

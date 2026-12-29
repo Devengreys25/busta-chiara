@@ -256,10 +256,11 @@ function accumuli() {
   if (!s.ratei?.length) return null;
   const f = n => n.toLocaleString('it-IT', { maximumFractionDigits: 1 }), totale = s.ratei.reduce((t, x) => t + Math.max(0, x.saldo), 0);
   const nota = r => { const x = s.ratei.find(k => k.id === r.id); return x && riga(`${r.nome}, cosa sono`, null, el('p', {}, r.spiega), el('p', {}, `Quest'anno: ${f(x.maturato)} maturate e ${f(x.goduto)} usate. Dall'anno scorso ne avevi ${f(x.residuo)}. Quelle vecchie possono avere una scadenza, o essere pagate: chiedi quando.`)); };
-  return blocco('Hai da parte',
+  return blocco(s.ratei.every(x => x.saldo <= 0) ? 'Ferie e permessi' : 'Hai da parte',
     el('div', { className: 'scorte' }, s.ratei.map(x => el('div', {}, el('span', {}, RATEI.find(r => r.id === x.id).nome), el('b', {}, f(s.ore ? x.saldo / 8 : x.saldo)), s.ore && [el('strong', {}, x.saldo / 8 === 1 ? 'giorno di lavoro' : 'giorni di lavoro'), el('small', {}, `${f(x.saldo)} ore`)]))),
     s.ore && s.ratei.length > 1 && totale > 0 && el('p', { className: 'intutto' }, 'In tutto ', el('b', {}, `${f(totale / 8)} giorni di lavoro`), totale >= 40 && `, cioè circa ${f(totale / 40)} settimane a casa`, '.'),
     s.ratei.map(x => { const c = x.residuo + x.maturato; return c > 0 && x.goduto >= 0 && el('div', { className: 'usate' }, el('span', {}, `${RATEI.find(r => r.id === x.id).nome}: usate`), el('b', {}, perc(Math.min(100, x.goduto / c * 100), 0)), peso(x.goduto / c)); }),
+    s.ratei.some(x => x.saldo < 0) && el('p', {}, 'Sotto zero vuol dire che ne hai già usate più di quante ne hai maturate: le recuperi nei prossimi mesi. Se vai via prima, possono toglierle dall\'ultima busta: chiedi.'),
     el('p', { className: 'tenue' }, s.ore ? 'Un giorno di lavoro sono 8 ore: sabati e domeniche non contano. La percentuale è su tutte quelle avute finora, comprese quelle dell\'anno scorso.' : 'Il cedolino non dice se sono ore o giorni: di solito, se superano la trentina, sono ore.'),
     el('div', { className: 'righe' }, RATEI.map(nota)));
 }
@@ -294,7 +295,7 @@ function spiegazione(voce) {
 function rapporto() {
   const v = s.voci, c = s.campi, t = lato => v.reduce((n, x) => n + x[lato], 0);
   const torna = (lato, k) => c[k] === undefined ? 'totale non trovato' : Math.abs(t(lato) - c[k]) <= 0.05 ? 'torna' : 'non torna';
-  return ['Busta Chiara 0.26.2', `Contratto: ${s.ccnl || 'codice non trovato'}`, `Righe lette: ${v.length}, capite: ${v.filter(x => x.id).length}`, `Mese trovato: ${s.mese ? 'sì' : 'no'}`,
+  return ['Busta Chiara 0.27', `Contratto: ${s.ccnl || 'codice non trovato'}`, `Righe lette: ${v.length}, capite: ${v.filter(x => x.id).length}`, `Mese trovato: ${s.mese ? 'sì' : 'no'}`,
     `Somma guadagnato: ${torna('comp', 'totComp')}`, `Somma trattenute: ${torna('tratt', 'totTratt')}`,
     `Caselle non trovate: ${CAMPI.filter(k => c[k.id] === undefined).map(k => k.nome).join(', ') || 'nessuna'}`].join('\n');
 }

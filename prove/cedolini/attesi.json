@@ -611,6 +611,62 @@
    "333 0000000"
   ]
  },
+ "job-asterischi": {
+  "chiedi": [],
+  "ignote": 0,
+  "righe": 16,
+  "campi": {
+   "totComp": 2218.16,
+   "totTratt": 342.52,
+   "netto": 1876.0,
+   "impPrev": 2020.26,
+   "impFisc": 1671.04,
+   "irpefLorda": 384.34,
+   "detrLav": 214.91,
+   "irpefNetta": 84.5
+  },
+  "segreti": [
+   "NETTO",
+   "MARIO",
+   "PREMIO PRESENZA SRL",
+   "NTTMRA80A01H501J",
+   "IT60X0542811101000000123456",
+   "IT60X054281110",
+   "1000000123456",
+   "0012345",
+   "Via delle Ferie 104, 00100 Roma",
+   "333 0000000"
+  ]
+ },
+ "job-asterischi-errore": {
+  "chiedi": [
+   "irpefNetta"
+  ],
+  "ignote": 0,
+  "righe": 16,
+  "campi": {
+   "totComp": 2218.16,
+   "totTratt": 372.52,
+   "netto": 1846.0,
+   "impPrev": 2020.26,
+   "impFisc": 1671.04,
+   "irpefLorda": 384.34,
+   "detrLav": 214.91,
+   "irpefNetta": 114.5
+  },
+  "segreti": [
+   "ROSSINVENTATI",
+   "ANNA",
+   "OFFICINA DI FANTASIA SPA",
+   "RSSNNA80A41L219D",
+   "IT10K0306909606100000009999",
+   "IT10K030690960",
+   "6100000009999",
+   "A-4431",
+   "Via delle Ferie 104, 00100 Roma",
+   "333 0000000"
+  ]
+ },
  "anno-ignoto-b": {
   "chiedi": [],
   "ignote": 0,

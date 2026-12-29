@@ -11,7 +11,8 @@ export function ralDaBusta(s) {
   const p = CONTRATTI[s.ccnl]?.paghe, mensilita = p?.mensilita || 13, oraria = s.ore && s.voci.find(v => v.id === 'paga' && v.ore > 0 && v.base > 0);
   const somma = ids => s.voci.filter(v => ids.includes(v.id)).reduce((t, v) => t + v.comp, 0);
   let mese, modo;
-  if (oraria) { mese = oraria.base * (p?.ore || 40) * 52 / 12; modo = 'ore'; }
+  if (s.mensile > 0) { mese = s.mensile; modo = 'mese'; }
+  else if (oraria) { mese = oraria.base * (p?.ore || 40) * 52 / 12; modo = 'ore'; }
   // ferie e permessi stanno già nella paga intera quando il cedolino li toglie e li rimette
   else if (somma(['paga']) > 0) { mese = somma(FISSE) + (s.voci.some(v => v.id === 'assenzepagate') ? 0 : somma(DENTRO)); modo = 'mese'; }
   else if (s.campi.impPrev > 0 || s.campi.totComp > 0) { mese = s.campi.impPrev || s.campi.totComp; modo = 'lordo'; }

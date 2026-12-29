@@ -1,5 +1,7 @@
 # Errori già fatti
 
+**Cinque domande su una busta giusta** (29 dicembre 2026). Su un modulo mai visto sommavamo anche righe scritte solo per informazione, e prendevamo uno sconto per un altro. La pagina diceva «chiedi» cinque volte dove tornava tutto. Ora c'è l'imitazione `job-asterischi.pdf`.
+
 **Con 100 ore o più la paga spariva** (29 dicembre 2026). «H 100,000» veniva letto come una parola sola, perché il numero più lungo si avvicina all'unità. Ora un importo comincia sempre una cella nuova.
 
 **Il primo cedolino vero non si leggeva quasi per niente** (29 dicembre 2026). 20 prove su 20 passavano, ma il modulo delle agenzie è fatto in un altro modo. Una prova inventata da noi dice solo che leggiamo quello che ci immaginiamo.
