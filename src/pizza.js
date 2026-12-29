@@ -86,5 +86,5 @@ export function pizzaDelMese(voci) {
   if (!voci.length || serio(voci)) return null;
   const t = TIPI.find(([ids]) => ha(ids));
   if (t) return { nome: t[1], perche: t[2] };
-  return voci.length >= 12 ? { nome: 'Capricciosa', perche: 'Ha tante voci diverse: le trovi una per una in «Righe».' } : { nome: 'Margherita', perche: 'Semplice: paga e trattenute, niente di strano.' };
+  return voci.length >= 12 ? { nome: 'Capricciosa', perche: 'Ha tante voci diverse: le trovi una per una in «La busta».' } : { nome: 'Margherita', perche: 'Semplice: paga e trattenute, niente di strano.' };
 }

@@ -13,6 +13,8 @@ Da `src/lettura.js` escono solo:
 L'etichetta deve corrispondere **per intero**. «Premio» passa, «Premio al sig. Rossi» no.
 
 ## La copia da condividere
+Tolta dalla pagina nella 0.23, in attesa di ripensarla. Le regole restano valide se torna.
+
 `src/copia.js` riceve solo i gruppi di spesa e ne usa le percentuali intere. Le voci delicate (malattia, 104, sindacato, pignoramenti, prestiti) finiscono in «Altre trattenute» o nella paga.
 
 ## Le connessioni

@@ -120,7 +120,7 @@ export function controlla(s) {
     }
   }
   if (gruppo(s, 'addizionali')) di('addizionali', 'Le tasse di Regione e Comune', 'boh', 'Si calcolano sul reddito dell\'anno scorso e cambiano da un Comune all\'altro: da questo foglio non si possono verificare.');
-  di('minimi', 'La paga minima del tuo contratto', 'boh', 'Dipende dal contratto collettivo e dal tuo livello. Questa versione non lo controlla ancora.');
+  di('minimi', 'La paga minima del tuo contratto', 'boh', 'Dipende dal contratto e dal livello. Si controlla a parte, con la domanda «Mi pagano il giusto?».');
   return out;
 }
 

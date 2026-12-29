@@ -5,7 +5,7 @@ export const GRUPPI = {
   contributi: { nome: 'Pensione', ruolo: 'Le pizze per dopo', spiega: 'Questa la metto da parte per dopo. Va all\'INPS, per la pensione. L\'azienda ne aggiunge altra, che qui non vedi.', col: '#f4dfb0' },
   irpef: { nome: 'Tasse', ruolo: 'La legna del forno', spiega: 'Quella con l\'ananas: non l\'hai ordinata tu, ma c\'è. È l\'IRPEF, la tassa sul reddito, e va allo Stato, già con gli sconti che ti spettano.', col: '#f28a2e' },
   addizionali: { nome: 'Regione e Comune', ruolo: 'I lampioni in strada', spiega: 'Questa accende i lampioni di dove abiti. Quasi sempre a rate, sul reddito dell\'anno prima.', col: '#f2c14b' },
-  altre: { nome: 'Altro', ruolo: 'Le monete nel barattolo', spiega: 'Monete nel barattolo. Quote, rate, mensa e altre voci. Le trovi una per una in «Righe».', col: '#4d8a4b' },
+  altre: { nome: 'Altro', ruolo: 'Le monete nel barattolo', spiega: 'Monete nel barattolo. Quote, rate, mensa e altre voci. Le trovi una per una in «La busta».', col: '#4d8a4b' },
   ignote: { nome: 'Non capite', ruolo: 'L\'ingrediente misterioso', spiega: 'Trattenute di cui non conosco il dettaglio. Non vuol dire che siano sbagliate.', col: '#9a8674' },
 };
 const solo = cento => cento.map(p => ({ id: p.id, q: Math.round(p.su100) })).filter(p => GRUPPI[p.id] && p.q > 0);

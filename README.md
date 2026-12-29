@@ -26,7 +26,6 @@ Pensata per chi è al primo lavoro: non dà niente per scontato.
 
 - Il file si legge nel browser. La pagina ha le connessioni bloccate e funziona in modalità aereo.
 - Non cerchiamo cosa nascondere: teniamo **solo** le voci di paga che conosciamo e i loro importi. Tutto il resto non viene conservato.
-- La copia da condividere è un'immagine nuova, con sole percentuali.
 
 Come funziona e cosa **non** garantisce: [la censura](vault/Come-funziona/Censura.md).
 

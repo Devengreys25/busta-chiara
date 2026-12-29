@@ -38,7 +38,7 @@ const DICE = {
   irpef: k => `${k} ${k === 1 ? 'ciocco' : 'ciocchi'} di legna: le tasse. Tengono acceso il forno di tutti, cioè ospedali, scuole e strade.`,
   contributi: k => `${k} ${k === 1 ? 'pizza d\'asporto messa' : 'pizze d\'asporto messe'} da parte: i contributi. Le ritrovi con la pensione, e l\'azienda ne aggiunge altre.`,
   addizionali: k => `${k} ${k === 1 ? 'lampione acceso' : 'lampioni accesi'} fuori dalla finestra: Regione e Comune, per i servizi di dove abiti.`,
-  altre: k => `${k} ${k === 1 ? 'moneta' : 'monete'} nel barattolo: quote, rate, mensa e altro. Le trovi una per una in «Righe».`,
+  altre: k => `${k} ${k === 1 ? 'moneta' : 'monete'} nel barattolo: quote, rate, mensa e altro. Le trovi una per una in «La busta».`,
 };
 const POSTI = { irpef: [34, 14.5], addizionali: [82.5, 20.5], contributi: [82.5, 32], netto: [42, 93], altre: [84.5, 93] };
 
