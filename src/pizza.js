@@ -18,6 +18,13 @@ function foglia(x, y, l, giro) {
   return [`M${p(-l, 0)}C${p(-l * 0.5, -l * 0.75)} ${p(l * 0.55, -l * 0.7)} ${p(l, 0)}C${p(l * 0.55, l * 0.62)} ${p(-l * 0.5, l * 0.68)} ${p(-l, 0)}Z`, `M${p(-l, 0)}C${p(-l * 0.5, -l * 0.75)} ${p(l * 0.55, -l * 0.7)} ${p(l, 0)}Z`];
 }
 
+// Un pezzo d'ananas: uno spicchio di anello, con il bordo più scuro e le fibre.
+function ananas(x, y, giro) {
+  const q = (r, a) => { const t = giro + a; return `${n1(x + r * Math.cos(t) - 8.5 * Math.cos(giro))} ${n1(y + r * Math.sin(t) - 8.5 * Math.sin(giro))}`; };
+  const pezzo = (r, R, a) => `M${q(r, -a * 1.15)}L${q(R, -a)}Q${q(R * 1.12, 0)} ${q(R, a)}L${q(r, a * 1.15)}Q${q(r * 0.9, 0)} ${q(r, -a * 1.15)}Z`;
+  return [[pezzo(3.2, 16, 0.56), '#b9770f'], [pezzo(4.2, 14.6, 0.5), '#ffe36b'], ...[-0.26, 0, 0.26].map(a => [`M${q(6.5, a - 0.05)}L${q(13, a - 0.03)}L${q(13, a + 0.03)}L${q(6.5, a + 0.05)}Z`, '#e0a526'])];
+}
+
 // parti: [{ id, su100 }]. «A te» sta in basso, le fette degli altri in alto. Il caso è finto: stessi dati, stessa pizza.
 export function fette(parti) {
   const vive = parti.filter(p => GUSTI[p.id] && p.su100 > 0), tot = vive.reduce((t, p) => t + p.su100, 0) || 1;
@@ -48,7 +55,7 @@ export function fette(parti) {
       });
       spargi(Math.max(1, Math.round(9 * k)), 8, (x, y) => { const [d, s] = foglia(x, y, 9.5, caso(0, 6)); metti(d, '#2c6b38'); metti(s, '#43894c'); });
     } else if (id === 'contributi') spargi(Math.max(1, Math.round(34 * k)), 5, (x, y) => { metti(cerchio(x, y, 5), '#3b2430'); metti(cerchio(x, y, 2), '#b9543c'); });
-    else if (id === 'irpef') spargi(Math.max(1, Math.round(26 * k)), 8, (x, y) => { metti(cerchio(x, y, 8), '#8f2010'); metti(cerchio(x, y, 6.8), '#b93a24'); for (const [u, v] of [[-3, -1], [2.5, -3], [1, 3]]) metti(cerchio(x + u, y + v, 1.1), '#f6b7a4'); });
+    else if (id === 'irpef') spargi(Math.max(1, Math.round(26 * k)), 8, (x, y) => { for (const f of ananas(x, y, caso(0, 6.28))) metti(...f); });
     else spargi(Math.max(1, Math.round(40 * k)), 2.4, (x, y) => metti(cerchio(x, y, 2.4), id === 'ignote' ? '#4f4137' : '#fff0c2'));
     return { id, su100, medio: (da + fa) / 2, largo, forme };
   });
