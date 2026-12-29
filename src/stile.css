@@ -69,6 +69,14 @@ button:active,.scegli:active{transform:translateY(1px)}
 .scena{position:relative}.scena svg{display:block;width:100%;height:auto}
 .targa{position:absolute;transform:translate(-50%,-50%);background:#3f1208;color:#fff6e3;border-radius:.7rem;min-height:2.75rem;padding:.25rem .6rem;font-size:.98rem;font-weight:600;white-space:nowrap}.targa b{font-weight:800;font-size:1.12rem}
 .targa[aria-pressed=true]{background:#ffd98a;color:#3a140c}.targa:active{transform:translate(-50%,-48%)}
+/* lo scontrino sotto la pizza: carta chiara anche al buio */
+.gruppi{width:min(100%,24rem);margin:.4rem auto 0;background:#fffdf8;color:#3a140c;padding:1rem 1.2rem 1.7rem;transform:rotate(-1deg);clip-path:polygon(0 0,100% 0,100% calc(100% - .6rem), 96.43% 100%, 92.86% calc(100% - .6rem), 89.29% 100%, 85.71% calc(100% - .6rem), 82.14% 100%, 78.57% calc(100% - .6rem), 75.00% 100%, 71.43% calc(100% - .6rem), 67.86% 100%, 64.29% calc(100% - .6rem), 60.71% 100%, 57.14% calc(100% - .6rem), 53.57% 100%, 50.00% calc(100% - .6rem), 46.43% 100%, 42.86% calc(100% - .6rem), 39.29% 100%, 35.71% calc(100% - .6rem), 32.14% 100%, 28.57% calc(100% - .6rem), 25.00% 100%, 21.43% calc(100% - .6rem), 17.86% 100%, 14.29% calc(100% - .6rem), 10.71% 100%, 7.14% calc(100% - .6rem), 3.57% 100%, 0.00% calc(100% - .6rem))}
+.conto-titolo{text-align:center;font-weight:800;font-size:1.25rem;padding-bottom:.6rem;border-bottom:2px dashed #b9a493}
+.gruppi .paga-intera,.campo-blu .gruppi button{display:flex;justify-content:space-between;align-items:baseline;gap:.8rem;width:100%;font-size:1.12rem;font-variant-numeric:tabular-nums;text-align:left;line-height:1.2}
+.paga-intera{padding:.8rem 0 .3rem;font-weight:700}
+.campo-blu .gruppi button{background:none;color:#3a140c;border-radius:0;padding:.45rem 0;min-height:2.75rem;align-items:center;font-weight:500}.campo-blu .gruppi small{color:#70483c;font-size:.95rem;font-weight:500;margin-left:.5rem}.gruppi b{white-space:nowrap;font-weight:inherit}
+.campo-blu .gruppi .resta{border-top:2px dashed #b9a493;margin-top:.5rem;padding-top:.8rem;font-weight:800}.campo-blu .gruppi .resta b{font-size:1.9rem;letter-spacing:-.02em}
+.campo-blu .gruppi [aria-pressed=true]{background:#ffe7b8;box-shadow:0 0 0 .4rem #ffe7b8}.campo-blu .gruppi :focus-visible{outline-color:#a32812;outline-offset:-1px}
 /* i piatti del riassunto: colori pieni degli ingredienti, uguali di giorno e di notte */
 .piatti{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
 .annuncio{grid-column:1/-1;display:grid;grid-template-columns:5.6rem 1fr;gap:1rem;align-items:end;text-align:left;padding:1rem 1.1rem 0;border-radius:1.4rem;overflow:hidden;background:#ffd05c;color:#3a140c}
@@ -128,12 +136,7 @@ button:active,.scegli:active{transform:translateY(1px)}
 .scintilla{animation:scintilla 2.4s infinite ease-out}@keyframes scintilla{0%{opacity:0;transform:translateY(26px)}30%{opacity:1}100%{opacity:0;transform:translateY(-22px)}}
 .alone{animation:alone 3s infinite alternate}@keyframes alone{to{opacity:.6}}
 .fiamma{transform-box:fill-box;transform-origin:50% 100%;animation:arde .7s infinite alternate ease-in-out}.fiamma.b{animation-duration:.55s}.fiamma.c{animation-duration:.85s}@keyframes arde{from{transform:scale(1,.9) skewX(-3deg)}to{transform:scale(.94,1.1) skewX(4deg)}}
-.campo-blu .gruppi button{display:grid;grid-template-columns:2.9rem 1fr auto;gap:.9rem;align-items:center;width:100%;min-height:4rem;padding:.5rem 0;background:none;color:#3a140c;text-align:left;font-weight:600;line-height:1.1;border-radius:0}
-.gruppi{background:#fff6e3;border-radius:1.4rem;padding:.4rem 1rem}.gruppi button+button{border-top:1px solid #ecd9c2!important}
-.assaggio{width:2.9rem;height:2.9rem;border-radius:50%;border:.18rem solid #7a4424;display:block}
-.gruppi b{font-size:1.3rem;font-weight:800}
-.campo-blu .gruppi small{color:#70483c}.campo-blu .gruppi :focus-visible{outline-color:#a32812}
-.campo-blu .gruppi [aria-pressed=true]{text-decoration:underline;text-underline-offset:.25em;text-decoration-thickness:2px}
+
 .netto{background:var(--netto)}.contributi{background:var(--contributi)}.irpef{background:var(--irpef)}.addizionali{background:var(--addizionali)}.altre{background:var(--altre)}.ignote{background:var(--ignote)}
 .domande{margin-top:1rem}.domande .vai{background:var(--foglio);color:var(--inchiostro);font-size:1.15rem;padding:.85rem 1.1rem}.domande .vai::after{border-color:var(--blu)}.domande .tutte{background:none;color:inherit;text-decoration:underline;text-underline-offset:.25em}
 .nascosto{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
@@ -212,7 +215,7 @@ i.sale{background:var(--sale)}i.scende{background:var(--scende)}
 .anno .stecca{display:flex;gap:2px;height:1.1rem}.anno .stecca i{border-radius:.2rem;background:var(--blu)}.anno .stecca i+i{background:var(--scende)}
 
 /* percentuali e grafici: una tinta sola, scritte sempre in inchiostro */
-.gruppi small{display:block;font-size:.88rem;font-weight:400;margin-top:.1rem}
+
 .peso{display:block;height:.35rem;margin-top:.35rem;border-radius:.2rem;background:var(--piano)}.peso i{display:block;height:100%;border-radius:.2rem;background:var(--blu)}
 /* colonna degli importi fissa: così le barre delle righe hanno tutte la stessa scala */
 
