@@ -125,6 +125,11 @@ def pagina(nome, d, chi, forma):
     c = canvas.Canvas(os.path.join(QUI, nome + ".pdf"), pagesize=(595, 842), invariant=1)
     c.setTitle(chi["nome"]); c.setAuthor(chi["azienda"])
     c.setFont("Helvetica", 8); y = 800
+    if forma == "W":  # come le guide: il modulo al centro, spiegazioni ai lati con righe sfasate di poco
+        c.setPageSize((1191, 842)); c.setFont("Helvetica", 7)
+        for x in (30, 940):
+            for i in range(78): c.drawString(x, 806 - i * 9.7, ("che retribuzione e ferie si tro-", "vano nella sezione delle voci", "Premio e contributi IVS, come", "(ossia le imposte dovute).")[i % 4])
+        c.translate(320, 0); pagina_z(c, d, chi); c.showPage(); c.save(); return
     if forma in "ZJ":
         c.setFont("Helvetica", 7); (pagina_z if forma == "Z" else pagina_j)(c, d, chi); c.showPage(); c.save(); return
     B = chi["iban"]
@@ -191,6 +196,7 @@ CASI = [
     ("zucchetti-giusto", NETTO, "Z", dict(comp=[("Retribuzione", 2140.0), ("Ferie godute", 98.4), ("Permessi P.A.R. goduti", 98.4), ("Festivita' non godute", 82.3)], altre=[("Arrotond. mese pr.", .78), ("Trattenuta sindacale", 21.4), *ADD], giro=196.8, mese=10, mensilita=13, tondo=True), [], 0),
     ("zucchetti-errore-contributi", ROSSI, "Z", dict(comp=[("Retribuzione", 2140.0), ("Ferie godute", 98.4), ("Permessi P.A.R. goduti", 98.4), ("Festivita' non godute", 82.3)], altre=[("Arrotond. mese pr.", .78), ("Trattenuta sindacale", 21.4), *ADD], giro=196.8, mese=10, mensilita=13, tondo=True, errore="ivs"), ["ivs"], 0),
     ("zucchetti-alto", ROSSI, "Z", dict(comp=[("Retribuzione", 5600.0)], altre=ADD, mese=5, mensilita=13, tondo=True), [], 0),
+    ("zucchetti-con-spiegazioni", NETTO, "W", dict(comp=[("Retribuzione", 2140.0), ("Ferie godute", 98.4), ("Permessi P.A.R. goduti", 98.4), ("Festivita' non godute", 82.3)], altre=[("Arrotond. mese pr.", .78), ("Trattenuta sindacale", 21.4), *ADD], giro=196.8, mese=10, mensilita=13, tondo=True), [], 0),
     ("job-giusto", NETTO, "J", dict(comp=[("Retribuzione ordinaria", 1466.54), ("Lav.str.fino a 48 ore (15%)", 99.43), ("Carenza malattia", 209.51), ("Integraz.malattia c/ditta", 42.5)], altre=ADD, mese=3, tondo=True, esenti=[("Rimborso spese documentate", 355.6)]), [], 0),
     ("job-errore-netto", FERIE, "J", dict(comp=[("Retribuzione ordinaria", 1466.54), ("Lav.str.fino a 48 ore (15%)", 99.43), ("Carenza malattia", 209.51), ("Integraz.malattia c/ditta", 42.5)], altre=ADD, mese=3, tondo=True, esenti=[("Rimborso spese documentate", 355.6)], errore="netto"), ["netto"], 0),
     ("job-alto", ROSSI, "J", dict(comp=[("Retribuzione ordinaria", 5600.0)], altre=ADD, mese=5, mensilita=13, tondo=True), [], 0),

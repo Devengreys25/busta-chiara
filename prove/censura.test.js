@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { leggi, cfValido, ibanValido } from '../src/lettura.js';
+import { ogniCento } from '../src/controlli.js';
 import { PER_ID, VOCI, riconosci } from '../src/voci.js';
 
 let seme = 20261229;
@@ -36,6 +37,10 @@ test('20.000 fogli a caso: escono solo id della lista e numeri', () => {
 test('una voce con dentro altro testo resta coperta', () => {
   for (const t of ['Premio al sig. Rossi', 'Ferie Gioia', 'Stipendio di Mario', 'Quota sindacale Mario Rossi', 'Netto', 'Rossi Premio', 'Pignoramento Banca Tale', 'IRPEF Mario'])
     assert.deepEqual(riconosci(t).map(v => v.id), [], t);
+});
+test('trattenute non lette: si dicono, non diventano «altre»', () => {
+  const x = ogniCento({ campi: { totComp: 3000, totTratt: 1000, netto: 2000 }, voci: [] });
+  assert.equal(x.find(p => p.id === 'altre').euro, 0); assert.equal(x.find(p => p.id === 'ignote').euro, 1000);
 });
 test('le voci scritte in modi diversi si riconoscono', () => {
   const casi = { 'Add.le regionale 2025': 'addreg', 'ADDIZIONALE COMUNALE 2025': 'addcom', 'Straordinario 15%': 'straordinario', 'Lavoro straordinario 30 %': 'straordinario', 'Ctr. IVS': 'ivs', 'Contributo INPS': 'ivs', 'Scatti anzianità': 'scatti', 'Permessi L.104/92': 'permessi104', '13ma mensilità': 'tredicesima', 'Ritenute IRPEF': 'irpef', 'Trattamento integrativo L.21/2020': 'trattint', 'Contributo FIS': 'ammortizzatori', 'Cessione del quinto': 'quinto', 'Addizionale regionale 2025 rata 3/11': 'addreg' };

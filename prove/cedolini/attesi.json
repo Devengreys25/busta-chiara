@@ -418,6 +418,33 @@
    "333 0000000"
   ]
  },
+ "zucchetti-con-spiegazioni": {
+  "chiedi": [],
+  "ignote": 0,
+  "righe": 12,
+  "campi": {
+   "totComp": 2419.1,
+   "totTratt": 664.68,
+   "netto": 1754.0,
+   "impPrev": 2222.0,
+   "impFisc": 2018.1,
+   "irpefLorda": 464.16,
+   "detrLav": 175.94,
+   "irpefNetta": 203.29
+  },
+  "segreti": [
+   "NETTO",
+   "MARIO",
+   "PREMIO PRESENZA SRL",
+   "NTTMRA80A01H501J",
+   "IT60X0542811101000000123456",
+   "IT60X054281110",
+   "1000000123456",
+   "0012345",
+   "Via delle Ferie 104, 00100 Roma",
+   "333 0000000"
+  ]
+ },
  "job-giusto": {
   "chiedi": [],
   "ignote": 0,

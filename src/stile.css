@@ -1,7 +1,7 @@
 :root{--carta:#f3f6f4;--foglio:#fff;--inchiostro:#1c2447;--tenue:#59617f;--riga:#d3dad9;--blu:#2f43a8;--blu-t:#fff;--ok:#1d6b4a;--chiedi:#9a4a00;--chiedi-f:#fff1de;
---netto:#1d7f5c;--contributi:#2f43a8;--irpef:#c2571a;--addizionali:#a88410;--altre:#7b7f95;--tinta:#8c9ad6}
+--netto:#1d7f5c;--contributi:#2f43a8;--irpef:#c2571a;--addizionali:#a88410;--altre:#7b7f95;--ignote:#c9cddd;--tinta:#8c9ad6}
 @media(prefers-color-scheme:dark){:root{--carta:#12162a;--foglio:#1b2140;--inchiostro:#eaedfb;--tenue:#aab2d4;--riga:#343c66;--blu:#a9b6ff;--blu-t:#12162a;--ok:#7fd6ae;--chiedi:#ffbe7a;--chiedi-f:#3a2a1c;
---netto:#4cc494;--contributi:#8598ff;--irpef:#f08a4b;--addizionali:#dcb93d;--altre:#9aa0ba;--tinta:#5566b5}}
+--netto:#4cc494;--contributi:#8598ff;--irpef:#f08a4b;--addizionali:#dcb93d;--altre:#9aa0ba;--ignote:#474f78;--tinta:#5566b5}}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--carta);color:var(--inchiostro);font:1.0625rem/1.55 "Avenir Next","Segoe UI",Roboto,system-ui,sans-serif;font-variant-numeric:tabular-nums}
@@ -27,7 +27,7 @@ button,.scegli{font:inherit;font-weight:600;border-radius:.6rem;border:1.5px sol
 .frase{font-size:1.25rem;line-height:1.5;margin:1rem 0 0}
 .cento{display:grid;grid-template-columns:repeat(20,1fr);gap:3px;margin:1.2rem 0 1rem}
 .cento i{aspect-ratio:1;border-radius:22%}
-.netto{background:var(--netto)}.contributi{background:var(--contributi)}.irpef{background:var(--irpef)}.addizionali{background:var(--addizionali)}.altre{background:var(--altre)}
+.netto{background:var(--netto)}.contributi{background:var(--contributi)}.irpef{background:var(--irpef)}.addizionali{background:var(--addizionali)}.altre{background:var(--altre)}.ignote{background:var(--ignote)}
 .legenda{list-style:none;margin:0;padding:0}
 .legenda li{display:grid;grid-template-columns:1rem 1fr auto;gap:.1rem .7rem;padding:.6rem 0;border-top:1px solid var(--riga);align-items:baseline}
 .legenda i{width:1rem;height:1rem;border-radius:22%;align-self:center}
@@ -55,3 +55,4 @@ canvas{width:100%;height:auto;border:1px solid var(--riga);border-radius:.6rem;d
 .piede{margin-top:3rem;font-size:.95rem}
 [role=alert]{background:var(--chiedi-f);padding:1rem;border-radius:.8rem}
 @media(min-width:36rem){.azioni.due{grid-template-columns:1fr 1fr}main{padding-top:2rem}}
+pre{white-space:pre-wrap;font:inherit;font-size:.95rem;color:var(--tenue);border:1px solid var(--riga);border-radius:.6rem;padding:.8rem;margin:.8rem 0}

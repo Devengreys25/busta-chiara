@@ -5,7 +5,7 @@ Fatte con `npm test` e `prove/pagina.py`.
 
 | Misura | Risultato |
 |---|---|
-| Cedolini letti con tutti i numeri giusti | 19 su 19 |
+| Cedolini letti con tutti i numeri giusti | 20 su 20 |
 | Errori messi apposta e trovati | 8 su 8 |
 | Falsi allarmi | 0 |
 | Dati personali usciti | 0 |

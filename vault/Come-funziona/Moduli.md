@@ -14,11 +14,17 @@ Fac-simile pubblicati da studi e software house, **guardati** il 29 dicembre 202
 - In fondo, dopo «Progressivi», «Imp. INPS» è il totale dell'**anno**.
 - I codici sono lettere e numeri (`Z00001`, `ZPS000`).
 
+- Il fac-simile ha **spiegazioni ai lati**, sulle stesse righe delle voci. Imitazione: `prove/cedolini/zucchetti-con-spiegazioni.pdf`.
+
 ## JOB di Sistemi
 - Nella tabella ci sono solo le voci di paga. **Contributi e IRPEF sono in riquadri a parte**, ma contano nel totale delle trattenute.
 - Le etichette sono sopra i numeri. Una casella vuota resta vuota: non si prende il numero della riga più in basso.
 - Il riquadro delle tasse c'è due volte, mese e anno: vale il primo.
 - Sotto la tabella c'è il calendario delle ore, pieno di numeri che non sono soldi.
+
+## Provati sui file originali (29 dicembre 2026, versione 0.1)
+- **JOB**: il grafico è giusto (86, 7, 7), confrontato con i totali del modulo.
+- **Zucchetti**: totali giusti, trattenute non riconosciute. Corretto nella 0.2 su un'imitazione, **da riprovare sull'originale**.
 
 ## Non ancora visti da vicino
 TeamSystem, ADP, INAZ, NoiPA.

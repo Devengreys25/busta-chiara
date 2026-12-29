@@ -12,7 +12,7 @@ Da `src/lettura.js` escono solo:
 L'etichetta deve corrispondere **per intero**. «Premio» passa, «Premio al sig. Rossi» no.
 
 ## La copia da condividere
-`src/copia.js` riceve solo i cinque gruppi e ne usa le percentuali intere. Le voci delicate (malattia, 104, sindacato, pignoramenti, prestiti) finiscono in «Altre trattenute» o nella paga.
+`src/copia.js` riceve solo i gruppi di spesa e ne usa le percentuali intere. Le voci delicate (malattia, 104, sindacato, pignoramenti, prestiti) finiscono in «Altre trattenute» o nella paga.
 
 ## Le connessioni
 `scripts/costruisci.mjs` mette nella pagina una Content-Security-Policy che vieta connessioni, immagini esterne e invio di moduli. Gli script passano solo se hanno l'impronta giusta.

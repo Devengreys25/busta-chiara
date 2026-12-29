@@ -125,7 +125,10 @@ export function ogniCento(s) {
   const tratt = (s.campi.totTratt ?? somma(s.voci, v => v.tratt)) - giro;
   if (!(tot > 0)) return null;
   const parti = { netto: tot - tratt, contributi: gruppo(s, 'contributi'), irpef: gruppo(s, 'irpef'), addizionali: gruppo(s, 'addizionali') };
-  parti.altre = tratt - parti.contributi - parti.irpef - parti.addizionali;
+  parti.altre = gruppo(s, 'altre');
+  // quello che non abbiamo riconosciuto si dice, non si mescola alle «altre trattenute»
+  parti.ignote = tratt - parti.contributi - parti.irpef - parti.addizionali - parti.altre;
+  if (parti.ignote < 0.05) parti.ignote = 0;
   const x = Object.entries(parti).map(([id, n]) => ({ id, euro: Math.max(0, c2(n)) }));
   const t = somma(x, p => p.euro) || 1;
   x.forEach(p => { p.esatto = p.euro / t * 100; p.su100 = Math.floor(p.esatto); });

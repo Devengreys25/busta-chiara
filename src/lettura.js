@@ -10,11 +10,11 @@ export function numero(t) {
   return p.includes('-') ? -n : n;
 }
 
-export function inRighe(pezzi) {
+export function inRighe(pezzi, tolleranza = 3) {
   const righe = [];
   for (const p of pezzi.filter(p => p.t.trim()).sort((a, b) => a.pag - b.pag || b.y - a.y || a.x - b.x)) {
     const r = righe.at(-1);
-    if (r && r.pag === p.pag && Math.abs(r.y - p.y) < 3) r.pezzi.push(p);
+    if (r && r.pag === p.pag && Math.abs(r.y - p.y) < tolleranza) r.pezzi.push(p);
     else righe.push({ pag: p.pag, y: p.y, pezzi: [p] });
   }
   for (const r of righe) {
@@ -45,8 +45,17 @@ const UNITA = /^(?:giorni|ore|gg|hh|mese|mesi|nr|n|km)$/;
 // «* * F02010 IRPEF lorda» → «IRPEF lorda»
 const senzaCodice = t => t.replace(/^[*\s]+/, '').replace(/^[A-Z]{0,3}\d{3,6} +(?=\D)/, '');
 
+// Quanto due pezzi devono essere alla stessa altezza dipende dal modulo: si prova, e vince la lettura in cui i conti tornano.
 export function leggi(pezzi) {
-  const righe = inRighe(pezzi);
+  const voto = s => {
+    const t = lato => s.voci.reduce((n, v) => n + v[lato], 0), torna = (a, b) => b !== undefined && Math.abs(a - b) <= 0.05 ? 1 : 0;
+    return 1000 * (torna(t('comp'), s.campi.totComp) + torna(t('tratt'), s.campi.totTratt)) + s.voci.filter(v => v.id).length;
+  };
+  return [3, 1.5, 5].map(t => leggiCon(pezzi, t)).reduce((a, b) => voto(b) > voto(a) ? b : a);
+}
+
+function leggiCon(pezzi, tolleranza) {
+  const righe = inRighe(pezzi, tolleranza);
   const esito = { mese: null, anno: null, voci: [], campi: {} };
   const campi = {}, annuale = {};
   let colonne = null, pagina = 0, pezziUsati = 0;
@@ -116,9 +125,11 @@ function unaRiga(celle, colonne) {
   if (!riga.comp && !riga.tratt) return null;
   const inizio = Math.min(...colonne.filter(h => h.col !== 'desc').map(h => h.x0));
   const desc = testo.filter(c => c.x0 < inizio && !/^(?:[A-Z]{0,3}\d{1,6}\*?|[*\s]+)$/.test(c.t) && !UNITA.test(norma(c.t)))
-    .map(c => c.t).join(' ');
+    .map(c => c.t);
   const lato = riga.tratt ? 'tratt' : 'comp';
-  riga.id = riconosci(senzaCodice(desc)).find(x => x.lato === lato)?.id ?? null;
+  // Accanto alla voce può esserci altro testo (una nota, una spiegazione): si toglie da sinistra, una cella intera alla volta.
+  // Resta la regola: ciò che rimane deve corrispondere per intero, ed esce solo l'id.
+  for (let k = 0; k < desc.length && !riga.id; k++) riga.id = riconosci(senzaCodice(desc.slice(k).join(' '))).find(x => x.lato === lato)?.id ?? null;
   return riga;
 }
 

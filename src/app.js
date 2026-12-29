@@ -93,6 +93,7 @@ function risultato() {
   const c = s.campi, esiti = controlla(s), cento = ogniCento(s);
   if (origine === 'mano') for (let i = esiti.length; i--;) if (/^somma(Comp|Tratt)$/.test(esiti[i].id)) esiti.splice(i, 1);
   const chiedi = esiti.filter(x => x.stato === 'chiedi'), ok = esiti.filter(x => x.stato === 'ok'), boh = esiti.filter(x => x.stato === 'boh');
+  const ignote = cento?.find(p => p.id === 'ignote')?.euro || 0;
   const quando = s.mese ? `${'ao'.includes(MESI[s.mese - 1][0]) ? 'Ad' : 'A'} ${MESI[s.mese - 1]}` : 'In questo mese';
   const netto = c.netto ?? (c.totComp - c.totTratt);
   const tot = (c.totComp ?? s.voci.reduce((t, v) => t + v.comp, 0)) - giroContabile(s);
@@ -102,6 +103,7 @@ function risultato() {
     origine === 'esempio' && el('p', { className: 'tenue' }, 'Questo è un esempio: persona, azienda e numeri sono inventati.'),
     el('h1', {}, Number.isFinite(netto) ? `${quando} ti arrivano ${euro(netto)}` : `${quando} non trovo il netto`),
     cento && el('p', { className: 'frase' }, `Ne hai guadagnati ${euro(tot)}. ${Number.isFinite(netto) ? `La differenza è di ${euro(Math.max(0, tot - netto))}: ecco dove va.` : ''}`),
+    ignote > 0 && origine !== 'mano' && el('p', { role: 'alert' }, `Ho letto solo una parte del cedolino: non so dirti cosa sono ${euro(ignote)} di trattenute. Il netto e i totali restano validi. In fondo trovi un rapporto da copiare, senza dati tuoi, per aiutarci a leggere questo modulo.`),
     cento && [el('h2', {}, 'Ogni 100 € che guadagni'), pallini(cento),
       el('ul', { className: 'legenda' }, cento.filter(p => p.euro > 0).map(p => el('li', {}, el('i', { className: p.id }), el('span', {}, GRUPPI[p.id].nome), el('b', {}, `${p.su100} €`), el('small', {}, `${euro(p.euro)} questo mese. ${GRUPPI[p.id].spiega}`))))],
     el('h2', {}, 'I conti tornano?'),
@@ -134,7 +136,18 @@ function copertura() {
   const k = s.coperti, visti = [k.cf && (k.cf === 1 ? 'un codice fiscale' : `${k.cf} codici fiscali`), k.iban && (k.iban === 1 ? 'un IBAN' : `${k.iban} IBAN`)].filter(Boolean);
   return [el('h2', {}, 'Cosa è rimasto coperto'), el('div', { className: 'busta trama', style: 'margin-top:1rem' }, el('div', {},
     el('p', { style: 'margin-top:0' }, `Sul foglio c'erano ${k.celle} pezzi di testo. Ho tenuto voci e importi, e ho lasciato fuori gli altri ${k.celle - k.usate}${visti.length ? `, compresi ${visti.join(' e ')}` : ''}.`),
-    el('p', { style: 'margin-bottom:0' }, 'Quel testo non è nascosto: non c\'è più. Se chiudi la pagina spariscono anche i numeri.')))];
+    el('p', { style: 'margin-bottom:0' }, 'Quel testo non è nascosto: non c\'è più. Se chiudi la pagina spariscono anche i numeri.'))),
+    el('p', {}, 'Qualcosa non è stato letto bene? Questo rapporto dice solo quante righe ho capito: niente testi e niente importi.'),
+    el('pre', {}, rapporto()), el('button', { onclick: e => copiaTesto(rapporto(), e.currentTarget) }, 'Copia il rapporto')];
+}
+
+// Per capire quali moduli non si leggono. Solo conteggi, nomi di caselle nostre e sì/no.
+function rapporto() {
+  const v = s.voci, c = s.campi, t = lato => v.reduce((n, x) => n + x[lato], 0);
+  const torna = (lato, k) => c[k] === undefined ? 'totale non trovato' : Math.abs(t(lato) - c[k]) <= 0.05 ? 'torna' : 'non torna';
+  return ['Busta Chiara 0.2', `Righe lette: ${v.length}, capite: ${v.filter(x => x.id).length}`, `Mese trovato: ${s.mese ? 'sì' : 'no'}`,
+    `Somma guadagnato: ${torna('comp', 'totComp')}`, `Somma trattenute: ${torna('tratt', 'totTratt')}`,
+    `Caselle non trovate: ${CAMPI.filter(k => c[k.id] === undefined).map(k => k.nome).join(', ') || 'nessuna'}`].join('\n');
 }
 
 function condividi(cento) {

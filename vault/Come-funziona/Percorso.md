@@ -5,7 +5,7 @@ PDF → pdf.js        pezzi di testo con posizione
     → lettura       id di voci, importi, mese         ← qui il testo finisce
     → controlli     torna / da chiedere / non verificabile
     → pagina        cosa è successo, riga per riga
-    → copia         cinque percentuali
+    → copia         al massimo sei percentuali
 ```
 
 | Passo | File |

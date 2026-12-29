@@ -1,10 +1,11 @@
-// La copia da condividere: nasce da cinque numeri interi e da scritte fisse. Non riceve il cedolino.
+// La copia da condividere: nasce da pochi numeri interi e da scritte fisse. Non riceve il cedolino.
 export const GRUPPI = {
   netto: { nome: 'Restano a te', spiega: 'È quello che arriva sul conto.', col: '#1d7f5c' },
   contributi: { nome: 'Pensione e tutele', spiega: 'La tua parte di contributi INPS.', col: '#2f43a8' },
   irpef: { nome: 'IRPEF', spiega: 'La tassa sul reddito, già con gli sconti.', col: '#c2571a' },
   addizionali: { nome: 'Regione e Comune', spiega: 'Le loro tasse, quasi sempre a rate.', col: '#a88410' },
-  altre: { nome: 'Altre trattenute', spiega: 'Quote, rate o voci che non conosco. Le trovi riga per riga.', col: '#7b7f95' },
+  altre: { nome: 'Altre trattenute', spiega: 'Quote, rate e altre voci. Le trovi riga per riga.', col: '#7b7f95' },
+  ignote: { nome: 'Non riconosciute', spiega: 'Trattenute di cui non conosco il dettaglio. Non vuol dire che siano sbagliate.', col: '#c9cddd' },
 };
 const solo = cento => cento.map(p => ({ id: p.id, q: Math.round(p.su100) })).filter(p => GRUPPI[p.id] && p.q > 0);
 

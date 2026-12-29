@@ -15,6 +15,7 @@ for (const [nome, a] of Object.entries(attesi)) test(nome, async () => {
   assert.equal(s.voci.filter(v => !v.id).length, a.ignote, 'righe non riconosciute');
   assert.deepEqual(controlla(s).filter(c => c.stato === 'chiedi').map(c => c.id), a.chiedi);
   assert.equal(ogniCento(s).reduce((t, p) => t + p.su100, 0), 100);
+  if (!a.ignote && !a.chiedi.includes('sommaTratt')) assert.equal(ogniCento(s).find(p => p.id === 'ignote').euro, 0, 'trattenute non riconosciute');
   assert.equal(s.coperti.cf, 1); assert.equal(s.coperti.iban, 1);
   // solo i valori: «netto» è anche il nome di una nostra casella
   const valori = o => o && typeof o === 'object' ? Object.values(o).flatMap(valori) : [String(o)];
