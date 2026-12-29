@@ -42,7 +42,7 @@ function inizio(errore) {
   s = null;
   const file = el('input', { type: 'file', accept: 'application/pdf,.pdf', multiple: true, onchange: async e => { const f = [...e.target.files]; if (f.length > 1) apriTanti(f); else if (f[0]) apri(await f[0].arrayBuffer(), 'tuo'); } });
   const finto = [['netto', 75], ['contributi', 9], ['irpef', 16]].map(([id, n]) => ({ id, euro: n, su100: n }));
-  const portata = (titolo, sotto, battuta, ids, scegliFile) => ({ battuta, nodo: riga([titolo, el('small', {}, sotto)], null, voci(ids, scegliFile)) });
+  const portata = (titolo, sotto, battuta, ids, scegliFile) => ({ battuta, nodo: riga([titolo, el('small', {}, sotto)], el('span', { className: 'quante', ariaLabel: `${ids.length} voci` }, String(ids.length)), voci(ids, scegliFile)) });
   mostra(
     campoBlu(el('div', { className: 'barra' }, marca()), el('div', { className: 'casa' },
       el('h1', {}, 'Chi si è mangiato la tua paga?'),
@@ -278,7 +278,7 @@ function spiegazione(voce) {
 function rapporto() {
   const v = s.voci, c = s.campi, t = lato => v.reduce((n, x) => n + x[lato], 0);
   const torna = (lato, k) => c[k] === undefined ? 'totale non trovato' : Math.abs(t(lato) - c[k]) <= 0.05 ? 'torna' : 'non torna';
-  return ['Busta Chiara 0.16', `Contratto: ${s.ccnl || 'codice non trovato'}`, `Righe lette: ${v.length}, capite: ${v.filter(x => x.id).length}`, `Mese trovato: ${s.mese ? 'sì' : 'no'}`,
+  return ['Busta Chiara 0.17', `Contratto: ${s.ccnl || 'codice non trovato'}`, `Righe lette: ${v.length}, capite: ${v.filter(x => x.id).length}`, `Mese trovato: ${s.mese ? 'sì' : 'no'}`,
     `Somma guadagnato: ${torna('comp', 'totComp')}`, `Somma trattenute: ${torna('tratt', 'totTratt')}`,
     `Caselle non trovate: ${CAMPI.filter(k => c[k.id] === undefined).map(k => k.nome).join(', ') || 'nessuna'}`].join('\n');
 }

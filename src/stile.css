@@ -65,7 +65,7 @@ button:active,.scegli:active{transform:translateY(1px)}
 .dice .baffi{animation:baffi .22s 5 alternate}.dice .ciglia{animation:ciglia .9s}@keyframes baffi{to{transform:translateY(2.5px)}}@keyframes ciglia{30%,70%{transform:translateY(-3.5px)}}
 .sala{--muro:#f2c98a;background:var(--muro);border-radius:var(--raggio);padding:1.1rem .8rem .8rem}
 .sala .parla{padding-inline:.3rem}
-.carta{position:relative;background:var(--foglio);border-radius:.5rem;padding:.6rem 1rem 0;box-shadow:inset 0 0 0 .3rem var(--foglio),inset 0 0 0 calc(.3rem + 1.5px) var(--blu)}
+.carta{position:relative;background:var(--foglio);border-radius:.5rem;padding:1.1rem .8rem .35rem;box-shadow:inset 0 0 0 .3rem var(--foglio),inset 0 0 0 calc(.3rem + 1.5px) var(--blu)}
 .carta .vai:last-child,.carta>details:last-child{border-bottom:0}
 .mano{position:absolute;top:-.75rem;width:2.1rem;height:auto}.mano.sinistra{left:.1rem}.mano.destra{left:4.3rem}
 .cucina{padding:0;overflow:hidden}.cucina .parla{padding:.9rem .9rem 0}
@@ -78,7 +78,16 @@ button:active,.scegli:active{transform:translateY(1px)}
 .gruppi b{font-size:1.3rem;font-weight:800}
 .campo-blu .gruppi [aria-pressed=true]{text-decoration:underline;text-underline-offset:.25em;text-decoration-thickness:2px}
 .netto{background:var(--netto)}.contributi{background:var(--contributi)}.irpef{background:var(--irpef)}.addizionali{background:var(--addizionali)}.altre{background:var(--altre)}.ignote{background:var(--ignote)}
-.menu>details>summary{min-height:4.6rem}.menu>details>summary>span:first-child{font-size:1.35rem;font-weight:700}.menu summary small{display:block;font-weight:400;margin-top:.1rem}.menu .elenco{border-top:0}.menu .elenco .vai:last-child{border-bottom:0}
+/* il menù: il gruppo è una barra piena, le sue voci sono rientrate e appese a una linea */
+.menu>details{border:0;margin-bottom:.55rem}
+.menu>details>summary{min-height:4.4rem;padding:.6rem .9rem;background:var(--piano);border-radius:.6rem}
+.menu>details>summary>span:first-child{font-size:1.3rem;font-weight:700}.menu summary small{display:block;font-weight:400;margin-top:.1rem}
+.menu .quante{min-width:1.7rem;height:1.7rem;display:grid;place-items:center;border-radius:1rem;background:var(--foglio);color:var(--blu);font-weight:700;font-size:1rem}
+.menu>details[open]>summary{background:var(--blu)}.menu>details[open]>summary>span:first-child,.menu>details[open]>summary small{color:var(--blu-t)}.menu>details[open]>summary::after{border-color:var(--blu-t)}
+.menu>details>.elenco{border:0;margin:0 0 1rem 1.3rem}
+.menu .elenco .vai{position:relative;border:0;padding:.6rem 0 .6rem 1.5rem;font-size:1.05rem;font-weight:600}
+.menu .elenco .vai::before{content:"";position:absolute;left:0;top:0;width:1rem;height:50%;border:solid var(--blu);border-width:0 0 2.5px 2.5px;border-bottom-left-radius:.5rem}
+.menu .elenco .vai:not(:last-child)>span::before{content:"";position:absolute;left:0;top:0;bottom:0;width:2.5px;background:var(--blu)}
 
 /* scelte a un tocco, passi e cursore */
 .scelte{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:.4rem}.scelte button{padding:.6rem .3rem}.scelte [aria-pressed=true]{background:var(--blu);color:var(--blu-t)}

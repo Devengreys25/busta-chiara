@@ -14,7 +14,7 @@ La prima pagina sembrava una lista di funzioni e i colori non piacevano. Una ver
 - **La cucina:** ogni oggetto è un euro su 100. Tasse: ciocchi di legna nel forno (più tasse, più fiamma). Contributi: scatole per dopo. Regione e Comune: lampioni in strada. Altro: monete nel barattolo. Disegni in `src/pizzeria.js`. Niente giudizi: le tasse tengono acceso il forno di tutti, e basta.
 - **La tua fetta sta in basso e non si stacca.** Quelle degli altri sì.
 - **Il campo rosso è la risposta, il foglio color farina sono le prove.**
-- **Il menù:** undici strumenti in tre portate che si aprono. Prima era tutto steso.
+- **Il menù:** undici strumenti in tre gruppi. Il gruppo è una barra piena con il numero di voci, le voci sono rientrate e appese a una linea, e se ne apre uno per volta. Prima gruppi e voci avevano lo stesso stile e non si capiva cosa stesse dentro cosa.
 - Un carattere solo, Gabarito, dentro il file.
 
 ## Fin dove si scherza
