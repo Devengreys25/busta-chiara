@@ -7,6 +7,7 @@ import { AGENZIE, ARCHIVIO_CNEL, CONTRATTI, SITUAZIONI, diArticoli } from './con
 import { CHI, PAROLE, PERCHE } from './perche.js';
 import { confronta, netto as nettoDi, perchéNo } from './confronta.js';
 import { paginaConfronta } from './pagina-confronta.js';
+import { paginaPartitaIva } from './pagina-partita-iva.js';
 import { paginaPosizione } from './pagina-posizione.js';
 import { paginaSemplice } from './pagina-semplice.js';
 import { paginaSimula } from './pagina-simula.js';
@@ -50,14 +51,16 @@ function inizio(errore) {
         vai('Capire perché il netto è cambiato', 'Scegli due PDF insieme, di mesi diversi.', () => file.click()),
         vai('Vedere che busta aspettarti', 'Dal livello o dalla RAL che ti propongono.', simula),
         vai('Confrontarti con chi ha la tua età', 'Impiegati, operai e apprendisti, con i dati Istat.', () => posiziona()),
+        vai('Capire se conviene la partita IVA', 'Quanto fatturare per stare come da dipendente.', () => piva()),
         vai('Scrivere i numeri a mano', 'Se hai solo la carta o una foto.', aMano)),
       blocco('Il file resta tuo', el('div', { className: 'trama' }, el('div', {},
         el('p', {}, 'La pagina ha le connessioni bloccate. Per esserne sicuro metti la ', el('b', {}, 'modalità aereo'), ' e poi scegli il file: funziona lo stesso.'),
         el('p', {}, 'Tiene solo le voci di paga che conosce, con gli importi. Nome, codice fiscale, IBAN e azienda non vengono conservati.')))),
       piede()));
 }
-const simula = () => { entra(); mostra(paginaSimula(barra, piede, s?.ccnl, posiziona)); scrollTo(0, 0); };
+const simula = () => { entra(); mostra(paginaSimula(barra, piede, s?.ccnl, posiziona, piva)); scrollTo(0, 0); };
 const posiziona = dato => { entra(); mostra(paginaPosizione(barra, piede, dato?.ral ? dato : dalCedolino())); scrollTo(0, 0); };
+const piva = dato => { entra(); mostra(paginaPartitaIva(barra, piede, dato?.ral ? dato : dalCedolino())); scrollTo(0, 0); };
 // Se la paga è a ore e il contratto è noto, il lordo annuo si ricava dalla tariffa: 40 ore per 52 settimane, più le mensilità in più.
 function dalCedolino() {
   const p = CONTRATTI[s?.ccnl]?.paghe, v = s?.ore && s.voci.find(x => x.id === 'paga' && x.ore > 0 && x.base > 0);
@@ -201,6 +204,7 @@ function vistaContratto() {
         el('label', { className: 'campo' }, 'La tua situazione', el('select', { onchange: e => { situazione = e.target.value; aggiorna(); } }, el('option', { value: '' }, 'Scegli, se una di queste è la tua'), Object.entries(SITUAZIONI).map(([k, x]) => el('option', { value: k, selected: k === situazione }, x.nome)))),
         sit && el('div', { className: 'nota' }, sit.testo.map(t => el('p', {}, t)), art && el('p', {}, el('b', {}, 'Nel tuo CCNL: '), `${diArticoli(art)}.`))),
       c?.paghe && el('button', { className: 'vai', onclick: simula }, el('span', {}, 'Simula scatti e livelli', el('small', {}, 'Con le tabelle di questo contratto.'))),
+      el('button', { className: 'vai', onclick: () => piva() }, el('span', {}, 'E con la partita IVA?', el('small', {}, 'Quanto dovresti fatturare per stare uguale.'))),
       blocco('Dove leggerlo', el('p', {}, 'Il testo completo dei contratti è gratis nell\'', el('a', { href: ARCHIVIO_CNEL, target: '_blank', rel: 'noopener noreferrer' }, 'archivio del CNEL'), c?.articoli ? '. In «Righe» ti dico a quale articolo guardare.' : '. In «Righe» ti dico quale capitolo cercare.')), piede())];
 }
 
@@ -251,7 +255,7 @@ function spiegazione(voce) {
 function rapporto() {
   const v = s.voci, c = s.campi, t = lato => v.reduce((n, x) => n + x[lato], 0);
   const torna = (lato, k) => c[k] === undefined ? 'totale non trovato' : Math.abs(t(lato) - c[k]) <= 0.05 ? 'torna' : 'non torna';
-  return ['Busta Chiara 0.9', `Contratto: ${s.ccnl || 'codice non trovato'}`, `Righe lette: ${v.length}, capite: ${v.filter(x => x.id).length}`, `Mese trovato: ${s.mese ? 'sì' : 'no'}`,
+  return ['Busta Chiara 0.10', `Contratto: ${s.ccnl || 'codice non trovato'}`, `Righe lette: ${v.length}, capite: ${v.filter(x => x.id).length}`, `Mese trovato: ${s.mese ? 'sì' : 'no'}`,
     `Somma guadagnato: ${torna('comp', 'totComp')}`, `Somma trattenute: ${torna('tratt', 'totTratt')}`,
     `Caselle non trovate: ${CAMPI.filter(k => c[k.id] === undefined).map(k => k.nome).join(', ') || 'nessuna'}`].join('\n');
 }

@@ -1,15 +1,10 @@
 // Dal lordo alle buste di un anno. È una stima: usa le regole in regole.js e non conosce il Comune della persona.
-import { REGOLE } from './regole.js';
+import { REGOLE, irpefAnno } from './regole.js';
 import { CONTRATTI } from './contratti.js';
 
 const c2 = n => Math.round(n * 100) / 100;
 export const ANNO_REGOLE = 2026;
 
-function irpefAnno(R, imponibile) {
-  let giu = 0, tot = 0;
-  for (const [su, a] of R.scaglioni) { tot += Math.max(0, Math.min(imponibile, su) - giu) * a; giu = su; }
-  return tot;
-}
 const marginale = (R, imponibile) => R.scaglioni.find(([su]) => imponibile <= su)[1];
 
 // Un anno intero di lavoro, senza altri redditi, familiari a carico o addizionali.

@@ -6,6 +6,7 @@
 | `prove/censura.test.js` | 20.000 fogli a caso: escono solo id della lista e numeri |
 | `prove/confronta.test.js` | il confronto: ore, tariffa e somma esatta su tutte le coppie |
 | `prove/posizione.test.js` | il confronto con gli altri: fasce, part-time, conti a mano |
+| `prove/partita-iva.test.js` | forfettario e ordinario contati a mano, il pareggio a ogni reddito |
 | `prove/semplice.test.js` | il foglio semplice: le righe fanno i totali, voci personali, PDF |
 | `prove/simula.test.js` | il simulatore: somme, scatti, livelli, date |
 | `prove/pagina.py` | la pagina in un browser vero, senza rete, chiara e scura; poi prova a collegarsi e deve fallire |

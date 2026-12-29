@@ -14,6 +14,7 @@
 | Quando un controllo dice «da chiedere» | `src/controlli.js` e [I controlli](Come-funziona/Controlli.md) |
 | Le domande per l'ufficio paghe | `src/controlli.js`, il campo `domanda` |
 | Come si trovano colonne e totali | `src/lettura.js` e [La lettura](Come-funziona/Lettura.md) |
+| Il confronto con la partita IVA | `src/partita-iva.js` e [le regole](Regole/Partita-IVA.md) |
 | Il cedolino rifatto semplice | `src/semplice.js` e [come funziona](Come-funziona/Foglio-semplice.md) |
 | L'immagine da condividere | `src/copia.js` |
 | Le schermate e i testi | `src/app.js`, i mattoni comuni in `src/pezzi.js` |

@@ -42,3 +42,9 @@ export function irpefLordaMese(regole, imponibile) {
   }
   return tot;
 }
+
+export function irpefAnno(R, imponibile) {
+  let giu = 0, tot = 0;
+  for (const [su, a] of R.scaglioni) { tot += Math.max(0, Math.min(imponibile, su) - giu) * a; giu = su; }
+  return tot;
+}
