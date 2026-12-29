@@ -10,7 +10,11 @@ const H011 = {
 };
 // Lordo al mese a tempo pieno: paga base + contingenza (per i Quadri anche l'indennità di funzione). Fonti in vault/Regole/Contratti.md.
 const PAGHE_H011 = {
-  mensilita: 14, mese14: 7, nome14: 'quattordicesima', ordine: ['Q', '1', '2', '3', '4', '5', '6', '7'], solito: '4', etichetta: l => l === 'Q' ? 'Quadro' : `${l}° livello`,
+  mensilita: 14, divisore: 168, doveExtra: 'Straordinario e maggiorazioni: articoli 148 e 149. La numerazione cambia fra le edizioni del testo: cerca il titolo «lavoro straordinario».',
+  extra: [['Di giorno, fino a 48 ore a settimana', 15], ['Di giorno, oltre le 48 ore', 20], ['Di domenica o festa', 30, true], ['Di notte', 50, true]],
+  // Dimissioni, giorni di calendario: fino a 5 anni, fino a 10, oltre.
+  preavviso: { Q: [45, 60, 90], 1: [45, 60, 90], 2: [20, 30, 45], 3: [20, 30, 45], 4: [15, 20, 30], 5: [15, 20, 30], 6: [10, 15, 15], 7: [10, 15, 15] },
+  mese14: 7, nome14: 'quattordicesima', ordine: ['Q', '1', '2', '3', '4', '5', '6', '7'], solito: '4', etichetta: l => l === 'Q' ? 'Quadro' : `${l}° livello`,
   avviso: 'senza il «terzo elemento», che cambia da provincia a provincia',
   tabelle: [
     { dal: '2026-11-01', livelli: { Q: 3044.98, 1: 2558.80, 2: 2280.93, 3: 2022.31, 4: 1816.68, 5: 1689.63, 6: 1568.09, 7: 1420.20 } },
@@ -23,7 +27,9 @@ const I192_FISSI = { A: 539.82 + 118.89, A1: 533.72 + 65.18, 'B plus': 529.40 + 
 const I192_ORDINE = Object.keys(I192_FISSI);
 const i192 = (dal, ...minimi) => ({ dal, livelli: Object.fromEntries(I192_ORDINE.map((l, i) => [l, Math.round((minimi[i] + I192_FISSI[l] + 10.33) * 100) / 100])) });
 const PAGHE_I192 = {
-  mensilita: 14, mese14: 6, nome14: 'premio annuo', ordine: I192_ORDINE, solito: 'B1', etichetta: l => `Livello ${l}`,
+  mensilita: 14, divisore: 167, fattoreExtra: 14 / 12, doveExtra: 'Articolo 11, «lavoro straordinario, festivo e notturno».',
+  extra: [['Di giorno', 30], ['Di notte', 50, true], ['Di festa, di giorno', 65, true], ['Di festa, di notte', 85, true]],
+  mese14: 6, nome14: 'premio annuo', ordine: I192_ORDINE, solito: 'B1', etichetta: l => `Livello ${l}`,
   avviso: 'solo per la Sezione 1, cioè le concessionarie. Le altre sezioni hanno minimi più bassi',
   tabelle: [
     i192('2026-08-01', 3137.09, 2803.37, 2563.04, 2469.60, 2349.52, 2256.06, 2069.14, 1975.70, 1802.17, 1334.92),

@@ -2,10 +2,12 @@
 import { GRUPPI } from './copia.js';
 import { euro } from './controlli.js';
 
+// Il simbolo € non va mai a capo da solo.
+const unito = f => typeof f === 'string' ? f.replace(/(\d) €/g, '$1\u00a0€') : f;
 export function el(tag, prop = {}, ...figli) {
   const e = document.createElement(tag);
   for (const [k, v] of Object.entries(prop)) k.startsWith('on') ? e.addEventListener(k.slice(2), v) : k in e && k !== 'list' ? e[k] = v : e.setAttribute(k, v);
-  e.append(...figli.flat(Infinity).filter(f => f !== null && f !== undefined && f !== false && f !== 0 && f !== ''));
+  e.append(...figli.flat(Infinity).filter(f => f !== null && f !== undefined && f !== false && f !== 0 && f !== '').map(unito));
   return e;
 }
 export const blocco = (titolo, ...x) => el('section', { className: 'blocco' }, titolo && el('h2', {}, titolo), x);

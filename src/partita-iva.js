@@ -24,11 +24,15 @@ export function daPartitaIva({ fatturato, spese = 0, nuova = false, ordinario = 
   return { fatturato: c2(fatturato), regime: forfettario ? 'forfettario' : 'ordinario', inps: c2(inps), tasse: c2(tasse), spese: c2(spese), netto: c2(fatturato - spese - inps - tasse), pensione: c2(base * PIVA.pensione) };
 }
 
+// Il TFR di un anno e la sua tassa: aliquota media su dodici volte la quota.
+export function quotaTfr(ral) {
+  const lorda = ral / 13.5 - ral * 0.005, tassa = irpefAnno(REGOLE[ANNO_REGOLE], lorda * 12) / (lorda * 12);
+  return { lorda, tassa, netta: lorda * (1 - tassa) };
+}
+
 export function daDipendente({ ral, apprendista = false, locali = 0 }) {
   const o = anno({ ral, apprendista });
-  // TFR: un tredicesimo e mezzo del lordo, meno lo 0,5% che va all'INPS. Si tassa a parte, con l'aliquota media su dodici volte la quota di un anno.
-  const quota = ral / 13.5 - ral * 0.005, tassa = irpefAnno(REGOLE[ANNO_REGOLE], quota * 12) / (quota * 12);
-  return { ral, netto: c2(o.netto - locali), tfr: c2(quota * (1 - tassa)), pensione: c2(Math.min(ral, PIVA.massimale) * PENSIONE_DIPENDENTE) };
+  return { ral, netto: c2(o.netto - locali), tfr: c2(quotaTfr(ral).netta), pensione: c2(Math.min(ral, PIVA.massimale) * PENSIONE_DIPENDENTE) };
 }
 
 // Quanto resta in più o in meno, contando anche TFR e pensione che da dipendente si accumulano da soli.
