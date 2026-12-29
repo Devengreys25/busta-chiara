@@ -43,7 +43,7 @@ export function pizza(parti, invito, { conImporti = false, legenda = true } = {}
   if (altre.length === 2 && altre[1].x - altre[0].x < 42) { const c = Math.max(39, Math.min(61, (altre[0].x + altre[1].x) / 2)); altre[0].x = c - 21; altre[1].x = c + 21; }
   const cartello = (f, x, y) => tasto(f.id, { className: f.id === 'netto' ? 'cartello mio' : 'cartello', style: `left:${Math.max(18, Math.min(82, x))}%;top:${Math.max(4, y)}%` }, `${GRUPPI[f.id].nome} ${f.su100}%`);
   const mia = dati.find(f => f.id === 'netto'), etichette = [...altre.map(a => cartello(a.f, a.x, a.y)), ...(mia ? [cartello(mia, 50, 73)] : [])];
-  const righe = legenda ? vive.map(p => tasto(p.id, {}, el('i', { className: p.id }), el('span', {}, GRUPPI[p.id].nome, conImporti && el('small', {}, euro(p.euro))), el('b', {}, `${p.su100}%`))) : [];
+  const righe = legenda ? vive.map(p => tasto(p.id, {}, el('i', { className: p.id }), el('span', {}, GRUPPI[p.id].nome, conImporti && el('small', {}, `${GRUPPI[p.id].gusto}, ${euro(p.euro)}`)), el('b', {}, `${p.su100}%`))) : [];
   const tasti = [...etichette, ...righe];
   return el('figure', { className: 'pizza' }, el('div', { className: 'tonda' }, svg, etichette), spiega, legenda && el('div', { className: 'gruppi' }, righe));
 }

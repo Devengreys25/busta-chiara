@@ -56,7 +56,7 @@ export function paginaStipendio({ barra, piede, s, indietro, simula }) {
       passo('Da quanto sei lì', st.anni === 0 ? 'Meno di un anno' : st.anni === 1 ? 'Un anno' : `${st.anni} anni`, () => { st.anni--; disegnaFuturo(); }, () => { st.anni++; disegnaFuturo(); }, st.anni > 0, st.anni < 40),
       passo('Livello', st.salto ? `${p.etichetta(sopra[st.salto - 1])}, da ${p.etichetta(livello).replace(/^L/, 'l')}` : p.etichetta(livello), () => { st.salto--; disegnaFuturo(); }, () => { st.salto++; disegnaFuturo(); }, st.salto > 0, st.salto < sopra.length),
       !s.livello && el('label', { className: 'campo' }, 'Il tuo livello di adesso', el('select', { onchange: e => { livello = e.target.value; st.salto = 0; disegnaFuturo(); disegnaAltri(); } }, p.ordine.map(l => el('option', { value: l, selected: l === livello }, p.etichetta(l)))), el('small', {}, 'Sulla busta non l\'ho trovato: sceglilo tu.')),
-      el('p', { className: 'tenue' }, `Uno scatto ogni ${p.scatti.ogniAnni} anni${p.scatti.massimo ? `, al massimo ${p.scatti.massimo}` : ''}. Conto solo gli aumenti già firmati: i prossimi rinnovi e le tasse future non si possono sapere.${s.agenzia ? ' Con un\'agenzia gli scatti dipendono da come contano la tua anzianità: chiedilo.' : ''}`));
+      el('p', { className: 'tenue' }, `Uno scatto è un ingrediente in più, solo perché resti: ne arriva uno ogni ${p.scatti.ogniAnni} anni${p.scatti.massimo ? `, al massimo ${p.scatti.massimo}` : ''}. Conto solo gli aumenti già firmati: i prossimi rinnovi e le tasse future non si possono sapere.${s.agenzia ? ' Con un\'agenzia gli scatti dipendono da come contano la tua anzianità: chiedilo.' : ''}`));
     mostra();
   }
   disegnaAltri(); disegnaFuturo();

@@ -8,6 +8,7 @@ import { CHI, PAROLE, PERCHE } from './perche.js';
 import { confronta, netto as nettoDi, perchéNo } from './confronta.js';
 import { paginaConfronta } from './pagina-confronta.js';
 import { paginaPartitaIva } from './pagina-partita-iva.js';
+import { pizzaDelMese } from './pizza.js';
 import { paginaPosizione } from './pagina-posizione.js';
 import { paginaConguaglio, paginaGiusto, paginaOfferte, paginaOraExtra, paginaTfr, paginaUscita } from './pagine-strumenti.js';
 import { paginaSemplice } from './pagina-semplice.js';
@@ -62,15 +63,15 @@ const apriPagina = f => () => { entra(); mostra(f({ barra, piede, s, dato: dalCe
 const STRUMENTI = {
   confronta: ['Perché il netto è cambiato?', 'Scegli due PDF insieme, di mesi diversi.'],
   giusto: ['Mi pagano il giusto?', 'La tua paga e il minimo del tuo livello.', apriPagina(paginaGiusto)],
-  conguaglio: ['Quanto mi torna a fine anno?', 'Le tasse tolte e quelle giuste.', apriPagina(paginaConguaglio)],
+  conguaglio: ['Quanto mi torna a fine anno?', 'Se la fetta delle tasse era troppo grande, un pezzo torna.', apriPagina(paginaConguaglio)],
   mano: ['Scrivo i numeri a mano', 'Se hai solo la carta o una foto.', () => aMano()],
   simula: ['Che busta mi aspetta?', 'Dal livello o dalla RAL che ti propongono.', () => simula()],
-  offerte: ['Quale offerta vale di più?', 'Contando ore, strada e buoni pasto.', apriPagina(paginaOfferte)],
+  offerte: ['Quale offerta vale di più?', 'Due pizze a confronto: ore, strada e buoni pasto.', apriPagina(paginaOfferte)],
   uscita: ['Se vado via, cosa mi spetta?', 'Preavviso, ferie, TFR e disoccupazione.', apriPagina(paginaUscita)],
-  piva: ['Conviene la partita IVA?', 'Quanto fatturare per stare come da dipendente.', () => piva()],
-  posizione: ['Quanto prendono gli altri?', 'Chi ha la tua età, con i dati Istat.', () => posiziona()],
-  ora: ['Quanto vale un\'ora in più?', 'Lo straordinario, tolte le tasse.', apriPagina(paginaOraExtra)],
-  tfr: ['Quanto TFR ho?', 'In azienda o nel fondo pensione.', apriPagina(paginaTfr)],
+  piva: ['Conviene la partita IVA?', 'Cioè: aprire la tua pizzeria.', () => piva()],
+  posizione: ['Quanto prendono gli altri?', 'Le pizze di chi ha la tua età, con i dati Istat.', () => posiziona()],
+  ora: ['Quanto vale un\'ora in più?', 'La mozzarella in più, tolte le tasse.', apriPagina(paginaOraExtra)],
+  tfr: ['Quanto TFR ho?', 'La fetta che ti metti via per dopo.', apriPagina(paginaTfr)],
 };
 const voci = (ids, scegliFile) => el('div', { className: 'elenco' }, ids.map(id => { const [n, sotto, fa] = STRUMENTI[id]; return el('button', { className: 'vai', onclick: fa || scegliFile }, el('span', {}, n, el('small', {}, sotto))); }));
 const stipendio = () => { entra(); mostra(paginaStipendio({ barra, piede, s, simula, indietro: () => apriRisultato() })); scrollTo(0, 0); };
@@ -91,7 +92,7 @@ function dalCedolino() {
 const piede = () => el('p', { className: 'tenue' }, 'Prototipo con le regole 2026 per i dipendenti privati. Aiuta a capire, non sostituisce un consulente del lavoro, un CAF o un sindacato. ', el('a', { href: 'https://github.com/Devengreys25/busta-chiara', target: '_blank', rel: 'noopener noreferrer' }, 'Il codice è pubblico'), '.');
 
 async function apri(dati, da) {
-  attesa('Leggo il cedolino…');
+  attesa('In forno. Leggo la tua busta…');
   try {
     const pezzi = await pezziDaPdf(new Uint8Array(dati));
     if (pezzi.length < 5) return inizio('Questo PDF è una foto o una scansione: non contiene testo e per ora non so leggerlo. Puoi scrivere i numeri a mano.');
@@ -108,7 +109,7 @@ async function apri(dati, da) {
 
 // Più file insieme: si scartano i fogli vuoti delle agenzie e si confrontano gli ultimi due mesi.
 async function apriTanti(file, gia = []) {
-  attesa('Leggo i cedolini…');
+  attesa('In forno. Leggo le tue buste…');
   const letti = [...gia, ...(await leggiFile(file)).filter(x => Number.isFinite(nettoDi(x)))];
   const mesi = letti.filter((x, i) => x.mese && letti.findIndex(y => y.mese === x.mese && y.anno === x.anno) === i).sort((p, q) => p.anno - q.anno || p.mese - q.mese);
   origine = 'tuo';
@@ -172,14 +173,16 @@ function risultato(avviso) {
 }
 const testa = (titolo, frase) => campoBlu(barra(), el('div', { className: 'intro' }, el('h1', {}, titolo), frase && el('p', { className: 'frase' }, frase)));
 
+const ignote0 = parti => (parti?.find(p => p.id === 'ignote')?.euro || 0) > 0;
 function vistaRiassunto({ avviso, parti, netto, tot, chiedi, ok }) {
-  const ral = ralDaBusta(s), mese = s.mese ? MESI[s.mese - 1] : '', c = Number.isFinite(netto), ignote = parti?.find(p => p.id === 'ignote')?.euro || 0;
+  const ral = ralDaBusta(s), tipo = origine !== 'mano' && !ignote0(parti) ? pizzaDelMese(s.voci) : null, mese = s.mese ? MESI[s.mese - 1] : '', c = Number.isFinite(netto), ignote = parti?.find(p => p.id === 'ignote')?.euro || 0;
   return [campoBlu(barra(), el('div', { className: 'intro due-colonne' },
     el('div', { className: 'intro', style: 'padding-top:0' },
       origine === 'esempio' && el('p', { className: 'tenue' }, 'Esempio: persona, azienda e numeri sono inventati.'),
       avviso && el('p', { role: 'alert' }, avviso),
       el('h1', {}, el('span', { className: 'prima' }, c ? `${mese ? `${/^[ao]/.test(mese) ? 'Ad' : 'A'} ${mese}` : 'Questo mese'} ti arrivano` : 'Il netto'), el('span', { className: 'importo' }, c ? euro(netto) : 'non trovato')),
-      parti && el('p', { className: 'frase' }, `Ne hai guadagnati ${euro(tot)}. ${c ? `Gli altri ${euro(Math.max(0, tot - netto))} non sono spariti: ecco chi se li è mangiati.` : ''}`)),
+      parti && el('p', { className: 'frase' }, `Ne hai guadagnati ${euro(tot)}. ${c ? `Gli altri ${euro(Math.max(0, tot - netto))} non sono spariti: ecco chi se li è mangiati.` : ''}`),
+      tipo && el('p', { className: 'tipo' }, el('span', {}, 'La pizza del mese'), el('b', {}, tipo.nome), tipo.perche)),
     parti && pizza(parti, 'Ogni fetta è una parte di quello che hai guadagnato. Toccala per sapere chi l\'ha presa.', { conImporti: true }))),
   foglio('stretto',
     ignote > 0 && origine !== 'mano' && el('p', { role: 'alert' }, `Ho letto solo una parte del cedolino: non so dirti cosa sono ${euro(ignote)} di trattenute. Il netto e i totali restano validi.`),
@@ -273,7 +276,7 @@ function spiegazione(voce) {
 function rapporto() {
   const v = s.voci, c = s.campi, t = lato => v.reduce((n, x) => n + x[lato], 0);
   const torna = (lato, k) => c[k] === undefined ? 'totale non trovato' : Math.abs(t(lato) - c[k]) <= 0.05 ? 'torna' : 'non torna';
-  return ['Busta Chiara 0.14', `Contratto: ${s.ccnl || 'codice non trovato'}`, `Righe lette: ${v.length}, capite: ${v.filter(x => x.id).length}`, `Mese trovato: ${s.mese ? 'sì' : 'no'}`,
+  return ['Busta Chiara 0.15', `Contratto: ${s.ccnl || 'codice non trovato'}`, `Righe lette: ${v.length}, capite: ${v.filter(x => x.id).length}`, `Mese trovato: ${s.mese ? 'sì' : 'no'}`,
     `Somma guadagnato: ${torna('comp', 'totComp')}`, `Somma trattenute: ${torna('tratt', 'totTratt')}`,
     `Caselle non trovate: ${CAMPI.filter(k => c[k.id] === undefined).map(k => k.nome).join(', ') || 'nessuna'}`].join('\n');
 }

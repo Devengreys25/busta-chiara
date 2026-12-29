@@ -1,12 +1,12 @@
 import { pizzaSuTela } from './pizza.js';
 // La copia da condividere: nasce da pochi numeri interi e da scritte fisse. Non riceve il cedolino.
 export const GRUPPI = {
-  netto: { nome: 'A te', spiega: 'Questa è tua: arriva sul conto, bella calda.', col: '#d9412a' },
-  contributi: { nome: 'Pensione', spiega: 'Va all\'INPS: pensione, malattia, disoccupazione. È sempre tua, ma te la danno più avanti. L\'azienda ne aggiunge altra, che qui non vedi.', col: '#f4dfb0' },
-  irpef: { nome: 'Tasse', spiega: 'L\'IRPEF, la tassa sul reddito. Va allo Stato, già con gli sconti che ti spettano.', col: '#86200f' },
-  addizionali: { nome: 'Regione e Comune', spiega: 'Il pezzetto di dove abiti. Quasi sempre a rate, sul reddito dell\'anno prima.', col: '#f2c14b' },
-  altre: { nome: 'Altro', spiega: 'Quote, rate, mensa e altre voci. Le trovi una per una in «Righe».', col: '#4d8a4b' },
-  ignote: { nome: 'Non capite', spiega: 'Trattenute di cui non conosco il dettaglio. Non vuol dire che siano sbagliate.', col: '#9a8674' },
+  netto: { nome: 'A te', gusto: 'Margherita', spiega: 'Margherita. Questa è tua: arriva sul conto, bella calda.', col: '#d9412a' },
+  contributi: { nome: 'Pensione', gusto: 'Bianca con olive', spiega: 'Bianca con olive. Va all\'INPS: pensione, malattia, disoccupazione. È sempre tua, ma te la danno più avanti. L\'azienda ne aggiunge altra, che qui non vedi.', col: '#f4dfb0' },
+  irpef: { nome: 'Tasse', gusto: 'Diavola', spiega: 'Diavola, perché brucia un po\'. È l\'IRPEF, la tassa sul reddito. Va allo Stato, già con gli sconti che ti spettano.', col: '#86200f' },
+  addizionali: { nome: 'Regione e Comune', gusto: 'Quattro formaggi', spiega: 'Quattro formaggi. Il pezzetto di dove abiti. Quasi sempre a rate, sul reddito dell\'anno prima.', col: '#f2c14b' },
+  altre: { nome: 'Altro', gusto: 'Pesto', spiega: 'Pesto. Quote, rate, mensa e altre voci. Le trovi una per una in «Righe».', col: '#4d8a4b' },
+  ignote: { nome: 'Non capite', gusto: 'Misteriosa', spiega: 'Misteriosa. Trattenute di cui non conosco il dettaglio. Non vuol dire che siano sbagliate.', col: '#9a8674' },
 };
 const solo = cento => cento.map(p => ({ id: p.id, q: Math.round(p.su100) })).filter(p => GRUPPI[p.id] && p.q > 0);
 
@@ -15,16 +15,16 @@ export function testoCopia(cento) {
 }
 export function disegnaCopia(cento) {
   const dati = solo(cento), t = document.createElement('canvas'), righe = Math.ceil(dati.length / 2);
-  t.width = 1080; t.height = 1130 + righe * 116;
+  t.width = 1080; t.height = 1130 + righe * 146;
   t.setAttribute('role', 'img'); t.setAttribute('aria-label', testoCopia(cento));
   const g = t.getContext('2d'), f = (peso, px) => { g.font = `${peso} ${px}px Gabarito,"Segoe UI",system-ui,sans-serif`; };
   g.fillStyle = '#bd2f18'; g.fillRect(0, 0, t.width, t.height);
   g.fillStyle = '#fff6e3'; f(800, 104); g.fillText('Chi si è mangiato', 72, 160); g.fillText('la mia paga?', 72, 262);
   pizzaSuTela(g, dati.map(p => ({ id: p.id, su100: p.q })), 540, 680, 330);
   dati.forEach((p, i) => {
-    const x = 72 + (i % 2) * 490, y = 1140 + Math.floor(i / 2) * 116;
+    const x = 72 + (i % 2) * 490, y = 1140 + Math.floor(i / 2) * 146;
     g.beginPath(); g.arc(x + 20, y - 18, 20, 0, 7); g.fillStyle = '#e2a257'; g.fill(); g.beginPath(); g.arc(x + 20, y - 18, 14, 0, 7); g.fillStyle = GRUPPI[p.id].col; g.fill();
-    g.fillStyle = '#fff6e3'; f(800, 62); g.fillText(`${p.q}%`, x + 60, y); f(500, 32); g.fillText(GRUPPI[p.id].nome, x + 60, y + 40);
+    g.fillStyle = '#fff6e3'; f(800, 62); g.fillText(`${p.q}%`, x + 60, y); f(600, 32); g.fillText(GRUPPI[p.id].nome, x + 60, y + 40); f(400, 26); g.fillText(GRUPPI[p.id].gusto, x + 60, y + 72);
   });
   f(500, 34); g.textAlign = 'right'; g.fillText('Busta Chiara', 1008, t.height - 40);
   return t;

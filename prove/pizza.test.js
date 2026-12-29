@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { GRUPPI } from '../src/copia.js';
-import { GUSTI, fette, stacca } from '../src/pizza.js';
+import { VOCI } from '../src/voci.js';
+import { GUSTI, fette, pizzaDelMese, stacca } from '../src/pizza.js';
 const P = (...x) => x.map(([id, su100]) => ({ id, su100 }));
 
 test('ogni fetta è larga quanto la sua percentuale, e insieme fanno una pizza', () => {
@@ -16,4 +17,11 @@ test('casi strani: una fetta sola, fette sottilissime, niente netto', () => {
 });
 test('stessi dati, stessa pizza; e ogni gruppo ha un gusto', () => {
   const p = P(['netto', 75], ['irpef', 25]); assert.deepEqual(fette(p), fette(p)); assert.deepEqual(Object.keys(GUSTI).sort(), Object.keys(GRUPPI).sort());
+});
+test('la pizza del mese, e quando non si scherza', () => {
+  const t = (...ids) => pizzaDelMese(ids.map(id => ({ id })))?.nome;
+  assert.equal(t('paga', 'irpef'), 'Margherita'); assert.equal(t('paga', 'smart', 'ferie'), 'Da asporto'); assert.equal(t('paga', 'straordinario'), 'Doppia mozzarella'); assert.equal(t('paga', 'tredicesima', 'straordinario'), 'Con il bordo ripieno');
+  for (const id of ['malattia', 'congedo', 'permessi104', 'pignoramento']) assert.equal(t('paga', id, 'straordinario'), undefined, id);
+  assert.equal(pizzaDelMese([]), null);
+  for (const id of ['tredicesima', 'quattordicesima', 'premio', 'smart', 'straordinario', 'maggiorazioni', 'ferie', 'malattia', 'congedo', 'permessi104', 'pignoramento']) assert.ok(VOCI.some(v => v.id === id), id);
 });

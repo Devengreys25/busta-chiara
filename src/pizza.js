@@ -63,3 +63,20 @@ export function pizzaSuTela(g, parti, x, y, raggio) {
   for (const f of fette(parti)) { const [u, v] = stacca(f); g.save(); g.translate(u, v); for (const s of f.forme) { g.fillStyle = s.c; g.fill(new Path2D(s.d)); } g.restore(); }
   g.restore();
 }
+
+// La pizza del mese: dipende da cosa c'è nella busta. Con malattia, congedi o pignoramenti non si scherza: niente nome.
+const SERIE = ['malattia', 'congedo', 'permessi104', 'pignoramento'];
+const TIPI = [
+  [['tredicesima', 'quattordicesima'], 'Con il bordo ripieno', 'C\'è una mensilità in più.'],
+  [['premio'], 'Con il tartufo', 'C\'è un premio, e non capita tutti i mesi.'],
+  [['smart'], 'Da asporto', 'Hai lavorato anche da casa.'],
+  [['straordinario', 'maggiorazioni'], 'Doppia mozzarella', 'Ci sono ore in più, o più pesanti.'],
+  [['ferie'], 'Marinara', 'Ci sono dentro le ferie, anche se il mare non l\'hai visto.'],
+];
+export function pizzaDelMese(voci) {
+  const ha = ids => voci.some(v => ids.includes(v.id));
+  if (!voci.length || ha(SERIE)) return null;
+  const t = TIPI.find(([ids]) => ha(ids));
+  if (t) return { nome: t[1], perche: t[2] };
+  return voci.length >= 12 ? { nome: 'Capricciosa', perche: 'Ha tante voci diverse: le trovi una per una in «Righe».' } : { nome: 'Margherita', perche: 'Semplice: paga e trattenute, niente di strano.' };
+}

@@ -56,6 +56,7 @@ button:active,.scegli:active{transform:translateY(1px)}
 .campo-blu .cartello{position:absolute;transform:translate(-50%,-50%);background:#3f1208;color:#fff6e3;border-radius:2rem;min-height:2.75rem;padding:.3rem .95rem;font-size:1.05rem;white-space:nowrap}
 .campo-blu .cartello.mio{background:#fff6e3;color:#3a140c;font-size:1.2rem;font-weight:800}
 .campo-blu .cartello[aria-pressed=true]{box-shadow:0 0 0 3px #ffd98a}
+.tipo{background:var(--campo-2);border-radius:var(--raggio);padding:.8rem 1rem;line-height:1.35}.tipo span{display:block;color:var(--su-t)}.tipo b{display:block;font-size:1.5rem;font-weight:800;line-height:1.15}
 .spiega{font-size:1.1rem;line-height:1.35;min-height:3rem;color:var(--su)}
 .campo-blu .gruppi button{display:grid;grid-template-columns:1.25rem 1fr auto;gap:.7rem;align-items:center;width:100%;min-height:2.9rem;padding:.2rem 0;background:none;text-align:left;font-weight:600;line-height:1.1;border-radius:.3rem}
 .gruppi i{width:1.25rem;height:1.25rem;border-radius:50%;border:.2rem solid #e2a257}
