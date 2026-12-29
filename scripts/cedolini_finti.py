@@ -107,9 +107,9 @@ def pagina_j(c, d, chi):
     for i, t in enumerate(("Ore lavorate ordinarie", "Ferie", "Malattia")): riga(c, 466 - i * 11, [(30, t, 0), *[(180 + g * 22, "8,00", 1) for g in range(12)], (560, "96,00", 1)])
     ivs = [x for x in d["tratt"] if x[0] in fuori[:2]]
     riga(c, 420, [(30, "IMPONIBILE CONTRIBUTIVO", 0), (150, "IMPONIBILE CONTR. ARROT.", 0), (290, "RETRIBUZIONE UTILE TFR", 0)]); riga(c, 411, [(140, fmt(d["impPrev"]), 1), (280, fmt(d["impPrev"]), 1), (400, fmt(d["impPrev"] + 50), 1)])
-    riga(c, 396, [(30, "DESCRIZIONE CONTRIBUTO", 0), (175, "ALIQ.", 1), (235, "IMPONIBILE", 1), (290, "IMPORTO", 1), (300, "DESCRIZIONE CONTRIBUTO", 0), (415, "ALIQ.", 1), (462, "IMPONIBILE", 1), (500, "IMPORTO", 1), (590, "TOTALE CONTRIBUTI", 1)])
+    riga(c, 396, [(30, "DESCRIZIONE CONTRIBUTO", 0), (175, "ALIQ.", 1), (235, "IMPONIBILE", 1), (290, "IMPORTO", 1), (300, "DESCRIZIONE CONTRIBUTO", 0), (421, "ALIQ.", 1), (468, "IMPONIBILE", 1), (507, "IMPORTO", 1), (595, "TOTALE CONTRIBUTI", 1)])
     celle = []
-    for x, dx in zip(ivs, ((30, 175, 235, 290), (300, 415, 462, 500))): celle += [(dx[0], "INPS" if x is ivs[0] else x[0], 0), (dx[1], f"{x[3]:.3f}".replace(".", ","), 1), (dx[2], fmt(x[2]), 1), (dx[3], fmt(x[1]), 1)]
+    for x, dx in zip(ivs, ((30, 175, 235, 290), (300, 421, 468, 507))): celle += [(dx[0], "INPS" if x is ivs[0] else x[0], 0), (dx[1], f"{x[3]:.3f}".replace(".", ","), 1), (dx[2], fmt(x[2]), 1), (dx[3], fmt(x[1]), 1)]
     riga(c, 385, celle); riga(c, 370, [(590, fmt(sum(x[1] for x in ivs)), 1)])
     for y0, titolo, m in ((340, "MESE", 1), (290, "ANNO", 9)):
         riga(c, y0 + 9, [(10, titolo[0], 0)])
@@ -189,7 +189,7 @@ CASI = [
     ("dicembre-a", NETTO, "A", dict(comp=[("Retribuzione ordinaria", 1980.0), ("Tredicesima", 1980.0)], altre=ADD, mese=12), [], 0),
     # le due imitazioni di moduli veri: vedi vault/Come-funziona/Moduli.md
     ("zucchetti-giusto", NETTO, "Z", dict(comp=[("Retribuzione", 2140.0), ("Ferie godute", 98.4), ("Permessi P.A.R. goduti", 98.4), ("Festivita' non godute", 82.3)], altre=[("Arrotond. mese pr.", .78), ("Trattenuta sindacale", 21.4), *ADD], giro=196.8, mese=10, mensilita=13, tondo=True), [], 0),
-    ("zucchetti-errore-contributi", FERIE, "Z", dict(comp=[("Retribuzione", 2140.0), ("Ferie godute", 98.4), ("Permessi P.A.R. goduti", 98.4), ("Festivita' non godute", 82.3)], altre=[("Arrotond. mese pr.", .78), ("Trattenuta sindacale", 21.4), *ADD], giro=196.8, mese=10, mensilita=13, tondo=True, errore="ivs"), ["ivs"], 0),
+    ("zucchetti-errore-contributi", ROSSI, "Z", dict(comp=[("Retribuzione", 2140.0), ("Ferie godute", 98.4), ("Permessi P.A.R. goduti", 98.4), ("Festivita' non godute", 82.3)], altre=[("Arrotond. mese pr.", .78), ("Trattenuta sindacale", 21.4), *ADD], giro=196.8, mese=10, mensilita=13, tondo=True, errore="ivs"), ["ivs"], 0),
     ("zucchetti-alto", ROSSI, "Z", dict(comp=[("Retribuzione", 5600.0)], altre=ADD, mese=5, mensilita=13, tondo=True), [], 0),
     ("job-giusto", NETTO, "J", dict(comp=[("Retribuzione ordinaria", 1466.54), ("Lav.str.fino a 48 ore (15%)", 99.43), ("Carenza malattia", 209.51), ("Integraz.malattia c/ditta", 42.5)], altre=ADD, mese=3, tondo=True, esenti=[("Rimborso spese documentate", 355.6)]), [], 0),
     ("job-errore-netto", FERIE, "J", dict(comp=[("Retribuzione ordinaria", 1466.54), ("Lav.str.fino a 48 ore (15%)", 99.43), ("Carenza malattia", 209.51), ("Integraz.malattia c/ditta", 42.5)], altre=ADD, mese=3, tondo=True, esenti=[("Rimborso spese documentate", 355.6)], errore="netto"), ["netto"], 0),

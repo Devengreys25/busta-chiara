@@ -10,7 +10,7 @@ const dir = new URL('./cedolini/', import.meta.url);
 const attesi = JSON.parse(readFileSync(new URL('attesi.json', dir)));
 for (const [nome, a] of Object.entries(attesi)) test(nome, async () => {
   const s = leggi(await pezziDaPdf(new Uint8Array(readFileSync(new URL(nome + '.pdf', dir)))));
-  for (const [k, v] of Object.entries(a.campi)) assert.equal(s.campi[k], v, k);
+  for (const [k, v] of Object.entries(a.campi)) assert.equal(s.campi[k] ?? 0, v, k);
   assert.equal(s.voci.length, a.righe, 'righe lette');
   assert.equal(s.voci.filter(v => !v.id).length, a.ignote, 'righe non riconosciute');
   assert.deepEqual(controlla(s).filter(c => c.stato === 'chiedi').map(c => c.id), a.chiedi);

@@ -42,6 +42,9 @@ const ANNUALE = /^(?:progressivi|progressivi annui|conguaglio|dati annuali|total
 const TOTALI = ['totComp', 'totTratt', 'netto'];
 const UNITA = /^(?:giorni|ore|gg|hh|mese|mesi|nr|n|km)$/;
 
+// «* * F02010 IRPEF lorda» → «IRPEF lorda»
+const senzaCodice = t => t.replace(/^[*\s]+/, '').replace(/^[A-Z]{0,3}\d{3,6} +(?=\D)/, '');
+
 export function leggi(pezzi) {
   const righe = inRighe(pezzi);
   const esito = { mese: null, anno: null, voci: [], campi: {} };
@@ -59,7 +62,7 @@ export function leggi(pezzi) {
     // caselle: il numero è subito a destra, oppure subito sotto e prima della casella accanto
     let casella = false, chiude = false;
     r.celle.forEach((c, j) => {
-      const campo = [...CAMPI, ...MINORI].find(k => k.re.test(norma(c.t)));
+      const campo = [...CAMPI, ...MINORI].find(k => k.re.test(norma(senzaCodice(c.t))));
       if (!campo || (!TOTALI.includes(campo.id) && r.y <= (annuale[r.pag] ?? -Infinity))) return;
       casella = true;
       const destra = r.celle[j + 1];
@@ -113,9 +116,9 @@ function unaRiga(celle, colonne) {
   if (!riga.comp && !riga.tratt) return null;
   const inizio = Math.min(...colonne.filter(h => h.col !== 'desc').map(h => h.x0));
   const desc = testo.filter(c => c.x0 < inizio && !/^(?:[A-Z]{0,3}\d{1,6}\*?|[*\s]+)$/.test(c.t) && !UNITA.test(norma(c.t)))
-    .map(c => c.t).join(' ').replace(/^[*\s]+/, '').replace(/^[A-Z]{0,3}\d{3,6} (?=\D)/, '');
+    .map(c => c.t).join(' ');
   const lato = riga.tratt ? 'tratt' : 'comp';
-  riga.id = riconosci(desc).find(x => x.lato === lato)?.id ?? null;
+  riga.id = riconosci(senzaCodice(desc)).find(x => x.lato === lato)?.id ?? null;
   return riga;
 }
 
