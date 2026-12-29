@@ -13,7 +13,14 @@ export function numero(t) {
 
 export function inRighe(pezzi, tolleranza = 3) {
   const righe = [];
-  for (const p of pezzi.filter(p => p.t.trim()).sort((a, b) => a.pag - b.pag || b.y - a.y || a.x - b.x)) {
+  // pdf.js a volte unisce già testo e importo («H 100,000»): qui si separano, in proporzione alle lettere
+  const divisi = pezzi.flatMap(p => {
+    const m = p.t.match(/^(.*\S)(\s+)(\S+)$/);
+    if (!m || !eImporto(m[3])) return [p];
+    const w = p.w / p.t.length;
+    return [{ ...p, t: m[1], w: w * m[1].length }, { ...p, t: m[3], x: p.x + p.w - w * m[3].length, w: w * m[3].length }];
+  });
+  for (const p of divisi.filter(p => p.t.trim()).sort((a, b) => a.pag - b.pag || b.y - a.y || a.x - b.x)) {
     const r = righe.at(-1);
     if (r && r.pag === p.pag && Math.abs(r.y - p.y) < tolleranza) r.pezzi.push(p);
     else righe.push({ pag: p.pag, y: p.y, pezzi: [p] });
@@ -22,8 +29,8 @@ export function inRighe(pezzi, tolleranza = 3) {
     r.celle = [];
     for (const p of r.pezzi.sort((a, b) => a.x - b.x)) {
       const c = r.celle.at(-1);
-      // due numeri vicini sono due colonne, mai un numero solo
-      if (c && p.x - c.x1 < p.h * 0.7 && !(eImporto(c.t) && eImporto(p.t))) { c.t += (p.x - c.x1 > p.h * 0.12 ? ' ' : '') + p.t; c.x1 = p.x + p.w; }
+      // un importo comincia sempre una cella nuova: «H 100,000» sono un'unità e un numero, due numeri vicini sono due colonne
+      if (c && p.x - c.x1 < p.h * 0.7 && !eImporto(p.t)) { c.t += (p.x - c.x1 > p.h * 0.12 ? ' ' : '') + p.t; c.x1 = p.x + p.w; }
       else r.celle.push({ t: p.t.trim(), x0: p.x, x1: p.x + p.w });
     }
   }
@@ -147,7 +154,7 @@ function unaRiga(celle, colonne) {
     const dist = h => Math.min(Math.abs(h.x1 - c.x1), Math.abs((h.x0 + h.x1 - c.x0 - c.x1) / 2));
     const { col } = colonne.filter(h => h.col !== 'desc').sort((a, b) => dist(a) - dist(b))[0];
     if (['comp', 'tratt', 'base', 'aliq'].includes(col)) riga[col] = numero(c.t);
-    else if (col === 'qta' && c.t.includes('%')) riga.aliq = numero(c.t);
+    else if (col === 'qta') riga[c.t.includes('%') ? 'aliq' : 'ore'] = numero(c.t);
   });
   if (!riga.comp && !riga.tratt) return null;
   const inizio = Math.min(...colonne.filter(h => h.col !== 'desc').map(h => h.x0));

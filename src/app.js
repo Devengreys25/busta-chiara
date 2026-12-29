@@ -5,6 +5,8 @@ import { controlla, euro, giroContabile, ogniCento } from './controlli.js';
 import { CAMPI, MESI, PER_ID, RATEI, VOCI } from './voci.js';
 import { ARCHIVIO_CNEL, CONTRATTI, SITUAZIONI, diArticoli } from './contratti.js';
 import { CHI, PAROLE, PERCHE } from './perche.js';
+import { confronta, netto as nettoDi, perchéNo } from './confronta.js';
+import { paginaConfronta } from './pagina-confronta.js';
 import { paginaSimula } from './pagina-simula.js';
 import { disegnaCopia, testoCopia, GRUPPI } from './copia.js';
 
@@ -29,7 +31,7 @@ async function copiaTesto(testo, b) {
 
 function inizio(errore) {
   s = null;
-  const file = el('input', { type: 'file', accept: 'application/pdf,.pdf', onchange: async e => { const f = e.target.files[0]; if (f) apri(await f.arrayBuffer(), 'tuo'); } });
+  const file = el('input', { type: 'file', accept: 'application/pdf,.pdf', multiple: true, onchange: async e => { const f = [...e.target.files]; if (f.length > 1) apriTanti(f); else if (f[0]) apri(await f[0].arrayBuffer(), 'tuo'); } });
   mostra(
     el('div', { className: 'marca' }, 'Busta Chiara'),
     el('h1', {}, 'Cosa è successo ai tuoi soldi questo mese?'),
@@ -37,6 +39,7 @@ function inizio(errore) {
     errore && el('p', { role: 'alert' }, errore),
     el('div', { className: 'azioni' },
       el('label', { className: 'scegli primo' }, 'Scegli il PDF del cedolino', file),
+      el('p', { className: 'tenue', style: 'margin:0' }, 'Scegline due e ti dico perché il netto è cambiato.'),
       el('button', { onclick: () => { mostra(paginaSimula(el, testata, piede)); scrollTo(0, 0); } }, 'Simula che busta aspettarti'),
       el('div', { className: 'azioni due', style: 'margin:0' },
         el('button', { onclick: () => apri(esempio.slice().buffer, 'esempio') }, 'Guarda un esempio'),
@@ -63,6 +66,25 @@ async function apri(dati, da) {
   situazione = s.agenzia ? 'agenzia' : situazione === 'agenzia' ? '' : situazione;
   if (!s.voci.length && !Object.keys(s.campi).length) return inizio('Ho aperto il PDF, ma non riconosco questa impaginazione. Puoi scrivere i numeri a mano: li trovi quasi tutti in fondo al cedolino.');
   risultato(); scrollTo(0, 0);
+}
+
+// Più file insieme: si scartano i fogli vuoti delle agenzie e si confrontano gli ultimi due mesi.
+async function apriTanti(file, gia = []) {
+  mostra(el('p', { className: 'frase', role: 'status' }, 'Leggo i cedolini…'));
+  const letti = [...gia];
+  for (const f of file) {
+    try { const x = leggi(await pezziDaPdf(new Uint8Array(await f.arrayBuffer()))); if (Number.isFinite(nettoDi(x))) letti.push(x); } catch { /* un file che non si apre non ferma gli altri */ }
+  }
+  const mesi = letti.filter((x, i) => x.mese && letti.findIndex(y => y.mese === x.mese && y.anno === x.anno) === i).sort((p, q) => p.anno - q.anno || p.mese - q.mese).slice(-2);
+  origine = 'tuo';
+  if (mesi.length === 2 && !perchéNo(...mesi)) { mostraConfronto(...mesi); return; }
+  if (gia[0]) { s = gia[0]; risultato('Non sono riuscito a confrontarli: mi serve il cedolino con il netto di un altro mese.'); scrollTo(0, 0); return; }
+  if (letti[0]) { s = letti[0]; situazione = s.agenzia ? 'agenzia' : ''; risultato('Ho trovato un solo mese con un netto, quindi ti mostro quello.'); scrollTo(0, 0); return; }
+  inizio('In questi file non trovo un cedolino con il netto. Prova ad aprirne uno alla volta.');
+}
+function mostraConfronto(a, b) {
+  mostra(paginaConfronta(el, testata, piede, confronta(a, b), x => { s = x; situazione = s.agenzia ? 'agenzia' : ''; risultato(); scrollTo(0, 0); }));
+  scrollTo(0, 0);
 }
 
 function aMano() {
@@ -95,7 +117,7 @@ function modulo() {
   } }, el('div', { className: 'coppia' }, mese, anno), righe(campi.slice(0, 3)), righe(aMano), righe(campi.slice(3)), avviso, el('button', { className: 'primo', type: 'submit', style: 'width:100%;margin-top:1rem' }, 'Aggiorna i conti'));
 }
 
-function risultato() {
+function risultato(avviso) {
   const c = s.campi, esiti = controlla(s), cento = ogniCento(s);
   if (origine === 'mano') for (let i = esiti.length; i--;) if (/^somma(Comp|Tratt)$/.test(esiti[i].id)) esiti.splice(i, 1);
   const chiedi = esiti.filter(x => x.stato === 'chiedi'), ok = esiti.filter(x => x.stato === 'ok'), boh = esiti.filter(x => x.stato === 'boh');
@@ -106,9 +128,11 @@ function risultato() {
   const n = (q, uno, tanti) => q === 1 ? `1 ${uno}` : `${q} ${tanti}`;
 
   mostra(testata(),
+    avviso && el('p', { role: 'alert' }, avviso),
     origine === 'esempio' && el('p', { className: 'tenue' }, 'Questo è un esempio: persona, azienda e numeri sono inventati.'),
     el('h1', {}, Number.isFinite(netto) ? `${quando} ti arrivano ${euro(netto)}` : `${quando} non trovo il netto`),
     cento && el('p', { className: 'frase' }, `Ne hai guadagnati ${euro(tot)}. ${Number.isFinite(netto) ? `Gli altri ${euro(Math.max(0, tot - netto))} non sono spariti: ecco chi li ha presi.` : ''}`),
+    s.mese && Number.isFinite(netto) && origine === 'tuo' && el('label', { className: 'scegli', style: 'min-height:2.9rem;font-size:1rem;margin-top:1rem' }, 'Perché è cambiato? Confronta un altro mese', el('input', { type: 'file', accept: 'application/pdf,.pdf', multiple: true, onchange: e => apriTanti([...e.target.files], [s]) })),
     ignote > 0 && origine !== 'mano' && el('p', { role: 'alert' }, `Ho letto solo una parte del cedolino: non so dirti cosa sono ${euro(ignote)} di trattenute. Il netto e i totali restano validi. In fondo trovi un rapporto da copiare, senza dati tuoi, per aiutarci a leggere questo modulo.`),
     cento && [el('h2', {}, 'Ogni 100 € che guadagni'), pallini(cento),
       el('ul', { className: 'legenda' }, cento.filter(p => p.euro > 0).map(p => el('li', {}, el('i', { className: p.id }), el('span', {}, GRUPPI[p.id].nome), el('b', {}, `${p.su100} €`), el('small', {}, `${euro(p.euro)} questo mese. ${GRUPPI[p.id].spiega}`))))],
@@ -191,7 +215,7 @@ function copertura() {
 function rapporto() {
   const v = s.voci, c = s.campi, t = lato => v.reduce((n, x) => n + x[lato], 0);
   const torna = (lato, k) => c[k] === undefined ? 'totale non trovato' : Math.abs(t(lato) - c[k]) <= 0.05 ? 'torna' : 'non torna';
-  return ['Busta Chiara 0.5', `Contratto: ${s.ccnl || 'codice non trovato'}`, `Righe lette: ${v.length}, capite: ${v.filter(x => x.id).length}`, `Mese trovato: ${s.mese ? 'sì' : 'no'}`,
+  return ['Busta Chiara 0.6', `Contratto: ${s.ccnl || 'codice non trovato'}`, `Righe lette: ${v.length}, capite: ${v.filter(x => x.id).length}`, `Mese trovato: ${s.mese ? 'sì' : 'no'}`,
     `Somma guadagnato: ${torna('comp', 'totComp')}`, `Somma trattenute: ${torna('tratt', 'totTratt')}`,
     `Caselle non trovate: ${CAMPI.filter(k => c[k.id] === undefined).map(k => k.nome).join(', ') || 'nessuna'}`].join('\n');
 }

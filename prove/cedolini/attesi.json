@@ -450,14 +450,41 @@
   "ignote": 0,
   "righe": 11,
   "campi": {
-   "totComp": 2685.9,
-   "totTratt": 637.21,
-   "netto": 2048.69,
-   "impPrev": 2686.0,
-   "impFisc": 2435.03,
-   "irpefLorda": 570.23,
-   "detrLav": 135.27,
-   "irpefNetta": 350.03
+   "totComp": 2746.4,
+   "totTratt": 670.12,
+   "netto": 2076.28,
+   "impPrev": 2746.0,
+   "impFisc": 2489.92,
+   "irpefLorda": 588.34,
+   "detrLav": 130.0,
+   "irpefNetta": 377.33
+  },
+  "segreti": [
+   "NETTO",
+   "MARIO",
+   "PREMIO PRESENZA SRL",
+   "NTTMRA80A01H501J",
+   "IT60X0542811101000000123456",
+   "IT60X054281110",
+   "1000000123456",
+   "0012345",
+   "Via delle Ferie 104, 00100 Roma",
+   "333 0000000"
+  ]
+ },
+ "agenzia-luglio": {
+  "chiedi": [],
+  "ignote": 0,
+  "righe": 11,
+  "campi": {
+   "totComp": 2806.0,
+   "totTratt": 706.16,
+   "netto": 2099.84,
+   "impPrev": 2806.0,
+   "impFisc": 2543.92,
+   "irpefLorda": 606.16,
+   "detrLav": 124.83,
+   "irpefNetta": 407.77
   },
   "segreti": [
    "NETTO",

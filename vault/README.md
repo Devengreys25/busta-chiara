@@ -14,7 +14,8 @@ Si legge su GitHub oppure con [Obsidian](https://obsidian.md): *Apri cartella co
 3. [La censura](Come-funziona/Censura.md)
 4. [I controlli](Come-funziona/Controlli.md)
 5. [Il simulatore](Come-funziona/Simulatore.md)
-6. [I moduli visti](Come-funziona/Moduli.md)
+6. [Il confronto fra due mesi](Come-funziona/Confronto.md)
+7. [I moduli visti](Come-funziona/Moduli.md)
 
 ## Le regole fiscali
 - [2026](Regole/2026.md)

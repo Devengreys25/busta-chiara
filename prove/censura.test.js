@@ -17,7 +17,7 @@ function soloPermesso(o) {
   for (const k of Object.keys(o)) assert.ok(chiavi.has(k), k);
   for (const v of o.voci) for (const [k, x] of Object.entries(v)) {
     if (k === 'id') assert.ok(x === null || PER_ID[x], 'id sconosciuto: ' + x);
-    else { assert.ok(['comp', 'tratt', 'base', 'aliq'].includes(k), k); assert.equal(typeof x, 'number'); }
+    else { assert.ok(['comp', 'tratt', 'base', 'aliq', 'ore'].includes(k), k); assert.equal(typeof x, 'number'); }
   }
   for (const x of Object.values(o.campi)) assert.equal(typeof x, 'number');
   for (const x of Object.values(o.coperti)) assert.equal(typeof x, 'number');
@@ -53,7 +53,7 @@ test('trattenute non lette: si dicono, non diventano «altre»', () => {
   assert.equal(x.find(p => p.id === 'altre').euro, 0); assert.equal(x.find(p => p.id === 'ignote').euro, 1000);
 });
 test('le voci scritte in modi diversi si riconoscono', () => {
-  const casi = { 'Add.le regionale 2025': 'addreg', 'ADDIZIONALE COMUNALE 2025': 'addcom', 'Straordinario 15%': 'straordinario', 'Lavoro straordinario 30 %': 'straordinario', 'Ctr. IVS': 'ivs', 'Contributo INPS': 'ivs', 'Scatti anzianità': 'scatti', 'Permessi L.104/92': 'permessi104', '13ma mensilità': 'tredicesima', 'Ritenute IRPEF': 'irpef', 'Trattamento integrativo L.21/2020': 'trattint', 'Contributo FIS': 'ammortizzatori', 'INPS-FPLD/IVS -c/DIP': 'ivs', 'FSBS-Somministr. TI-c/DIP': 'ammortizzatori', "FESTIVITA' NO TFR": 'festivita', 'IND.SOST. MENSA NO TFR': 'mensa', 'SMART WORKING': 'smart', 'TRATTENUTA MENSA MC': 'mensatratt', 'Cessione del quinto': 'quinto', 'Addizionale regionale 2025 rata 3/11': 'addreg' };
+  const casi = { 'Add.le regionale 2025': 'addreg', 'ADDIZIONALE COMUNALE 2025': 'addcom', 'Straordinario 15%': 'straordinario', 'Lavoro straordinario 30 %': 'straordinario', 'Ctr. IVS': 'ivs', 'Contributo INPS': 'ivs', 'Scatti anzianità': 'scatti', 'Permessi L.104/92': 'permessi104', '13ma mensilità': 'tredicesima', 'Ritenute IRPEF': 'irpef', 'Trattamento integrativo L.21/2020': 'trattint', 'Contributo FIS': 'ammortizzatori', 'INPS-FPLD/IVS -c/DIP': 'ivs', 'FSBS-Somministr. TI-c/DIP': 'ammortizzatori', "FESTIVITA' NO TFR": 'festivita', 'IND.SOST. MENSA NO TFR': 'mensa', 'SMART WORKING': 'smart', 'TRATTENUTA MENSA MC': 'mensatratt', 'Totale crediti da 730': 'conguagliocredito', 'Saldo cont. 730 da rimb.': 'conguagliocredito', 'ASSENZA RETRIBUITA': 'assenzapagata', 'Cessione del quinto': 'quinto', 'Addizionale regionale 2025 rata 3/11': 'addreg' };
   for (const [t, id] of Object.entries(casi)) assert.ok(riconosci(t).some(v => v.id === id), t);
 });
 test('nessuna forma di scrittura appartiene a due voci dello stesso lato', () => {

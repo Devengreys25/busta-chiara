@@ -3,10 +3,11 @@
 L'ordine viene da quello che un giovane vuole capire quando arriva la busta paga.
 
 1. ~~**Cosa vuol dire ogni riga, e dove sta scritto nel CCNL**~~ (0.3)
-2. **Perché il netto è cambiato**: due cedolini a confronto, voce per voce.
+2. ~~**Perché il netto è cambiato**: due cedolini a confronto~~ (0.6)
 3. **Mi pagano il giusto?** Minimo per livello, apprendistato, ore in più. Si comincia dal Commercio.
 4. ~~**Quanto prenderò davvero**: dalla RAL o dal livello alle buste di un anno, con scatti e aumenti~~ (0.4)
 5. ~~**Cosa sto accumulando**: ferie, ex festività, ROL~~ (0.5). Manca il TFR.
+6. **Premi e una tantum per chi lavora tramite agenzia**: quando spettano, contratto per contratto.
 
 ## Intanto, sempre
 - Cedolini veri: ognuno prova il suo e manda solo il rapporto di lettura.

@@ -4,6 +4,7 @@
 |---|---|
 | Cos'è una voce | `src/voci.js` |
 | Perché c'è, chi l'ha deciso, cosa controllare | `src/perche.js`, con [il tono giusto](Decisioni/Il-tono.md) |
+| Il confronto fra due mesi | `src/confronta.js` per i conti, `src/pagina-confronta.js` per i testi: [come funziona](Come-funziona/Confronto.md) |
 | Il simulatore | `src/simula.js` per i conti, `src/pagina-simula.js` per la pagina: [come funziona](Come-funziona/Simulatore.md) |
 | Minimi e scatti | `src/contratti.js` e [Contratti](Regole/Contratti.md) |
 | Gli articoli del CCNL | `src/contratti.js` e [Contratti](Regole/Contratti.md) |

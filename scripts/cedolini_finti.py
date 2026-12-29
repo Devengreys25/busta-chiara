@@ -138,7 +138,9 @@ def pagina_g(c, d, chi):
     et(572.7, (28, "CODICE", 0), (116, "DESCRIZIONE VOCE", 0), (235, "ORE/GIORNI", 0), (286, "IMPORTO UNITARIO", 0), (362, "IMPORTI FIGURATI", 0), (439, "C O M P E T E N Z E", 0), (515, "T R A T T E N U T E", 0))
     y = 559.7; da(y, (63, "GG Detr:  31", 0)); y -= 10.2; da(y, (63, "Data inizio missione 01/02/2025", 0)); y -= 10.2
     fuori = ("Contributi IVS", "FSBS-Somministr. TI-c/DIP", "Ritenute IRPEF")
-    for i, (t, k) in enumerate(d["comp"]): da(y, (18, f"{501 + i * 7:06d}", 0), (63, t, 0), (215, "H", 0), (272, "16,000", 1), (341, "15,12345", 1), (500, m(k), 1)); y -= 10.2
+    for i, (t, k, *o) in enumerate(d["comp"]):
+        h, tar = o or (None, None)
+        da(y, (18, f"{501 + i * 7:06d}", 0), (63, t, 0), *([(215, "H", 0), (272, f"{h:.3f}".replace(".", ","), 1), (341, f"{tar:.5f}".replace(".", ","), 1)] if h else []), (500, m(k), 1)); y -= 10.2
     altre = [x for x in d["tratt"] if x[0] not in fuori]
     for x in altre:
         if "ddiz" not in x[0]: da(y, (18, "002948", 0), (63, x[0], 0), (576, m(x[1]), 1)); y -= 10.2
@@ -239,8 +241,9 @@ CASI = [
     ("zucchetti-errore-contributi", ROSSI, "Z", dict(comp=[("Retribuzione", 2140.0), ("Ferie godute", 98.4), ("Permessi P.A.R. goduti", 98.4), ("Festivita' non godute", 82.3)], altre=[("Arrotond. mese pr.", .78), ("Trattenuta sindacale", 21.4), *ADD], giro=196.8, mese=10, mensilita=13, tondo=True, errore="ivs"), ["ivs"], 0),
     ("zucchetti-alto", ROSSI, "Z", dict(comp=[("Retribuzione", 5600.0)], altre=ADD, mese=5, mensilita=13, tondo=True), [], 0),
     ("zucchetti-con-spiegazioni", NETTO, "W", dict(comp=[("Retribuzione", 2140.0), ("Ferie godute", 98.4), ("Permessi P.A.R. goduti", 98.4), ("Festivita' non godute", 82.3)], altre=[("Arrotond. mese pr.", .78), ("Trattenuta sindacale", 21.4), *ADD], giro=196.8, mese=10, mensilita=13, tondo=True), [], 0),
-    ("agenzia-giusto", NETTO, "G", dict(comp=[("RETRIBUZIONE", 1310.4), ("FERIE GODUTE", 251.3), ("FESTIVITA' NO TFR", 125.6), ("IND.SOST. MENSA NO TFR", 18.4), ("SMART WORKING", 980.2)], altre=[("TRATTENUTA MENSA MC", 2.2), *ADD[:2]], mese=10, mensilita=13, bilaterale=.15, finora=10.3), [], 0),
-    ("agenzia-errore-sconto", ROSSI, "G", dict(comp=[("RETRIBUZIONE", 1310.4), ("SMART WORKING", 1080.2)], altre=[("TRATTENUTA MENSA MC", 2.2), *ADD[:2]], mese=10, mensilita=13, bilaterale=.15, finora=10.3, errore="ultDetr"), ["ultDetr"], 0),
+    ("agenzia-giusto", NETTO, "G", dict(comp=[("RETRIBUZIONE", 1240.0, 80, 15.5), ("FERIE GODUTE", 248.0, 16, 15.5), ("FESTIVITA' NO TFR", 124.0, 8, 15.5), ("IND.SOST. MENSA NO TFR", 18.4), ("SMART WORKING", 1116.0, 72, 15.5)], altre=[("TRATTENUTA MENSA MC", 2.2), *ADD[:2]], mese=10, mensilita=13, bilaterale=.15, finora=10.3), [], 0),
+    ("agenzia-luglio", NETTO, "G", dict(comp=[("Saldo cont. 730 da rimb.", 30.0), ("RETRIBUZIONE", 1500.0, 100, 15.0), ("ASSENZA RETRIBUITA", 120.0, 8, 15.0), ("IND.SOST. MENSA NO TFR", 16.0), ("SMART WORKING", 1140.0, 76, 15.0)], altre=[("TRATTENUTA MENSA MC", 2.2), *ADD[:2]], mese=7, mensilita=13, bilaterale=.15, finora=7.3), [], 0),
+    ("agenzia-errore-sconto", ROSSI, "G", dict(comp=[("RETRIBUZIONE", 1310.4, 84, 15.6), ("SMART WORKING", 1080.2, 72, 15.0)], altre=[("TRATTENUTA MENSA MC", 2.2), *ADD[:2]], mese=10, mensilita=13, bilaterale=.15, finora=10.3, errore="ultDetr"), ["ultDetr"], 0),
     ("job-giusto", NETTO, "J", dict(comp=[("Retribuzione ordinaria", 1466.54), ("Lav.str.fino a 48 ore (15%)", 99.43), ("Carenza malattia", 209.51), ("Integraz.malattia c/ditta", 42.5)], altre=ADD, mese=3, tondo=True, esenti=[("Rimborso spese documentate", 355.6)]), [], 0),
     ("job-errore-netto", FERIE, "J", dict(comp=[("Retribuzione ordinaria", 1466.54), ("Lav.str.fino a 48 ore (15%)", 99.43), ("Carenza malattia", 209.51), ("Integraz.malattia c/ditta", 42.5)], altre=ADD, mese=3, tondo=True, esenti=[("Rimborso spese documentate", 355.6)], errore="netto"), ["netto"], 0),
     ("job-alto", ROSSI, "J", dict(comp=[("Retribuzione ordinaria", 5600.0)], altre=ADD, mese=5, mensilita=13, tondo=True), [], 0),

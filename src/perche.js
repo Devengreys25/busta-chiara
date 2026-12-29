@@ -22,6 +22,7 @@ export const PERCHE = {
   indennita: P('contratto', 'Un extra per una responsabilità o un disagio in più, per esempio stare in cassa.', 'Se fai quel lavoro e non la vedi, chiedi.', 'Indennità'),
   mensa: P('azienda', 'Un aiuto per i pasti. Non è obbligatorio per tutti: dipende da contratto e azienda.', 'Conta i giorni in cui ti spettava.', 'Mensa, buoni pasto'),
   trasferta: P('contratto', 'Ti hanno mandato fuori sede o hai anticipato spese: qui te le restituiscono.', 'Confronta con gli scontrini che hai consegnato.', 'Trasferta o missione'),
+  assenzapagata: P('contratto', 'Qualcuno ha deciso che quelle ore ti spettano anche se non eri al lavoro: per esempio una chiusura, una visita o un permesso particolare.', 'Il cedolino non dice il motivo. Se non lo ricordi, chiedilo: così sai se hai usato ore tue.', 'Assenze e permessi retribuiti'),
   malattia: P('contratto', 'Quando stai male una parte la paga l\'INPS e una parte l\'azienda. I primi tre giorni si chiamano «carenza»: lì l\'INPS non paga, e il contratto dice cosa fa l\'azienda.', 'I giorni segnati sono quelli del certificato?', 'Malattia e infortunio'),
   permessi104: P('legge', 'La legge 104 dà permessi pagati a chi ha una disabilità grave o assiste un familiare.', 'I giorni o le ore usati nel mese.', 'Congedi e permessi'),
   congedo: P('legge', 'La legge protegge chi diventa genitore o si sposa. Il contratto può aggiungere qualcosa.', 'Le date e la percentuale di paga prevista per quel tipo di congedo.', 'Maternità, paternità, congedi'),
@@ -29,7 +30,7 @@ export const PERCHE = {
   arrcomp: P('conti', 'Centesimi per arrivare a una cifra tonda. Il mese dopo si riprendono.', 'Niente. Davvero, puoi ignorarla.'),
   sommaesente: P('legge', 'Con un reddito fino a 20.000 € lo Stato aggiunge una somma su cui non paghi tasse.', 'Se hai due lavori o altri redditi, avvisa l\'azienda: a fine anno potrebbero chiedertela indietro.'),
   trattint: P('legge', 'Nato come «bonus 80 euro», poi diventato 100. Spetta soprattutto sotto i 15.000 € di reddito.', 'Se il tuo reddito supera la soglia, si restituisce: meglio saperlo prima.'),
-  conguagliocredito: P('legge', 'Ogni mese le tasse sono una stima. Quando rifanno i conti e avevi pagato troppo, ti ridanno la differenza.', 'Goditela, ma ricordati che erano già soldi tuoi.'),
+  conguagliocredito: P('legge', 'Ogni mese le tasse sono una stima. Quando rifanno i conti, anche con il 730, e avevi pagato troppo, ti ridanno la differenza.', 'Goditela, ma ricordati che erano già soldi tuoi. Arriva una volta: il mese dopo il netto torna giù.'),
 
   ivs: P('legge', 'Una fetta della paga va all\'INPS e costruisce la tua pensione. Lo so, sembra lontanissima. La sigla IVS sta per invalidità, vecchiaia e superstiti.', 'Puoi vedere i contributi versati sul sito INPS, nell\'estratto conto contributivo.'),
   ivs1: P('legge', 'Sopra una certa paga mensile si aggiunge un 1% per la pensione, solo sulla parte in più.', 'Se la paga cambia da un mese all\'altro, a fine anno sistemano i conti.'),

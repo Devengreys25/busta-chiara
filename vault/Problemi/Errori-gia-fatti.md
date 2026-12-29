@@ -1,5 +1,7 @@
 # Errori già fatti
 
+**Con 100 ore o più la paga spariva** (29 dicembre 2026). «H 100,000» veniva letto come una parola sola, perché il numero più lungo si avvicina all'unità. Ora un importo comincia sempre una cella nuova.
+
 **Il primo cedolino vero non si leggeva quasi per niente** (29 dicembre 2026). 20 prove su 20 passavano, ma il modulo delle agenzie è fatto in un altro modo. Una prova inventata da noi dice solo che leggiamo quello che ci immaginiamo.
 
 **«TFR» chiudeva la tabella** (29 dicembre 2026). È il titolo di un riquadro, ma anche un pezzo di «Festività no TFR». Ora un titolo vale solo se sulla riga non ci sono importi.

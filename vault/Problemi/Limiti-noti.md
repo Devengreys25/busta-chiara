@@ -1,6 +1,6 @@
 # Limiti noti
 
-- **Provato su un solo cedolino vero**, oltre a due fac-simile pubblici: [com'è andata](../Come-funziona/Moduli.md). È il limite più importante.
+- **Provato sui cedolini veri di una persona sola**, oltre a due fac-simile pubblici: [com'è andata](../Come-funziona/Moduli.md). È il limite più importante.
 - Foto e scansioni non si leggono: non contengono testo.
 - PDF con password: vanno salvati senza.
 - Un'etichetta divisa su due righe non viene riconosciuta.

@@ -31,6 +31,7 @@ Visto su un cedolino vero, con il permesso della persona. Nel repository c'è so
 - Etichette minuscole («C O M P E T E N Z E» con le lettere staccate) e dati a spaziatura fissa.
 - Una tabella sola divisa da **tre intestazioni**: voci, contributi, addizionali. Ognuna cambia le colonne.
 - Mese e anno in due caselle. Netto con gli asterischi davanti. «Emolumenti correnti» è l'imponibile fiscale.
+- Il rimborso del 730 occupa due righe: una figurativa, «Saldo cont.», e una che conta, «Totale crediti da 730».
 - I ratei sono righe di testo: `FERIE : Matur. … Goduto … Res.AP … Saldo …`.
 - «PROGR. IMPON. FISCALE» dice quanto si è guadagnato finora: rende più stretta la stima delle detrazioni.
 - **Due codici CNEL**: agenzia (V212) e azienda utilizzatrice. Per la paga conta il secondo.

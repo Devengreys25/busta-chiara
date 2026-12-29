@@ -28,6 +28,12 @@ with sync_playwright() as p:
             pg.click("text=Ricomincia")
         pg.click("text=Guarda un esempio"); pg.wait_for_selector("text=I conti tornano?")
         pg.screenshot(path=f"{SCH}/esempio-{tema}.png", full_page=True)
+        due = [os.path.join(CED, x) for x in ("agenzia-giusto.pdf", "agenzia-luglio.pdf")]
+        pg.click("text=Ricomincia"); pg.set_input_files("input[type=file]", due); pg.wait_for_selector("text=Perché è cambiato")
+        t = pg.inner_text("main"); esige("Ad ottobre prendi" in t and "Ogni ora vale di più" in t and "8 ore pagate in meno" in t and "al centesimo" in t, "confronto: due file insieme")
+        esige(pg.evaluate("document.documentElement.scrollWidth <= innerWidth"), "confronto: entra nello schermo"); pg.screenshot(path=f"{SCH}/confronto-{tema}.png", full_page=True)
+        pg.click("button:has-text('Luglio')"); pg.wait_for_selector("text=A luglio ti arrivano"); pg.set_input_files("input[type=file]", due[0]); pg.wait_for_selector("text=Perché è cambiato"); esige(True, "confronto: dal singolo mese")
+        pg.click("button:has-text('Luglio')"); pg.set_input_files("input[type=file]", due[1]); pg.wait_for_selector("[role=alert]"); esige("altro mese" in pg.inner_text("[role=alert]"), "confronto: stesso mese, lo dice")
         pg.click("text=Ricomincia"); pg.set_input_files("input[type=file]", os.path.join(CED, "agenzia-giusto.pdf")); pg.wait_for_selector("text=Cosa hai da parte")
         t = pg.inner_text("main"); esige("Autostrade" in t and "tramite agenzia" in t and "21 ore" in t, "agenzia: contratto dell'azienda, situazione e ferie")
         pg.screenshot(path=f"{SCH}/agenzia-{tema}.png", full_page=True)
