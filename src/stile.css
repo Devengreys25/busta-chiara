@@ -118,18 +118,20 @@ button:active,.scegli:active{transform:translateY(1px)}
 .scorte div>span{display:block;font-weight:600}.scorte strong,.scorte small{display:block}.scorte strong{font-weight:700;line-height:1.2}.intutto{background:var(--piano);border-radius:var(--raggio);padding:.8rem 1rem;font-size:1.1rem}
 /* la carta di «Cosa ti spetta»: carta chiara anche al buio, tenuta in mano dal pizzaiolo */
 .tavolo{padding:1.1rem .7rem .7rem}
-.foglio-carta{position:relative;background:#fffdf8;color:#3a140c;border-radius:.5rem;padding:.45rem}.cornice{border:2px solid #a32812;padding:1.4rem .9rem .9rem}
+.foglio-carta{--verde:#8fcf6e;--oro:#ffc62e;--rosa:#ff8f73;--lilla:#c9adf5;position:relative;background:var(--cap);color:#3a140c;border-radius:.8rem;padding:.45rem;transition:background .25s}.cornice{background:#fffdf8;border-radius:.45rem;padding:1.4rem .9rem .9rem}
+/* il bordo del foglio prende il colore della linguetta aperta, come una cartellina */
+.foglio-carta[data-aperto=riposo],.linguetta.riposo,.capitolo.riposo{--cap:var(--verde)}.foglio-carta[data-aperto=soldi],.linguetta.soldi,.capitolo.soldi{--cap:var(--oro)}.foglio-carta[data-aperto=succede],.linguetta.succede,.capitolo.succede{--cap:var(--rosa)}.foglio-carta[data-aperto=agenzia],.linguetta.agenzia,.capitolo.agenzia{--cap:var(--lilla)}
 .foglio-carta h2{text-align:center;font-weight:800;font-size:1.9rem;letter-spacing:-.02em}.sottotitolo{text-align:center;color:#70483c;margin-top:.3rem}
-.mano{position:absolute;z-index:1;top:-.75rem;width:2.1rem;height:auto}.mano.sinistra{left:.1rem}.mano.destra{left:4.3rem}
-.linguette{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:.35rem;margin-top:1rem}
-.linguetta{display:grid;justify-items:center;gap:.3rem;background:#f6ead6;color:#3a140c;padding:.6rem .1rem .55rem;border-radius:.8rem;font-size:.92rem;line-height:1.1}.segnetto{width:2rem;height:2rem}
-.linguetta.attiva.riposo{background:#a9c79b}.linguetta.attiva.soldi{background:#ffd05c}.linguetta.attiva.succede{background:#ffa892}.linguetta.attiva.agenzia{background:#f2c98a}
+.mano{position:absolute;z-index:1;top:-.75rem;width:2.1rem;height:auto}.mano.sinistra{left:.1rem}.mano.destra{left:4.3rem}.foglio-carta:has(.linguette) .mano{display:none}
+.foglio-carta:has(.linguette){margin-top:3.3rem}.tavolo:has(.linguette) .parla>:last-child{margin-bottom:.7rem}.linguette{position:absolute;left:.6rem;right:.6rem;bottom:calc(100% - 1px);height:3.35rem;display:flex;align-items:flex-end;gap:.3rem}
+.linguetta{flex:1 1 0;min-width:0;height:3.35rem;min-height:0;display:flex;align-items:center;justify-content:center;gap:.5rem;background:var(--cap);color:#3a140c;padding:0;border-radius:.9rem .9rem 0 0;font-size:1.15rem;font-weight:800;line-height:1;box-shadow:inset 0 -.35rem .4rem -.3rem rgb(58 20 12/.35);transition:flex-grow .25s cubic-bezier(.2,.8,.3,1)}.segnetto{width:1.9rem;height:1.9rem;flex:none}.linguetta span{display:none}
+.linguetta.attiva{flex:0 0 auto;padding:0 1rem 0 .8rem;box-shadow:none}.linguetta.attiva span{display:block}@media(max-width:359px){.linguetta.attiva{padding:0 .8rem}.linguetta.attiva .segnetto{display:none}}
 .capitolo{display:none;margin-top:1.2rem}.capitolo.attiva{display:block;animation:pagina .3s cubic-bezier(.2,.8,.3,1)}@keyframes pagina{from{opacity:0;transform:translateX(1.2rem)}}
 .capitolo h3{color:#a32812;font-weight:800;font-size:1.4rem;padding-bottom:.4rem}.capitolo h3 .segnetto{display:none}
 .portata{border:0;border-radius:.6rem;transition:background .2s}.portata>summary{display:block;padding:.6rem .5rem;min-height:3.6rem}.portata>summary{position:relative}.portata>summary::after{content:"+";position:absolute;right:.5rem;bottom:.35rem;width:1.35rem;height:1.35rem;border:0;border-radius:50%;background:#a32812;color:#fff6e3;display:grid;place-items:center;font-weight:700;font-size:1.1rem;line-height:1;transform:none}.portata[open]>summary::after{content:"−";transform:none}
 .riga-carta{display:flex;align-items:baseline;gap:.45rem;font-size:1.18rem}.portata summary b{font-weight:600;font-size:inherit;white-space:normal;line-height:1.15}.riga-carta i{flex:1;min-width:.8rem;border-bottom:2.5px dotted #c9b09b;transform:translateY(-.2rem)}.riga-carta strong{font-weight:800;font-size:1.32rem;white-space:nowrap;letter-spacing:-.01em}
 .portata summary small{display:block;color:#70483c;line-height:1.2}.portata[open]>summary>span:first-child{color:inherit}
-.riposo .portata[open]{background:#dcebd3}.soldi .portata[open]{background:#ffeab0}.succede .portata[open]{background:#ffdcd2}.agenzia .portata[open]{background:#fae6c6}
+.riposo .portata[open]{background:#e0f2d5}.soldi .portata[open]{background:#ffefbd}.succede .portata[open]{background:#ffe0d7}.agenzia .portata[open]{background:#ece1fc}
 .portata>div{padding:0 .5rem .2rem;margin:0 0 .4rem!important;display:grid;gap:.6rem;animation:pagina .25s}.portata .art{font-weight:700;border-top:2px dashed #b9a493;padding:.6rem 0}.nota-carta{color:#70483c;padding:.8rem .5rem 0}.nota-carta a{color:#a32812}
 .foglio-carta :focus-visible{outline-color:#a32812}
 /* approfondimenti: un ciocco per le tasse, una scatola per la pensione */
@@ -260,7 +262,7 @@ summary b small{display:block;text-align:right;font-weight:500;font-size:.92rem}
   .foglio>.dentro.affianca{grid-template-columns:1fr 1fr;gap:3.5rem}
   .foglio>.dentro.stretto>*{max-width:44rem}
   .banco{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:1.6rem;align-items:start}.segue{position:sticky;top:5rem;bottom:auto;max-height:calc(100vh - 6rem);box-shadow:none}.segue .parla{grid-template-columns:4.6rem 1fr}.banco>.tenue{grid-column:1}.timbri,.domandine{grid-template-columns:repeat(2,minmax(0,1fr))}.parole{columns:2;column-gap:3rem}.parole details{break-inside:avoid}
-  .linguette{display:none}.capitoli{display:grid;grid-template-columns:1fr 1fr;gap:1.4rem 3rem;margin-top:.6rem}.capitolo,.capitolo.attiva{display:block;animation:none}.capitolo h3{display:flex;align-items:center;gap:.6rem}.capitolo h3 .segnetto{display:block;color:#3a140c}.cornice{padding:1.8rem 2rem}.tavolo{padding:1.4rem 1.2rem 1.2rem}
+  .linguette{display:none}.foglio-carta,.foglio-carta:has(.linguette){margin-top:0;background:#fffdf8}.foglio-carta:has(.linguette) .mano{display:block}.capitoli{display:grid;grid-template-columns:1fr 1fr;gap:1.4rem 3rem;margin-top:.6rem}.capitolo,.capitolo.attiva{display:block;animation:none}.capitolo h3{display:flex;align-items:center;gap:.6rem}.capitolo h3 .segnetto{display:block;width:2.9rem;height:2.9rem;padding:.55rem;border-radius:.8rem;background:var(--cap)}.cornice{border:2px solid #a32812;padding:1.8rem 2rem}.tavolo{padding:1.4rem 1.2rem 1.2rem}
   .foglio>.dentro.riassunto{grid-template-columns:1fr 1fr;gap:3rem;align-items:start}.riassunto>.piatti,.riassunto>[role=alert]{grid-column:1/-1}.piatti{grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:1rem}
   .viste{position:sticky;top:0;bottom:auto;border-top:0;border-bottom:1px solid var(--riga);grid-template-columns:repeat(4,max-content);gap:.3rem;padding:.5rem max(3rem,calc((100vw - 68rem)/2 + 3rem))}
   .viste button{padding:.4rem 1rem}
