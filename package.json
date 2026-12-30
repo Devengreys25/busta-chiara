@@ -7,6 +7,7 @@
   "type": "module",
   "scripts": {
     "build": "node scripts/costruisci.mjs",
+    "vault": "node scripts/vault_da_codice.mjs",
     "test": "node --test prove/*.test.js"
   },
   "devDependencies": {

@@ -7,6 +7,9 @@ Si legge su GitHub oppure con [Obsidian](https://obsidian.md): *Apri cartella co
 ## Da dove partire
 - [Voglio cambiare qualcosa: dove guardo?](Dove-guardo.md)
 - [Le parole del cedolino](Glossario.md)
+- [Le voci della busta, una per una](Voci/README.md)
+- [I contratti, con minimi e articoli](Contratti/README.md)
+- [Cosa fa il sito, e cosa ha smesso di fare](Decisioni/Tre-cose-sole.md)
 
 ## Come funziona
 1. [Il percorso, dal PDF alla pagina](Come-funziona/Percorso.md)
@@ -16,15 +19,15 @@ Si legge su GitHub oppure con [Obsidian](https://obsidian.md): *Apri cartella co
 5. [Il simulatore](Come-funziona/Simulatore.md)
 6. [Il confronto fra due mesi](Come-funziona/Confronto.md)
    - [Tutto l'anno, con una lettera sola](Come-funziona/Anno-intero.md)
-8. [La mia RAL](Come-funziona/La-mia-RAL.md)
-9. [Gli altri strumenti](Come-funziona/Strumenti.md)
-10. [Aggiungere un contratto](Guide/Aggiungere-un-contratto.md)
-12. [I moduli visti](Come-funziona/Moduli.md)
+7. [La mia RAL](Come-funziona/La-mia-RAL.md)
+8. [Gli altri strumenti](Come-funziona/Strumenti.md)
+9. [Aggiungere un contratto](Guide/Aggiungere-un-contratto.md)
+10. [I moduli visti](Come-funziona/Moduli.md)
 
 ## Le regole fiscali
 - [2026](Regole/2026.md)
 - [2027](Regole/2027.md)
-- [I contratti collettivi](Regole/Contratti.md)
+- [Fonti dei contratti](Regole/Contratti.md)
 - [I livelli](Regole/Livelli.md)
 - [Cosa c'è nei contratti](Regole/Clausole.md)
 - [Il superminimo](Regole/Superminimo.md)
@@ -47,4 +50,5 @@ Si legge su GitHub oppure con [Obsidian](https://obsidian.md): *Apri cartella co
 - Una cosa sta in un posto solo: altrove si collega.
 - Cambia il codice, cambia la pagina, nello stesso commit.
 - **Niente cedolini veri**, nemmeno censurati, nemmeno «solo un numero».
+- Le cartelle `Voci` e `Contratti` le scrive `npm run vault`: non si toccano a mano.
 - `scripts/controlla_vault.py` controlla collegamenti e file nominati, a ogni push.

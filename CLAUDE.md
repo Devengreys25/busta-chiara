@@ -7,4 +7,4 @@ Parti da [vault/README.md](vault/README.md). Le regole che non si toccano:
 3. Una regola fiscale entra solo con fonte e data in `vault/Regole/`.
 4. Mai «l'azienda ha sbagliato»: si propone una domanda.
 5. Nel repository solo cedolini inventati, fatti da `scripts/cedolini_finti.py`.
-6. Prima del commit: `npm test`, `npm run build`, `python3 prove/pagina.py`, `python3 scripts/controlla_vault.py`.
+6. Prima del commit: `npm test`, `npm run build`, `npm run vault`, `python3 prove/pagina.py`, `python3 scripts/controlla_vault.py`.

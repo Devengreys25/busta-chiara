@@ -1,0 +1,50 @@
+{
+  "collapse-filter": true,
+  "showTags": false,
+  "showAttachments": false,
+  "hideUnresolved": true,
+  "colorGroups": [
+    {
+      "query": "path:Voci",
+      "color": {
+        "a": 1,
+        "rgb": 14237994
+      }
+    },
+    {
+      "query": "path:Contratti",
+      "color": {
+        "a": 1,
+        "rgb": 2911032
+      }
+    },
+    {
+      "query": "path:Regole",
+      "color": {
+        "a": 1,
+        "rgb": 16228685
+      }
+    },
+    {
+      "query": "path:Decisioni",
+      "color": {
+        "a": 1,
+        "rgb": 11126683
+      }
+    },
+    {
+      "query": "path:Come-funziona",
+      "color": {
+        "a": 1,
+        "rgb": 15909195
+      }
+    },
+    {
+      "query": "path:Problemi",
+      "color": {
+        "a": 1,
+        "rgb": 8210982
+      }
+    }
+  ]
+}

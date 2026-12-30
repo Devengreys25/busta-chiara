@@ -17,9 +17,9 @@ PDF → pdf.js        pezzi di testo con posizione
 | Condividere | `src/copia.js` |
 
 ## Le quattro viste
-- **Riassunto**: quanto arriva, la pizza, cosa fare dopo, ferie, cosa non è stato tenuto.
-- **La busta**: guadagnato e tolto, voce per voce, più le parole difficili.
-- **Controlli**: prima le cose da chiedere, poi quello che torna, poi quello che non si può sapere, poi i numeri da correggere.
-- **Contratto**: il CCNL, la situazione della persona, il simulatore.
+- **Controllo**: quanto arriva, se torna, la pizza, le cose da chiedere, i numeri da correggere, le ferie.
+- **La busta**: il fac-simile con i tuoi numeri, voce per voce, più le parole difficili.
+- **Contratto**: il CCNL, perché proprio quello, cosa spetta, da dove viene la paga.
+- **Stime**: RAL e prossimi aumenti, TFR, conguaglio, un'ora in più.
 
 Il tasto Indietro torna all'inizio senza chiudere la pagina. Chi si ferma alla prima schermata deve avere già capito l'essenziale.
