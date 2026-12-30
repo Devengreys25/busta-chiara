@@ -7,6 +7,7 @@ L'ordine viene da quello che un giovane vuole capire quando arriva la busta paga
 3. ~~**Mi pagano il giusto?** Minimo per livello e scatti~~ (0.11). Manca l'apprendistato.
 4. ~~**Quanto prenderò davvero**: dalla RAL o dal livello alle buste di un anno, con scatti e aumenti~~ (0.4)
 5. ~~**Cosa sto accumulando**: ferie, ex festività, ROL~~ (0.5), TFR (0.11)
+15. ~~**Tre cose sole**: tolto tutto quello che non controlla, spiega o stima~~ (0.42), [perché](../Decisioni/Tre-cose-sole.md)
 14. ~~**Tutto l'anno**: tante buste insieme e una lettera sola~~ (0.41)
 13. ~~**La mia RAL**, letta dalla busta, con confronto e scatti~~ (0.14)
 12. ~~**La pizza**: nuovo aspetto e menù~~ (0.13)

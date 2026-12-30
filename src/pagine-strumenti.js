@@ -3,7 +3,7 @@ import { euro } from './controlli.js';
 import { REGOLE } from './regole.js';
 import { blocco, el, perc, peso, riga } from './pezzi.js';
 import { dataLunga, fra, num, oggi, strumento, tondo } from './strumento.js';
-import { NASPI, conguaglio, dueTfr, finePreavviso, giorniPreavviso, mesiMaturati, minimo, naspi, offerta, oraExtra, prossimo, sommaScritto, uscita } from './strumenti.js';
+import { conguaglio, dueTfr, minimo, oraExtra, prossimo, sommaScritto } from './strumenti.js';
 import { ANNO_REGOLE, anno } from './simula.js';
 import { MESI } from './voci.js';
 
@@ -122,64 +122,6 @@ export function paginaConguaglio({ barra, piede, s, leggiFile, mesi }) {
         riga('Cosa non conto', null, p('Tasse di Regione e Comune, altri redditi, premi tassati a parte. Se il netto di dicembre ti sorprende, chiedi il dettaglio del conguaglio.')))) ] };
   });
   return t.pagina;
-}
-
-// ---- Mi dimetto o cambio lavoro ----
-const U = { caso: 'dimissioni', ccnl: '', livello: '4', anni: 1, ral: '', mensilita: 14, data: '', giorni: '', saltati: '0', ferie: '', mesi13: '', mesi14: '', tfrQui: true };
-export function paginaUscita({ barra, piede, s, dato }) {
-  U.data ||= oggi(); if (dato?.ral) U.ral = String(Math.round(dato.ral));
-  const paghe = CONTRATTI[s?.ccnl]?.paghe;
-  if (paghe) { if (U.ccnl !== s.ccnl) U.livello = paghe.solito; U.ccnl = s.ccnl; U.mensilita = paghe.mensilita; }
-  if (paghe && s.livello) U.livello = s.livello;
-  if (s?.ore && s.ratei?.length) U.ferie = String(Math.max(0, Math.round(s.ratei.reduce((t, r) => t + r.saldo, 0))));
-  return strumento(barra, piede, U, c => { const x = CONTRATTI[U.ccnl]?.paghe, coi = x?.preavviso; return [
-    c.scelta('Come finisce?', 'caso', [['dimissioni', 'Mi dimetto'], ['scadenza', 'Scade il contratto a termine'], ['licenziamento', 'Mi licenziano'], ['causa', 'Mi dimetto per giusta causa']], U.caso === 'causa' ? 'Vuol dire un motivo grave, per esempio stipendi non pagati. Fatti aiutare prima.' : null, true),
-    c.paga(), c.testo('Anni in questa azienda', 'anni'),
-    c.altro('Ferie rimaste, contratto, date, TFR.', c.testo('Ferie e permessi non usati, in ore', 'ferie', 'Se il cedolino li conta in giorni, moltiplica per 8.', 'Per esempio 40'), c.scelta('Contratto', 'ccnl', [['', 'Un altro, o non lo so'], ...PAGHE.map(([k, q]) => [k, `${q.nome}, ${k}`])], null, true),
-    coi && c.scelta('Livello', 'livello', x.ordine.map(l => [l, x.etichetta(l)])),
-    c.data(U.caso === 'dimissioni' ? 'Giorno in cui dai le dimissioni' : 'Ultimo giorno di lavoro', 'data'),
-    U.caso === 'dimissioni' && !coi && c.testo('Giorni di preavviso', 'giorni', U.ccnl === 'I192' ? 'Articolo 45. Nei primi 5 anni è la metà di: un mese per D, C1 e C; un mese e mezzo per B1 e B; due mesi e mezzo per A1 e A. Parte dal 1° o dal 16 del mese.' : 'È nel contratto, alla voce «preavviso»: dipende da livello e anni.', 'Per esempio 30'),
-    U.caso === 'dimissioni' && c.testo('Giorni di preavviso che non fai', 'saltati', 'Se vai via prima, l\'azienda può trattenerli dall\'ultima busta.'),
-    c.scelta('Mensilità', 'mensilita', MENSILITA, null, true),
-    +U.mensilita > 12 && el('div', { className: 'coppia' }, c.testo('Mesi di tredicesima', 'mesi13', 'Vuoto: li conto io.', 'Da gennaio'), +U.mensilita > 13 && c.testo('Mesi di 14ª', 'mesi14', 'Vuoto: li conto io.', 'Da luglio')),
-    c.spunta('Il mio TFR è in azienda', 'tfrQui', 'Togli la spunta se va in un fondo pensione: resta lì.'))]; }, () => {
-    const ral = num(U.ral), anni = num(U.anni), ferie = num(U.ferie), saltati = U.caso === 'dimissioni' ? num(U.saltati) : 0, x = CONTRATTI[U.ccnl]?.paghe;
-    if (!fra(saltati, 0, 200)) return manca('Se vado via, cosa mi spetta?', 'Controlla i giorni di preavviso che non fai: da 0 a 200.');
-    const gg = U.caso === 'dimissioni' ? giorniPreavviso(U.ccnl, U.livello, anni) ?? num(U.giorni) : 0, fine = fra(gg, 1, 400) && U.data ? finePreavviso(U.data, gg, !!x?.preavviso) : null;
-    const ultimo = fine ? new Date(Date.parse(fine.a) - saltati * 864e5).toISOString().slice(0, 10) : U.data || oggi(), conta = mesiMaturati(ultimo, anni), m13 = U.mesi13.trim() ? num(U.mesi13) : conta.m13, m14 = U.mesi14.trim() ? num(U.mesi14) : conta.m14;
-    if (!(fra(ral, 1000, 500000) && fra(anni, 0, 50) && fra(ferie, 0, 2000) && fra(m13, 0, 12) && fra(m14, 0, 12) && fra(saltati, 0, 200))) return manca('Se vado via, cosa mi spetta?', U.ral ? 'Controlla i numeri: i mesi vanno da 0 a 12, le ferie sono in ore.' : 'Dimmi quanto prendi e faccio il conto.');
-    const r = uscita({ ral, mensilita: +U.mensilita, divisore: x?.divisore || 173, ferieOre: ferie, mesi13: m13, mesi14: m14, anni, tfrQui: U.tfrQui, saltati });
-    const spetta = U.caso !== 'dimissioni', n = naspi(ral, anni * 52);
-    return { prima: 'Oltre alla paga del mese, circa', grande: tondo(r.totale), frase: `Netti${U.tfrQui ? ', TFR compreso' : ''}.${ferie > 0 ? '' : ' Hai ferie non fatte? Aggiungile, valgono soldi.'}`, esito: [
-      fine && blocco('Il tuo preavviso', p(el('b', {}, `${gg} giorni: dal ${dataLunga(fine.da)} al ${dataLunga(fine.a)}.`)), p(x?.preavviso ? 'In questo contratto parte solo dal 1° o dal 16 del mese, e si contano anche sabati e domeniche.' : 'Ho contato dal giorno dopo, sabati e domeniche compresi. Il tuo contratto può contarli in modo diverso.'), tenue('Le dimissioni valgono solo se fatte online, sul sito del Ministero del Lavoro o tramite un patronato. Una lettera non basta.')),
-      blocco('Da dove vengono', conto([['Ferie e permessi non usati', tondo(r.ferie), 'lordi'], r.t13 > 0 && ['Tredicesima maturata', tondo(r.t13), `lordi, ${m13} ${m13 === 1 ? 'mese' : 'mesi'} su 12`], r.t14 > 0 && ['Quattordicesima maturata', tondo(r.t14), `lordi, ${m14} ${m14 === 1 ? 'mese' : 'mesi'} su 12`], r.preavviso > 0 && ['Preavviso non fatto', '−' + tondo(r.preavviso), 'lordi'], ['Tutto questo, tolte tasse e contributi', tondo(r.netto)], U.tfrQui && ['TFR', tondo(r.tfr), 'netto, senza rivalutazione']]), tenue('Il TFR suppone che la paga sia stata sempre questa. Se prima prendevi meno, è un po\' più basso.')),
-      blocco(spetta ? 'La disoccupazione' : 'Se ti dimetti, niente disoccupazione', spetta ? (n.mesi ? [p(`Si chiama NASpI. Potrebbe essere circa ${tondo(n.importo)} lordi al mese, per ${n.mesi < 1.5 ? 'poco più di un mese' : `circa ${Math.floor(n.mesi)} mesi`}, contando solo questo lavoro.`), p('Dal sesto mese cala del 3% ogni mese. La domanda va fatta all\'INPS entro 68 giorni.')] : p('Per la NASpI servono almeno 13 settimane di contributi negli ultimi quattro anni: contando solo questo lavoro non ci arrivi. Aggiungi quelli precedenti.')) : [p('La NASpI è per chi perde il lavoro senza volerlo. Fanno eccezione la giusta causa e alcuni casi legati a maternità e paternità.'), p('Attento anche dopo: se ti dimetti da un posto fisso e perdi quello nuovo entro 12 mesi, servono almeno 13 settimane di contributi nel lavoro nuovo.')],
-        tenue(`Importi INPS ${NASPI.anno}: 75% della paga media fino a ${euro(NASPI.soglia)}, poi il 25%, massimo ${euro(NASPI.massimo)} al mese.`)),
-      blocco('Prima di firmare', p('Aspetta di avere in mano il contratto nuovo, firmato. Poi conserva l\'ultima busta e la CU: servono al nuovo datore e per il 730.')) ] };
-  }, dato).pagina;
-}
-
-// ---- Due offerte ----
-const vuota = () => ({ ral: '', ore: '40', ferie: '20', buono: '', sede: '5', minuti: '', viaggio: '', benefit: '' });
-const O = Object.fromEntries(['A', 'B'].flatMap(l => Object.entries(vuota()).map(([k, v]) => [k + l, v])));
-export function paginaOfferte({ barra, piede, dato }) {
-  if (dato?.ral) O.ralA = String(Math.round(dato.ral));
-  return strumento(barra, piede, O, c => {
-    const due = (nome, k, aiuto) => el('fieldset', { className: 'due' }, el('legend', {}, nome), ['A', 'B'].map(l => c.testo(l, k + l, null, '0', { ariaLabel: `${nome}, offerta ${l}` })), aiuto && el('small', {}, aiuto));
-    return [due('Lordo di tutto l\'anno (RAL)', 'ral', 'A è la prima, o il lavoro di adesso. B è la seconda.'), c.altro('Ore, ferie, strada, buoni pasto.', due('Ore a settimana', 'ore'), due('Ferie e permessi, in giorni l\'anno', 'ferie', 'Sono già pagati nella RAL: averne di più vuol dire lavorare meno per gli stessi soldi.'),
-      due('Giorni in sede a settimana', 'sede'), due('Minuti di strada, sola andata', 'minuti'), due('Spesa di viaggio al mese', 'viaggio'), due('Buono pasto, per ogni giorno in sede', 'buono'), due('Altri benefit, in euro l\'anno', 'benefit', 'Welfare, assicurazione sanitaria, premio sicuro.'))];
-  }, () => {
-    const leggi = l => Object.fromEntries(Object.keys(vuota()).map(k => [k, num(O[k + l])])), ok = d => fra(d.ral, 1000, 500000) && fra(d.ore, 4, 60) && fra(d.ferie, 0, 100) && fra(d.sede, 0, 7) && fra(d.minuti, 0, 300) && fra(d.buono, 0, 50) && fra(d.viaggio, 0, 3000) && fra(d.benefit, 0, 100000);
-    const a = leggi('A'), b = leggi('B');
-    if (!ok(a) || !ok(b)) return manca('Quale offerta vale di più?', O.ralA && O.ralB ? 'Controlla i numeri: ore a settimana fra 4 e 60, giorni in sede fino a 7, minuti di strada fino a 300.' : 'Scrivi le due cifre e te lo dico.');
-    const x = offerta(a), y = offerta(b), soldi = y.valore - x.valore, ora = y.allOra - x.allOra, pari = Math.abs(ora) < 0.1;
-    const frase = Math.abs(soldi) < 50 ? 'In un anno i soldi sono quasi gli stessi: guarda il tempo.' : `In un anno la ${soldi > 0 ? 'B' : 'A'} ti lascia circa ${tondo(Math.abs(soldi))} in più${!pari && Math.sign(soldi) !== Math.sign(ora) ? ', ma ti prende più tempo di quanto rende' : ''}.`;
-    return { prima: pari ? 'Per ogni ora' : 'Per ogni ora vale di più', grande: pari ? 'Sono pari' : `La ${ora > 0 ? 'B' : 'A'}`, frase, esito: [
-      blocco('Quanto resta per ogni ora', barre([['A', x.allOra, ora <= 0 ? 'tu' : '', `${x.tempo.toLocaleString('it-IT', { useGrouping: 'always' })} ore l'anno`, euro(x.allOra)], ['B', y.allOra, ora > 0 ? 'tu' : '', `${y.tempo.toLocaleString('it-IT', { useGrouping: 'always' })} ore l'anno`, euro(y.allOra)]]), tenue('Contando anche il tempo per strada.')),
-      blocco('Quanto resta in un anno', ...[['A', x], ['B', y]].map(([l, d]) => riga(`Offerta ${l}`, el('b', {}, tondo(d.valore)), conto([['Netto', tondo(d.netto)], d.buoni > 0 && ['Buoni pasto', '+' + tondo(d.buoni)], d.benefit > 0 && ['Altri benefit', '+' + tondo(d.benefit)], d.viaggio > 0 && ['Viaggio', '−' + tondo(d.viaggio)], ['Ore per strada', String(d.strada)]])))),
-      blocco('Quello che i numeri non dicono', p('Cosa impari, chi ti segue, se è a termine o fisso, se puoi crescere. Al primo lavoro spesso pesano più di 50 € al mese.'), p('Chiedi sempre: livello, CCNL, numero di mensilità, durata della prova. Senza questi, una RAL non si può confrontare.')),
-      tenue(`Stima con le regole ${ANNO_REGOLE}, senza le tasse di Regione e Comune. Conto 250 giorni lavorativi l'anno, meno ferie e permessi.`) ] };
-  }).pagina;
 }
 
 // ---- Quanto vale un'ora in più ----

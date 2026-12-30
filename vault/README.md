@@ -16,22 +16,17 @@ Si legge su GitHub oppure con [Obsidian](https://obsidian.md): *Apri cartella co
 5. [Il simulatore](Come-funziona/Simulatore.md)
 6. [Il confronto fra due mesi](Come-funziona/Confronto.md)
    - [Tutto l'anno, con una lettera sola](Come-funziona/Anno-intero.md)
-7. [Il cedolino rifatto semplice](Come-funziona/Foglio-semplice.md)
 8. [La mia RAL](Come-funziona/La-mia-RAL.md)
 9. [Gli altri strumenti](Come-funziona/Strumenti.md)
 10. [Aggiungere un contratto](Guide/Aggiungere-un-contratto.md)
-11. [Dipendente o partita IVA](Come-funziona/Partita-IVA.md)
 12. [I moduli visti](Come-funziona/Moduli.md)
 
 ## Le regole fiscali
 - [2026](Regole/2026.md)
 - [2027](Regole/2027.md)
 - [I contratti collettivi](Regole/Contratti.md)
-- [Quanto prendono gli altri](Regole/Retribuzioni.md)
 - [I livelli](Regole/Livelli.md)
 - [Cosa c'è nei contratti](Regole/Clausole.md)
-- [Dove vanno tasse e contributi](Regole/Destinazioni.md)
-- [Prima di firmare, e la pizza per te](Regole/Primo-lavoro.md)
 - [Il superminimo](Regole/Superminimo.md)
 - [Perché quel contratto](Regole/Scelta-del-contratto.md)
 

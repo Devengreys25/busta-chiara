@@ -13,7 +13,7 @@ const st = { modo: 'livello', ccnl: 'H011', livello: '4', anni: 0, extra: '', or
 const num = t => { const p = String(t).trim().replace(/[€%\s]/g, ''); return p ? Number(p.includes(',') || /^\d{1,3}(\.\d{3})+$/.test(p) ? p.replace(/\./g, '').replace(',', '.') : p) : 0; };
 const data = d => { const [a, m, g] = d.split('-'); return `${+g === 1 ? '1°' : +g} ${MESI[m - 1]} ${a}`; };
 
-export function paginaSimula(barra, piede, ccnl, posiziona, piva, livello) {
+export function paginaSimula(barra, piede, ccnl, livello) {
   if (CONTRATTI[ccnl]?.paghe && st.ccnl !== ccnl) { st.ccnl = ccnl; st.livello = CONTRATTI[ccnl].paghe.solito; }
   if (livello && CONTRATTI[ccnl]?.paghe) st.livello = livello;
   if (ccnl && !CONTRATTI[ccnl]?.paghe) { st.ccnl = A_MANO; st.livello = 'mio'; }
@@ -56,8 +56,6 @@ export function paginaSimula(barra, piede, ccnl, posiziona, piva, livello) {
       r && vecchia(p, quando) && el('p', { role: 'alert' }, `Dal ${data(p.incerto)} i minimi di questo contratto potrebbero essere saliti: la mia tabella è di prima.`),
       ...(r ? [r.casi.length > 0 && cambia(r), crescita({ ...st, extra, orario, quando })] : []),
       ...(r && p.ordine.length > 1 ? [scala()] : []),
-      el('button', { className: 'vai', onclick: () => posiziona({ ral: o.ral / (r ? orario / 100 : 1), nota: r && orario < 100 ? 'Riportato a tempo pieno dal simulatore.' : 'Preso dal simulatore.' }) }, el('span', {}, 'E gli altri quanto prendono?', el('small', {}, 'Confrontati con chi ha la tua età.'))),
-      el('button', { className: 'vai', onclick: () => piva({ ral: o.ral, apprendista: st.apprendista, nota: 'Preso dal simulatore.' }) }, el('span', {}, 'E con la partita IVA?', el('small', {}, 'Quanto dovresti fatturare per stare uguale.'))),
       blocco('Il tuo anno, busta per busta', calendario(o), o.mensilita > 12 && el('p', { className: 'tenue' }, `${o.mensilita > 13 ? 'Le mensilità in più sono più leggere' : 'La tredicesima è più leggera'} di un mese normale: gli sconti sulle tasse li hai già usati negli altri dodici mesi.${o.mensilita > 13 && !(r && ['H011', 'I192', 'H442'].includes(st.ccnl)) ? ' Il mese della quattordicesima cambia da contratto a contratto.' : ''}`)),
       blocco('Il lordo', el('p', {}, lordo)),
       blocco('È una stima', el('p', {}, 'Mancano le tasse di Regione e Comune: al primo anno di lavoro di solito non ci sono, poi tolgono ancora qualcosa ogni mese. Non conto altri redditi, familiari a carico, straordinari o fondi.'),

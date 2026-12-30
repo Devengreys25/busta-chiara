@@ -25,9 +25,9 @@ export function chiudi(nodi, vecchio) {
 }
 
 // Dal netto di un mese normale al lordo annuo, cercando per tentativi: è lo stesso conto del simulatore, al contrario.
-export function ralDalNetto(netto, mensilita = 13, apprendista = false, opz = {}) {
+export function ralDalNetto(netto, mensilita = 13, apprendista = false) {
   let giu = 1000, su = 500000;
-  for (let i = 0; i < 40; i++) { const m = (giu + su) / 2; anno({ ral: m, mensilita, apprendista, ...opz }).mese < netto ? giu = m : su = m; }
+  for (let i = 0; i < 40; i++) { const m = (giu + su) / 2; anno({ ral: m, mensilita, apprendista }).mese < netto ? giu = m : su = m; }
   return Math.round(su);
 }
 // Una paga sola per tutti gli strumenti: scritta una volta, resta finché la pagina è aperta.

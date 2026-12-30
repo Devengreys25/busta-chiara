@@ -1,8 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { controlla } from '../src/controlli.js';
-import { spettaUnder30, valoreUnder30 } from '../src/novita.js';
-import { annoOfferta, bustaDaOfferta } from '../src/offerta.js';
 import { REGOLE, annoRegole, irpefAnno, irpefLordaMese, senzaTasse } from '../src/regole.js';
 import { conguaglio } from '../src/strumenti.js';
 
@@ -15,24 +13,10 @@ test('2027: il 33% arriva a 55.000 €, il resto è come nel 2026', () => {
 });
 test('gli anni: quello di oggi se c\'è, altrimenti il più vicino conosciuto', () => {
   assert.equal(annoRegole(new Date(2026, 11, 31)), 2026); assert.equal(annoRegole(new Date(2027, 0, 1)), 2027); assert.equal(annoRegole(new Date(2031, 0, 1)), 2027); assert.equal(annoRegole(new Date(2020, 0, 1)), 2026);
-  assert.equal(annoOfferta(new Date(2026, 10, 30)), 2026); assert.equal(annoOfferta(new Date(2026, 11, 31)), 2027);
 });
 test('under 30: il risparmio pubblicato da PMI.it, reddito per reddito', () => {
   for (const [r, atteso] of [[15000, 1035], [20000, 1380], [25000, 1725], [28000, 1932], [30000, 2270], [35000, 3115], [40000, 3960]]) vicino(irpefAnno(R, r) - irpefAnno(R, r - senzaTasse(R, r)), atteso);
   assert.equal(senzaTasse(R, 60000), 12000); assert.equal(senzaTasse(REGOLE[2026], 20000), 0);
-  const v = valoreUnder30({ ral: 25000 / (1 - 0.0919) }); vicino(v.anno, 1725, 2); assert.ok(v.mese > 120 && v.mese < 144);
-});
-test('under 30: a chi spetta', () => {
-  assert.equal(spettaUnder30({ quando: 'ora', eta: 'si', tipo: 'fisso' }).esito, 'si'); assert.equal(spettaUnder30({ quando: 'mai', eta: 'si', tipo: 'fisso' }).esito, 'futuro');
-  assert.equal(spettaUnder30({ quando: 'prima', eta: 'si', tipo: 'fisso' }).esito, 'no'); assert.equal(spettaUnder30({ quando: 'ora', eta: 'no', tipo: 'fisso' }).esito, 'no');
-  for (const tipo of ['apprendista', 'trasformato']) assert.equal(spettaUnder30({ quando: 'ora', eta: 'si', tipo }).esito, 'dubbio');
-});
-test('crea la pizza: lo sconto solo sul fisso e solo dal 2027, e la busta quadra', () => {
-  const d = { ccnl: 'H011', livello: '4', modo: 'ral', cifra: 26000, quando: '2027-01-10' };
-  const con = bustaDaOfferta({ ...d, giovane: true, regole: 2027 }), senza = bustaDaOfferta({ ...d, regole: 2027 });
-  assert.ok(con.sconto > 100 && Math.abs(con.s.campi.netto - senza.s.campi.netto - con.sconto) < 0.05); assert.equal(con.s.anno, 2027);
-  assert.equal(bustaDaOfferta({ ...d, giovane: true, regole: 2026 }).sconto, 0); assert.equal(bustaDaOfferta({ ...d, tipo: 'apprendista', giovane: true, regole: 2027 }).sconto, 0);
-  const netto = bustaDaOfferta({ ...d, modo: 'netto', cifra: 1700, giovane: true, regole: 2027 }); vicino(netto.s.campi.netto, 1700);
 });
 
 // Una busta di marzo 2027 da 2.000 € per 13 mensilità, scritta in tre modi.

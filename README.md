@@ -4,19 +4,11 @@
 
 Apri il PDF della busta paga e la pagina ti dice:
 
-- **dove vanno i soldi**: ogni 100 € che guadagni, quanti restano a te e quanti vanno a pensione, tasse e altro;
-- **se i conti tornano**: somme, netto, contributi, IRPEF e detrazioni. Se qualcosa non torna, trovi la domanda già scritta per l'ufficio paghe;
-- **cosa vuol dire ogni riga**: cos'è, perché c'è, chi l'ha deciso e a che punto del contratto collettivo sta scritto.
+- **se torna**: somme, netto, contributi, IRPEF, detrazioni, tredicesima e paga minima del tuo livello. Se qualcosa non torna, trovi la domanda già scritta per l'ufficio paghe;
+- **cosa vuol dire ogni riga**: cos'è, perché c'è, chi l'ha deciso e a che punto del contratto collettivo sta scritto;
+- **cosa ti aspetta**: RAL, scatti e aumenti già firmati, TFR, tasse che tornano a fine anno, quanto vale un'ora in più.
 
-- **perché il netto è cambiato**: scegli due mesi e vedi cosa pesa di più, al centesimo;
-- **cosa hai da parte**: ferie, ex festività e permessi;
-- **che busta aspettarti**: dal livello o dalla RAL a un anno di buste, con scatti di anzianità, cambio di livello e aumenti già firmati (per ora CCNL Commercio e Autostrade).
-- **il tuo cedolino rifatto semplice**: un foglio A4 chiaro, in PDF o immagine, senza nome né azienda;
-- **se conviene la partita IVA**: quanto fatturare per stare come da dipendente, contando TFR e pensione;
-- **la tua RAL**, stimata dalla busta, con il confronto con chi ha la tua età e un cursore per scatti e livelli;
-- **più contratti**: minimi di 13 CCNL, dai metalmeccanici ai bar; per gli altri scrivi tu il minimo e funziona tutto;
-- **mi pagano il giusto**, quanto torna a fine anno, quale offerta vale di più, cosa spetta se vai via, quanto vale un'ora in più, quanto TFR hai;
-- **a che punto sei**: rispetto a chi ha la tua età (dati Istat) e nella scala del tuo contratto.
+Con due buste ti dice perché il netto è cambiato. Con tre o più fa il quadro dell'anno e una lettera sola con tutte le domande.
 
 Pensata per chi è al primo lavoro: non dà niente per scontato.
 

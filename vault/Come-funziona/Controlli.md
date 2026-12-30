@@ -22,3 +22,6 @@ Dipendono dal reddito dell'anno, che sul cedolino non c'è. Lo stimiamo fra 12 e
 - **Aliquota sconosciuta ma coerente** con quella stampata: può essere pubblico impiego.
 - **Addizionali**: dipendono dal Comune e dal reddito dell'anno prima.
 - **Minimi del contratto**: non ancora fatto, vedi [le tappe](../Problemi/Tappe.md).
+
+## La paga minima
+Dalla 0.42 si controlla da sola, se la busta dice contratto e livello e abbiamo la tabella di quel mese. Se la paga fissa arriva al minimo, torna. Se è più bassa la risposta è «da qui non lo so»: può essere un part-time. Gli apprendisti non si controllano.

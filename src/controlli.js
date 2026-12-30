@@ -2,14 +2,27 @@
 // Mai «l'azienda ha sbagliato»: una differenza spesso ha una ragione che dal cedolino non si vede.
 import { FONTI, REGOLE, irpefLordaMese } from './regole.js';
 import { eIdr } from './origine.js';
+import { CONTRATTI } from './contratti.js';
+import { tabella, vecchia } from './simula.js';
+import { ralDaBusta } from './stipendio.js';
 import { sommaScritto } from './strumenti.js';
-import { PER_ID, RATEI } from './voci.js';
+import { MESI, PER_ID, RATEI } from './voci.js';
 
 export const euro = n => n.toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: 'always' }) + ' €';
 const somma = (a, f) => a.reduce((s, x) => s + f(x), 0);
 const c2 = n => Math.round(n * 100) / 100;
 const vicino = (a, b, t) => Math.abs(a - b) <= t + 1e-9;
 const gruppo = (s, g) => somma(s.voci.filter(v => PER_ID[v.id]?.gruppo === g), v => v.tratt);
+
+// La paga minima: si confronta la paga fissa con la tabella del contratto. Se è più bassa non è un allarme: può essere part-time
+function pagaMinima(s, di) {
+  const scritto = sommaScritto(s.scritto), p = CONTRATTI[s.ccnl]?.paghe, quando = s.mese && s.anno ? `${s.anno}-${String(s.mese).padStart(2, '0')}-01` : '', t = p && quando && s.livello ? tabella(s.ccnl, quando) : null, minimo = t?.livelli[s.livello], stima = ralDaBusta(s), fissa = stima && stima.modo !== 'lordo' ? stima.mese : 0;
+  if (minimo && fissa && s.qualifica !== 'apprendista') {
+    const [a, m, g] = t.dal.split('-'), dal = `${+g === 1 ? '1°' : +g} ${MESI[m - 1]} ${a}`, chi = p.etichetta(s.livello).replace(/^L/, 'l');
+    if (fissa >= minimo - 1) di('minimi', 'La paga minima del tuo livello', 'ok', `Per il ${chi} il contratto prevede almeno ${euro(minimo)} al mese, dal ${dal}. La tua paga fissa è circa ${euro(c2(fissa))}: ci sei.${vecchia(p, quando) ? ' Il minimo però potrebbe essere salito: la mia tabella è di prima.' : ''}`);
+    else di('minimi', 'La paga minima del tuo livello', 'boh', `Per il ${chi} il minimo a tempo pieno è ${euro(minimo)}, la tua paga fissa è circa ${euro(c2(fissa))}. Se sei part-time è normale. Se no, apri «Mi pagano il giusto?» in Contratto.`);
+  } else di('minimi', 'La paga minima del tuo livello', 'boh', scritto ? `Sulla busta c'è scritto ${euro(scritto)} al mese, fra paga base e contingenza. Per sapere se è quella giusta apri «Mi pagano il giusto?» in Contratto.` : 'Dipende dal contratto e dal livello. Si controlla in Contratto, con «Mi pagano il giusto?».');
+}
 
 export function controlla(s) {
   const { campi: c, voci } = s, out = [];
@@ -44,6 +57,8 @@ export function controlla(s) {
     if (vicino(n, x.saldo, 0.02)) di('rateo-' + x.id, `Il saldo di ${nome}`, 'ok', `${f(x.residuo)} dell'anno scorso, più ${f(x.maturato)} maturate, meno ${f(x.goduto)} usate, fa ${f(n)}: come scritto.`);
     else di('rateo-' + x.id, `Il saldo di ${nome}`, 'chiedi', `A me viene ${f(n)}, il cedolino scrive ${f(x.saldo)}.`, { domanda: `Per ${nome} leggo ${f(x.residuo)} residue, ${f(x.maturato)} maturate e ${f(x.goduto)} godute: il saldo dovrebbe essere ${f(n)}, ma trovo ${f(x.saldo)}. Da cosa dipende?` });
   }
+
+  pagaMinima(s, di);
 
   // Tredicesima e quattordicesima a ore: se l'ora vale meno di quella normale, qualche pezzo fisso è rimasto fuori. Se possibile si dice quale.
   const normale = voci.find(v => v.id === 'paga' && v.ore > 0 && v.base > 0)?.base, extra = voci.find(v => ['tredicesima', 'quattordicesima'].includes(v.id) && v.ore > 0 && v.base > 0);
@@ -151,8 +166,6 @@ export function controlla(s) {
     }
   }
   if (gruppo(s, 'addizionali')) di('addizionali', 'Le tasse di Regione e Comune', 'boh', 'Si calcolano sul reddito dell\'anno scorso e cambiano da un Comune all\'altro: da questo foglio non si possono verificare.');
-  const scritto = sommaScritto(s.scritto);
-  di('minimi', 'La paga minima del tuo contratto', 'boh', scritto ? `Sulla busta c'è scritto ${euro(scritto)} al mese, fra paga base e contingenza. Per sapere se è quella giusta usa la domanda «Mi pagano il giusto?».` : 'Dipende dal contratto e dal livello. Si controlla a parte, con la domanda «Mi pagano il giusto?».');
   return out;
 }
 

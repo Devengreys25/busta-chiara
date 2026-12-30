@@ -2,6 +2,7 @@
 
 - [Una lista dei permessi, non una lista di cose da nascondere](Lista-dei-permessi.md)
 - [Tutto nel browser, niente AI online](Tutto-nel-browser.md)
+- [Tre cose sole: controllare, spiegare, stimare](Tre-cose-sole.md)
 - [L'aspetto: la paga è una pizza](L-aspetto.md)
 - [Il tono: un amico che ci capisce](Il-tono.md)
 - [Una domanda, mai un'accusa](Una-domanda-non-un-accusa.md)

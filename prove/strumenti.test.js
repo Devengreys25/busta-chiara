@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { conguaglio, dueTfr, finePreavviso, giorniPreavviso, mesiMaturati, minimo, naspi, offerta, oraExtra, uscita, prossimo, sommaScritto } from '../src/strumenti.js';
+import { conguaglio, dueTfr, minimo, oraExtra, prossimo, sommaScritto } from '../src/strumenti.js';
 const vicino = (a, b, t = 0.02) => assert.ok(Math.abs(a - b) <= t, `${a} ≠ ${b}`);
 
 test('minimo: sopra, senza scatti, sotto, part-time, data senza tabella', () => {
@@ -17,32 +17,9 @@ test('conguaglio contato a mano', () => {
   // metà anno: sconti a metà, i 65 no (qui il reddito è sotto 25.000): 14.000 × 23% − 1.955 × 184/365 = 2.234,47
   const b = conguaglio({ imponibile: 14000, irpef: 2300, mesi: 6, giorni: 184 }); vicino(b.dovute, 2234.47); vicino(b.bonusSpetta, 14000 * 0.053 + 1200 * 184 / 365);
 });
-test('preavviso del Commercio: solo dal 1° o dal 16', () => {
-  assert.equal(giorniPreavviso('H011', '4', 5), 15); assert.equal(giorniPreavviso('H011', '4', 6), 20); assert.equal(giorniPreavviso('H011', '1', 11), 90); assert.equal(giorniPreavviso('I192', 'B1', 1), null);
-  assert.deepEqual(finePreavviso('2026-04-10', 15, true), { da: '2026-04-16', a: '2026-04-30' });
-  assert.deepEqual(finePreavviso('2026-07-31', 20, true), { da: '2026-08-01', a: '2026-08-20' });
-  assert.deepEqual(finePreavviso('2026-12-20', 15, true), { da: '2027-01-01', a: '2027-01-15' });
-  assert.deepEqual(finePreavviso('2026-02-20', 30, false), { da: '2026-02-21', a: '2026-03-22' });
-});
-test('mesi maturati alla data di uscita', () => {
-  assert.deepEqual(mesiMaturati('2026-04-30', 3), { m13: 4, m14: 10 }); assert.deepEqual(mesiMaturati('2026-07-10', 3), { m13: 6, m14: 0 });
-  assert.deepEqual(mesiMaturati('2026-06-30', 3), { m13: 6, m14: 12 }); assert.deepEqual(mesiMaturati('2026-12-31', 0.5), { m13: 6, m14: 6 });
-});
-test('uscita: le parti fanno il totale', () => {
-  // 25.200 / 14 = 1.800; 40 ore = 428,57; 6/12 e 3/12 = 900 e 450; netto × 0,9081 × 0,77
-  const u = uscita({ ral: 25200, mensilita: 14, divisore: 168, ferieOre: 40, mesi13: 6, mesi14: 3, anni: 2 });
-  vicino(u.ferie, 428.57); vicino(u.t13, 900); vicino(u.t14, 450); vicino(u.netto, 1243.64); vicino(u.tfr, 2680.63); vicino(u.totale, u.netto + u.tfr);
-  assert.equal(uscita({ ral: 25200, mensilita: 14, divisore: 168, tfrQui: false, anni: 3 }).totale, 0); vicino(uscita({ ral: 25200, mensilita: 14, divisore: 168, saltati: 15 }).preavviso, 1050);
-});
 test('minimo scritto sulla busta: somma e prossimo aumento', () => {
   vicino(sommaScritto({ base: 1500, contingenza: 520, edr: 10.33, ear: 40.28 }), 2070.61); assert.equal(sommaScritto(null), 0);
   assert.deepEqual(prossimo('H011', '4', '2026-08-01'), { dal: '2026-11-01', minimo: 1816.68 }); assert.equal(prossimo('H011', '4', '2099-01-01'), null); assert.equal(prossimo('J241', 'x', '2026-01-01'), null);
-});
-test('NASpI: soglia, massimo, tredici settimane', () => { vicino(naspi(14400, 52).importo, 900); vicino(naspi(24000, 52).importo, 1228.36); assert.equal(naspi(90000, 52).importo, 1584.7); assert.equal(naspi(24000, 12).mesi, 0); assert.equal(naspi(24000, 300).mesi, 24); });
-test('offerte: la strada conta', () => {
-  const a = offerta({ ral: 24000, ore: 40, ferie: 20 }), b = offerta({ ral: 24000, ore: 40, ferie: 20, minuti: 60, viaggio: 100 });
-  assert.equal(a.tempo, 1840); assert.equal(b.tempo, 2300); vicino(a.valore - b.valore, 1200); assert.ok(b.allOra < a.allOra);
-  assert.ok(offerta({ ral: 24000, ore: 40, ferie: 30 }).allOra > a.allOra); vicino(offerta({ ral: 24000, ore: 40, ferie: 20, buono: 8, sede: 3 }).buoni, 1104);
 });
 test('ora in più, di giorno e di notte', () => {
   // 24.000 / 14 / 168 = 10,204; 10 ore + 15% = 117,35; imponibile + 106,56; IRPEF 23% + sconto perso 9,15% = 72,30
