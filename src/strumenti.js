@@ -22,7 +22,9 @@ export const sommaScritto = x => x ? c2(x.base + x.contingenza + x.edr + x.ear) 
 export const prossimo = (ccnl, livello, quando) => { const t = CONTRATTI[ccnl]?.paghe?.tabelle.find(t => t.dal > quando && t.livelli[livello]); return t ? { dal: t.dal, minimo: t.livelli[livello] } : null; };
 
 // Il conguaglio: le tasse giuste sull'anno intero contro quelle già tolte. I mesi che mancano si stimano uguali alla media.
-export function conguaglio({ imponibile, irpef, bonus = 0, familiari = 0, mesi, mancano = 0, extra = 0, giorni = 365 }) {
+export function conguaglio({ imponibile, irpef, bonus = 0, familiari = 0, mesi, mancano = 0, extra = 0, giorni = 365, normale = null }) {
+  // `normale`: un mese senza mensilità in più né premi. Se lo sappiamo, i mesi che mancano si stimano così e non con la media
+  if (normale && mancano) { const r = conguaglio({ imponibile: imponibile + normale.imponibile * mancano, irpef: irpef + normale.irpef * mancano, bonus: bonus * (mesi + mancano) / mesi, familiari: familiari * (mesi + mancano) / mesi, mesi: mesi + mancano, giorni }); if (!extra) return r; const n = normale.imponibile * extra; return conguaglio({ imponibile: imponibile + normale.imponibile * mancano + n, irpef: irpef + normale.irpef * mancano + n * marginale(normale.imponibile * 12), bonus: bonus * (mesi + mancano) / mesi, familiari: familiari * (mesi + mancano) / mesi, mesi: 12, giorni }); }
   const media = imponibile / mesi, k = (mesi + mancano) / mesi, quota = giorni / 365;
   const tot = imponibile * k + media * extra;
   const tolte = irpef * k + media * extra * marginale(media * 12), avuto = bonus * k;

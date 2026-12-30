@@ -1,5 +1,6 @@
 import { ARCHIVIO_CNEL, A_MANO, CONTRATTI, conPaghe } from './contratti.js';
 import { euro } from './controlli.js';
+import { REGOLE } from './regole.js';
 import { blocco, el, perc, peso, riga } from './pezzi.js';
 import { dataLunga, fra, num, oggi, strumento, tondo } from './strumento.js';
 import { NASPI, conguaglio, dueTfr, finePreavviso, giorniPreavviso, mesiMaturati, minimo, naspi, offerta, oraExtra, prossimo, sommaScritto, uscita } from './strumenti.js';
@@ -89,7 +90,13 @@ export function paginaConguaglio({ barra, piede, s, leggiFile }) {
     if (!C.letti.length) return false;
     const somma = f => C.letti.reduce((t, x) => t + f(x), 0), voci = (x, ids, l) => x.voci.filter(v => ids.includes(v.id)).reduce((t, v) => t + v[l], 0), scrivi = n => n.toFixed(2).replace('.', ',');
     const avute = C.letti.filter(x => voci(x, ['tredicesima', 'quattordicesima'], 'comp') > 0).length, m = CONTRATTI[C.letti.at(-1).ccnl]?.paghe?.mensilita || 13;
-    Object.assign(C, { imponibile: scrivi(somma(x => x.campi.impFisc)), irpef: scrivi(somma(x => voci(x, ['irpef', 'irpefaltre'], 'tratt') || x.campi.irpefNetta || 0)), bonus: somma(x => voci(x, ['sommaesente', 'trattint'], 'comp')), familiari: somma(x => x.campi.detrFam || 0), mesi: String(C.letti.length), mancano: String(12 - C.letti.length), extra: String(Math.max(0, m - 12 - avute)) });
+    // Il progressivo scritto sull'ultima busta comprende anche i mesi non aperti e le mensilità tassate a parte: se è più alto, si usa quello
+    const u = C.letti.at(-1), tuttiMesi = C.letti.length === u.mese, fin = tuttiMesi && u.finora > somma(x => x.campi.impFisc) ? u.finora : somma(x => x.campi.impFisc);
+    const normali = C.letti.filter(x => !voci(x, ['tredicesima', 'quattordicesima', 'premio'], 'comp')).slice(-3), media = f => normali.reduce((t, x) => t + f(x), 0) / normali.length;
+    C.normale = normali.length ? { imponibile: media(x => x.campi.impFisc), irpef: media(x => voci(x, ['irpef'], 'tratt') || x.campi.irpefNetta || 0) } : null;
+    // il contributo dell'1%: si paga sui mesi sopra la soglia, ma conta il totale dell'anno
+    const unoPer = somma(x => voci(x, ['ivs1', 'ivs1meno'], 'tratt')), prev = somma(x => x.campi.impPrev || 0) / C.letti.length * 12; C.uno = unoPer > 0.5 && prev < REGOLE[2026].sogliaAggiuntivoMese * 12 * 0.95 ? unoPer : 0;
+    Object.assign(C, { imponibile: scrivi(fin), irpef: scrivi(somma(x => voci(x, ['irpef', 'irpefaltre'], 'tratt') || x.campi.irpefNetta || 0)), bonus: somma(x => voci(x, ['sommaesente', 'trattint'], 'comp')), familiari: somma(x => x.campi.detrFam || 0), mesi: String(C.letti.length), mancano: String(12 - C.letti.length), extra: String(Math.max(0, m - 12 - avute)) });
     return true;
   };
   C.letti = []; if (s?.campi?.impFisc) metti([s]);
@@ -102,11 +109,12 @@ export function paginaConguaglio({ barra, piede, s, leggiFile }) {
     el('div', { className: 'coppia' }, c.testo('Mesi compresi', 'mesi'), c.testo('Mesi che mancano', 'mancano')),
     c.scelta('Tredicesima e simili che mancano', 'extra', [[0, 'Nessuna'], [1, 'Una'], [2, 'Due']], 'Quelle dell\'anno che non sono nei mesi compresi.'),
     c.testo('Giorni di contratto nell\'anno', 'giorni', '365 se hai lavorato tutto l\'anno. Contano anche sabati, domeniche e ferie.'))], () => {
-    const d = { imponibile: num(C.imponibile), irpef: num(C.irpef), mesi: num(C.mesi), mancano: num(C.mancano), extra: num(C.extra), giorni: num(C.giorni), bonus: C.letti.length ? C.bonus : 0, familiari: C.letti.length ? C.familiari : 0 };
+    const d = { imponibile: num(C.imponibile), irpef: num(C.irpef), mesi: num(C.mesi), mancano: num(C.mancano), extra: num(C.extra), giorni: num(C.giorni), bonus: C.letti.length ? C.bonus : 0, familiari: C.letti.length ? C.familiari : 0, normale: C.letti.length ? C.normale : null };
     if (!(d.imponibile > 0 && d.irpef >= 0 && d.irpef < d.imponibile && fra(d.mesi, 1, 12) && fra(d.mancano, 0, 12 - d.mesi) && fra(d.giorni, 1, 365))) return manca('Quanto mi torna a fine anno?', C.imponibile ? 'Controlla i numeri: mesi compresi e mancanti insieme non superano 12, i giorni 365.' : 'Apri le buste che hai: il conto lo faccio io.');
     const r = conguaglio(d), pari = Math.abs(r.saldo) < 20, stima = d.mancano > 0 || d.extra > 0;
     return { prima: pari ? 'Dovresti essere' : r.saldo > 0 ? 'Potresti riavere circa' : 'Potrebbero toglierti ancora circa', grande: pari ? 'Quasi in pari' : tondo(Math.abs(r.saldo)), frase: `${pari ? 'Le tasse tolte sono quasi quelle dovute.' : r.saldo > 0 ? 'Ti stanno togliendo più tasse del dovuto: di solito tornano con la busta di dicembre.' : 'Ti stanno togliendo meno tasse del dovuto: il resto di solito arriva con la busta di dicembre.'}${stima && d.mancano > 3 ? ` È una stima larga: ${d.mancano} mesi su 12 li ho immaginati.` : ''}`, esito: [
-      blocco('Il conto', conto([['Reddito su cui si pagano le tasse', tondo(r.imponibile), stima ? 'compresi i mesi che mancano, uguali alla media' : ''], ['IRPEF tolta in un anno', tondo(r.tolte)], ['IRPEF giusta per un anno', tondo(r.dovute), 'tolti gli sconti per chi lavora'], (r.bonusAvuto > 0 || r.bonusSpetta > 0) && ['Bonus che ti spettano', tondo(r.bonusSpetta), `ricevuti, stimati sull'anno: ${tondo(r.bonusAvuto)}`], ['Differenza', (r.saldo >= 0 ? '+' : '') + tondo(r.saldo)]])),
+      blocco('Il conto', conto([['Reddito su cui si pagano le tasse', tondo(r.imponibile), stima ? (d.normale ? 'compresi i mesi che mancano, uguali agli ultimi mesi normali' : 'compresi i mesi che mancano, uguali alla media') : ''], ['IRPEF tolta in un anno', tondo(r.tolte)], ['IRPEF giusta per un anno', tondo(r.dovute), 'tolti gli sconti per chi lavora'], (r.bonusAvuto > 0 || r.bonusSpetta > 0) && ['Bonus che ti spettano', tondo(r.bonusSpetta), `ricevuti, stimati sull'anno: ${tondo(r.bonusAvuto)}`], ['Differenza', (r.saldo >= 0 ? '+' : '') + tondo(r.saldo)]])),
+      C.letti.length > 0 && C.uno > 0 && blocco(`E altri ${euro(C.uno)} dai contributi`, p(`Nei mesi più ricchi ti hanno tolto un 1% in più per la pensione. Ma la soglia conta sull'anno intero, e a occhio non la superi: di solito questi ${euro(C.uno)} tornano a dicembre.`)),
       blocco('Perché succede', p('Ogni mese l\'azienda calcola le tasse come se tutti i mesi fossero uguali. Tredicesima, straordinari, un aumento o un lavoro iniziato a metà anno cambiano il totale. Il ricalcolo si chiama conguaglio.')),
       blocco('Attento a questi casi', el('div', { className: 'righe' },
         riga('Hai avuto due lavori quest\'anno', null, p('Se il secondo datore non sa del primo, a dicembre fa il conto solo sul suo. Il resto si sistema con il 730, e spesso c\'è da pagare. Puoi consegnare la CU del primo lavoro e chiedere un conto unico.')),

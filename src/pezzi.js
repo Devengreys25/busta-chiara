@@ -63,7 +63,7 @@ export const peso = (quota, da = 0, classe = '') => el('span', { className: 'pes
 // Colonne da zero, una per mese, con il valore sopra.
 export function colonne(dati, titolo) {
   const max = Math.max(...dati.map(d => d.valore));
-  return el('figure', { className: 'colonne', role: 'img', ariaLabel: `${titolo}: ${dati.map(d => `${d.nome} ${d.testo}`).join(', ')}` }, dati.map((d, i) => el('div', { className: i === dati.length - 1 ? 'ultima' : '' }, el('b', {}, d.testo), el('i', { style: `height:${d.valore / max * 9}rem` }), el('span', {}, d.nome))));
+  return el('figure', { className: dati.length > 6 ? 'colonne tante' : 'colonne', role: 'img', ariaLabel: `${titolo}: ${dati.map(d => `${d.nome} ${d.testo}`).join(', ')}` }, dati.map((d, i) => el('div', { className: i === dati.length - 1 ? 'ultima' : '' }, el('b', {}, d.testo), el('i', { style: dati.length > 6 ? `width:${d.valore / max * 100}%` : `height:${d.valore / max * 9}rem` }), el('span', {}, d.nome))));
 }
 
 // Linea a gradini nel tempo. Si legge con il dito, con il mouse o con le frecce della tastiera.

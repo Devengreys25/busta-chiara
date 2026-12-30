@@ -146,6 +146,9 @@ async function apri(dati, da) {
 async function apriTanti(file, gia = []) {
   attesa('In forno. Leggo le tue buste…');
   const letti = [...gia, ...(await leggiFile(file)).filter(x => Number.isFinite(nettoDi(x)))];
+  // Il codice del contratto può mancare in qualche mese: si prende dagli altri, ma solo se tutti dicono lo stesso e il livello stampato esiste in quel contratto
+  const codici = [...new Set(letti.map(x => x.ccnl).filter(k => CONTRATTI[k]?.paghe))];
+  if (codici.length === 1) for (const x of letti) if (!CONTRATTI[x.ccnl]?.paghe && x.livelloPer?.[codici[0]]) { x.agenzia ||= letti.some(y => y.agenzia); scegliContratto(x, codici[0]); }
   const mesi = letti.filter((x, i) => x.mese && letti.findIndex(y => y.mese === x.mese && y.anno === x.anno) === i).sort((p, q) => p.anno - q.anno || p.mese - q.mese);
   origine = 'tuo';
   if (mesi.length > 1 && !perchéNo(...mesi.slice(-2))) { mostraConfronto(mesi); return; }
@@ -330,7 +333,7 @@ function spiegazione(voce) {
 function rapporto() {
   const v = s.voci, c = s.campi, t = lato => v.reduce((n, x) => n + x[lato], 0);
   const torna = (lato, k) => c[k] === undefined ? 'totale non trovato' : Math.abs(t(lato) - c[k]) <= 0.05 ? 'torna' : 'non torna';
-  return ['Busta Chiara 0.37', `Contratto: ${s.ccnl || 'codice non trovato'}`, `Righe lette: ${v.length}, capite: ${v.filter(x => x.id).length}`, `Mese trovato: ${s.mese ? 'sì' : 'no'}`,
+  return ['Busta Chiara 0.38', `Contratto: ${s.ccnl || 'codice non trovato'}`, `Righe lette: ${v.length}, capite: ${v.filter(x => x.id).length}`, `Mese trovato: ${s.mese ? 'sì' : 'no'}`,
     `Somma guadagnato: ${torna('comp', 'totComp')}`, `Somma trattenute: ${torna('tratt', 'totTratt')}`,
     `Caselle non trovate: ${CAMPI.filter(k => c[k.id] === undefined).map(k => k.nome).join(', ') || 'nessuna'}`].join('\n');
 }

@@ -46,3 +46,27 @@ test('modulo delle Poste: ferie in una colonna, etichetta e numero', () => {
   [['Residuo Ferie A.P.', 5], ['Spett. Ferie A.C.', 26], ['Ferie fruite', 12], ['Residuo Ferie', 19], ['P.I.R. Spett.', 6], ['P.I.R. Fru.', 2], ['P.I.R. Res.', 4]].forEach(([t, n], i) => { S(t, 40, 600 - i * 12); D(n, 220, 600 - i * 12, S); });
   const s = leggi(pezzi); assert.deepEqual([s.mese, s.campi.netto, s.campi.totComp, s.mensile], [10, 1543.55, 1920, 1920]); assert.deepEqual(ferie(s), [5, 26, 12, 19]);
 });
+
+// Le buste difficili dell'anno: premio tassato a parte, anticipo di tredicesima, conguaglio di dicembre. IRPEF solo nei riquadri in fondo.
+function mese({ nome, voci, contributi, sotto = [], netta, debito, credito, comp, tratt }) {
+  const { pezzi, S } = nuovo(); let y = 700; S(nome, 400, 780);
+  S('DESCRIZIONE VOCE', 60, y); S('IMPORTO UNITARIO', 260, y); S('COMPETENZE', 420, y); S('TRATTENUTE', 510, y);
+  for (const [t, k, r] of [...voci, ...contributi]) { y -= 12; S(t, 60, y); if (k) D(k, 470, y, S); if (r) D(r, 560, y, S); }
+  S('Ratei', 60, y -= 14); for (const r of sotto) { y -= 12; S(r[0], 60, y); r.slice(1).forEach((n, i) => D(n, 300 + i * 90, y, S)); }
+  y -= 30; S('IMPOSTA NETTA', 480, y); D(netta, 545, y - 11, S); y -= 30; S('CONGUAGLIO CREDITO', 330, y, 0, 4); S('CONGUAGLIO DEBITO', 460, y, 0, 4); if (credito) D(credito, 402, y - 11, S); if (debito) D(debito, 528, y - 11, S);
+  y -= 30; S('TOT COMPETENZE', 330, y, 0, 4); S('TOT TRATTENUTE', 460, y, 0, 4); D(comp, 386, y - 11, S); D(tratt, 516, y - 11, S); S('NETTO', 400, y - 30); S('****' + it(Math.round((comp - tratt) * 100) / 100), 440, y - 42); return leggi(pezzi);
+}
+const torna = s => { const t = l => Math.round(s.voci.reduce((n, v) => n + v[l], 0) * 100) / 100; assert.deepEqual([t('comp'), t('tratt')], [s.campi.totComp, s.campi.totTratt]); assert.ok(s.voci.every(v => v.id), JSON.stringify(s.voci)); return Object.fromEntries(s.voci.map(v => [v.id, v.comp - v.tratt])); };
+test('premio tassato a parte: IRPEF e imposta ridotta entrano insieme', () => {
+  const s = mese({ nome: 'Maggio 2026', voci: [['PREMIO NO TFR DETASSATO', 2000], ['RETRIBUZIONE', 3000]], contributi: [['INPS-FPLD/IVS -c/DIP', 0, 459.5], ['INPS-IVS Addiz. -c/DIP', 0, 3.15]], sotto: [["Imp. sost.dell'irpef", 1816.2, 18.16]], netta: 500, comp: 5000, tratt: 980.81 });
+  assert.deepEqual(torna(s), { premio: 2000, paga: 3000, ivs: -459.5, ivs1: -3.15, irpef: -500, sostitutiva: -18.16 }); assert.equal(s.aParte, 1816.2); assert.ok(!controlla(s).some(c => c.id === 'ivs1'));
+});
+test('dicembre: conguaglio a debito, a credito, e 1% restituito', () => {
+  const base = { nome: 'Dicembre 2026', voci: [['RETRIBUZIONE', 3000]], netta: 600, comp: 3000 }, ivs = ['INPS-FPLD/IVS -c/DIP', 0, 275.7], reso = ['INPS-IVS Addiz. -c/DIP', 20, 0];
+  assert.deepEqual(torna(mese({ ...base, contributi: [ivs, reso], debito: 150, tratt: 1005.7 })), { paga: 3000, ivs: -275.7, ivs1meno: 20, irpef: -600, conguagliodebito: -150 });
+  const c = mese({ ...base, contributi: [ivs, reso], credito: 180, tratt: 675.7 }); assert.deepEqual(torna(c), { paga: 3000, ivs: -275.7, ivs1meno: 20, irpef: -600, irpefmeno: 180 }); assert.ok(!controlla(c).some(x => x.stato === 'chiedi'));
+  assert.ok(mese({ ...base, contributi: [ivs], credito: 180, tratt: 999 }).voci.every(v => v.id !== 'irpef'), 'se il totale non torna, niente');
+});
+test('anticipo di tredicesima: è una tredicesima', () => {
+  assert.deepEqual(torna(mese({ nome: 'Novembre 2026', voci: [['RETRIBUZIONE', 3000], ['ANT.TREDICESIMA H', 2500]], contributi: [['INPS-FPLD/IVS -c/DIP', 0, 505.45]], netta: 1100, comp: 5500, tratt: 1605.45 })), { paga: 3000, tredicesima: 2500, ivs: -505.45, irpef: -1100 });
+});

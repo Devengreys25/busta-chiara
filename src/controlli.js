@@ -105,6 +105,9 @@ export function controlla(s) {
     const redditi = Array.from({ length: 21 }, (_, i) => da + (a - da) * i / 20);
     const fra = f => { const x = redditi.map(f); return [Math.min(...x), Math.max(...x)]; };
     const stima = `fra ${euro(redditi[0]).replace(/,\d\d/, '')} e ${euro(redditi.at(-1)).replace(/,\d\d/, '')} l'anno`;
+    // Sconto più piccolo del previsto: di solito l'azienda conta un reddito più alto (mensilità in più, premi, straordinari). Da qui si ricava quale.
+    const tetto = redditi.at(-1), letto = c.detrLav > 0 && Array.from({ length: 400 }, (_, i) => tetto + i * 50).find(r => R.detrazioneLavoro(r) * giorni / 365 <= c.detrLav + 0.5), previsto = letto && letto > tetto && letto <= tetto * 1.15 ? Math.round(letto / 100) * 100 : null;
+    const prudente = (id, titolo, val, fonte) => di(id, titolo, 'boh', `${val ? `${euro(val)} è un po' meno di quello che mi aspetterei` : 'Non lo vedo'}. È come se l'azienda contasse circa ${euro(previsto).replace(/,\d\d/, '')} per tutto l'anno, più dei miei ${euro(tetto).replace(/,\d\d/, '')}. Se poi guadagni meno, la differenza torna a dicembre con il conguaglio.`, { fonte });
     const sconto = (id, titolo, campo, f, margine, seManca, fonte, nome) => {
       const [giu, su] = fra(r => f(r) * giorni / 365);
       const val = c[campo] || 0;
@@ -112,7 +115,8 @@ export function controlla(s) {
       if (val >= giu - 3 && val <= su + 3 + margine && (val || giu < 0.01)) {
         if (val) di(id, titolo, 'ok', `${euro(val)} è in linea con un reddito ${stima}.`, { fonte });
         else di(id, titolo, 'boh', `Sei vicino alla soglia: con un reddito ${stima} potrebbe spettarti oppure no.`, { fonte });
-      } else di(id, titolo, 'chiedi', `${val ? `Vedo ${euro(val)}` : 'Non lo vedo sul cedolino'}, mentre con un reddito ${stima} mi aspetterei ${vicino(giu, su, 1) ? 'circa ' + euro(su) : `fra ${euro(giu)} e ${euro(su)}`}. ${seManca}`,
+      } else if (previsto && val < giu && f(previsto) * giorni / 365 <= val + 3) prudente(id, titolo, val, fonte);
+      else di(id, titolo, 'chiedi', `${val ? `Vedo ${euro(val)}` : 'Non lo vedo sul cedolino'}, mentre con un reddito ${stima} mi aspetterei ${vicino(giu, su, 1) ? 'circa ' + euro(su) : `fra ${euro(giu)} e ${euro(su)}`}. ${seManca}`,
         { fonte, domanda: `Nel cedolino ${val ? `la voce «${nome}» è ${euro(val)}` : `non trovo la voce «${nome}»`}. Con il mio reddito dovrebbe spettarmi? Quale reddito annuo avete considerato?` });
     };
     // margine: i 65 € l'anno in più fra 25.000 e 35.000 €, che non tutti i programmi mettono nella stessa casella

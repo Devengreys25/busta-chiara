@@ -31,7 +31,7 @@ export function facsimile({ s, apri = {}, spiega, scegliVoce }) {
       el('span', {}, x?.nome || 'Voce non riconosciuta'), el('span', {}, v.comp ? n2(v.comp) : ''), el('span', {}, v.tratt ? n2(v.tratt) : '')); return b; };
   // I conti di una parte: chiusi, per chi vuole vederli.
   const passi = lista => lista.length > 0 && el('details', { className: 'conti' }, el('summary', {}, el('span', {}, 'Come si arriva a queste cifre')), lista.map(x => el('div', {}, el('b', {}, x.titolo), el('ol', {}, x.passi.map(([t, v]) => el('li', {}, el('span', {}, t), el('span', {}, v))), el('li', { className: 'fa' }, el('span', {}, 'fa'), el('b', {}, `${cifra(x.fa)}${x.torna ? ' ✓' : ''}`)), x.torna === false && el('li', {}, el('span', {}, 'sul foglio'), el('span', {}, cifra(x.foglio)))), x.nota && el('small', {}, x.nota))));
-  const ivs = s.voci.filter(v => ['ivs', 'ivs1'].includes(v.id)).reduce((t, v) => t + v.tratt, 0), netta = c.irpefNetta ?? s.voci.find(v => v.id === 'irpef')?.tratt, f = x => x.toLocaleString('it-IT', { maximumFractionDigits: 2 });
+  const ivs = s.voci.filter(v => ['ivs', 'ivs1', 'ivs1meno'].includes(v.id)).reduce((t, v) => t + v.tratt, 0), netta = c.irpefNetta ?? s.voci.find(v => v.id === 'irpef')?.tratt, f = x => x.toLocaleString('it-IT', { maximumFractionDigits: 2 });
   const comp = c.totComp ?? s.voci.reduce((t, v) => t + v.comp, 0), tratt = c.totTratt ?? s.voci.reduce((t, v) => t + v.tratt, 0), giro = giroContabile(s) > 0;
 
   // la paga di partenza: i pezzi fissi scritti in alto, prima di giorni, ore e trattenute

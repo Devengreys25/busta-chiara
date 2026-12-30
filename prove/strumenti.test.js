@@ -64,3 +64,7 @@ test('riposo: i quadratini sommano i giorni, e i saldi sotto zero non contano', 
   const { quadratini } = await import('../src/riposo.js'), q = quadratini([{ id: 'ferie', saldo: 35 }, { id: 'exfest', saldo: 74 }, { id: 'rol', saldo: -8 }, { id: 'bancaore', saldo: 4 }]), somma = id => q.flat().filter(p => !id || p.id === id).reduce((t, p) => t + p.a - p.da, 0);
   vicino(somma(), 113 / 8, 1e-6); vicino(somma('exfest'), 74 / 8, 1e-6); assert.equal(somma('rol'), 0); assert.equal(q.length, 15); assert.deepEqual(q[4].map(p => p.id), ['ferie', 'exfest']); assert.equal(quadratini([{ id: 'ferie', saldo: 0 }]).length, 0);
 });
+
+test('conguaglio: i mesi che mancano valgono come un mese normale, non come la media con i premi', () => {
+  const a = conguaglio({ imponibile: 35000, irpef: 7900, mesi: 11, mancano: 1, normale: { imponibile: 2800, irpef: 640 } }); assert.equal(a.imponibile, 37800); assert.equal(a.tolte, 8540); assert.ok(conguaglio({ imponibile: 35000, irpef: 7900, mesi: 11, mancano: 1 }).imponibile > 38000);
+});

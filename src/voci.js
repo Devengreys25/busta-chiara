@@ -38,6 +38,9 @@ export const VOCI = [
 
   v('ivs', 'tratt', 'contributi', 'Contributi per la pensione', 'La tua parte di contributi INPS. L\'azienda ne versa altri, più alti, che non escono dalla tua paga.', '(?:contribut[oi]|ctr|c to|rit(?:enuta)?) (?:ivs|inps|fap|previdenziali?)(?: dipendente| c dip)?|ivs|inps|inps (?:fpld )?ivs(?: c dip)?|inps fpld(?: c dip)?'),
   v('ivs1', 'tratt', 'contributi', 'Contributo aggiuntivo 1%', 'Un 1% in più per la pensione, solo sulla parte di paga mensile più alta.', '(?:contributo|ctr) (?:ivs )?(?:aggiuntivo|agg)(?: ivs)?(?: 1)?|ivs aggiuntivo(?: 1)?'),
+  // restituzioni: non hanno un nome loro sul foglio, le riconosce `completa` in lettura.js dal lato in cui stanno. Hanno il segno meno.
+  v('ivs1meno', 'tratt', 'contributi', 'Contributo dell\'1% restituito', 'Nei mesi più ricchi ti avevano tolto un 1% in più. A fine anno si guarda il totale: se non superi la soglia, te lo ridanno.', '(?!)'),
+  v('irpefmeno', 'tratt', 'irpef', 'Tasse restituite', 'Durante l\'anno avevi pagato più tasse del dovuto: qui ti tornano indietro. Si chiama conguaglio a credito.', '(?!)'),
   v('ammortizzatori', 'tratt', 'contributi', 'Fondo cassa integrazione', 'La tua quota per il fondo che paga chi resta senza lavoro per un periodo.', '(?:contribut[oi]|ctr) (?:cigs|fis|cig|fondo integrazione salariale|fsba)|(?:contributo )?fondo integr(?:azione)? salariale(?: fis)?|cigs|fis|fsba|fsbs(?: somministr(?:azione)?)?(?: t[id])?(?: c dip)?'),
   v('pubblici', 'tratt', 'contributi', 'Contributi del lavoro pubblico', 'Piccole quote obbligatorie di chi lavora nel pubblico, per il fondo credito e la buonuscita.', '(?:ritenuta |contributo |ctr )?(?:fondo credito|opera (?:di )?previdenza(?: tfs)?|enam|inadel)'),
   v('irpef', 'tratt', 'irpef', 'IRPEF', 'La tassa sul reddito. È già il risultato finale: tassa piena meno le detrazioni.', '(?:ritenut[ae]|trattenut[ae]|imposta)(?: fiscal[ei])?(?: netta)?(?: irpef)?|irpef(?: netta| mese| del mese)?|irpef netta(?: mese)?'),
@@ -78,7 +81,7 @@ export const CAMPI = [
 // Caselle che servono ai conti ma che non si mostrano da sole.
 export const MINORI = [
   ['fam1', 'detr(?:az(?:ioni)?)? (?:per )?coniuge(?: a carico)?'], ['fam2', 'detr(?:az(?:ioni)?)? (?:per )?figli(?: a carico)?'], ['fam3', 'detr(?:az(?:ioni)?)? (?:per )?altri fam(?:iliari)?(?: a carico)?'],
-  ['anf', 'importo assegno'], ['irpefSost', 'irpef imp sost'], ['finora', 'tot(?:ale)? imp(?:onib(?:ile)?)? irpef annuale|progr(?:essivo)? imp(?:on(?:ibile)?)? (?:fiscale|irpef)'], ['soloNetto', 'netto'],
+  ['anf', 'importo assegno'], ['irpefSost', 'irpef imp sost'], ['congDebito', 'conguaglio debito'], ['congCredito', 'conguaglio credito'], ['finora', 'tot(?:ale)? imp(?:onib(?:ile)?)? irpef annuale|progr(?:essivo)? imp(?:on(?:ibile)?)? (?:fiscale|irpef)'], ['soloNetto', 'netto'],
 ].map(([id, f]) => ({ id, re: new RegExp(`^(?:${f})$`) }));
 
 // Quello che si accumula: ore o giorni di ferie e permessi.
@@ -103,7 +106,7 @@ const FORME = {
   maggiorazione: 'magg maggior maggioraz maggiorazioni', indennita: 'ind inden indenn', addizionale: 'add addiz addizion addizionali addle', regionale: 'reg region regione', comunale: 'com comun comune', imponibile: 'impon imponib imponibili imple', imposta: 'imposte', detrazione: 'detr detraz detrazioni',
   lavoro: 'lav lavor', dipendente: 'dip dipend dipendenti cdip', festivita: 'fest festiv festivo festiva festive festivi', notturno: 'nott notturna notturne notturni', permessi: 'perm permesso', malattia: 'mal malat', tredicesima: 'tredic 13ma 13a', quattordicesima: 'quattordic 14ma 14a', mensilita: 'mens mensil',
   sindacale: 'sind sindac sindacali sindacato', previdenziale: 'prev previd previdenziali', fiscale: 'fisc fiscali', arrotondamento: 'arr arrot arroton arrotond arrotondam arrotondamenti', totale: 'tot total totali', rimborso: 'rimb rimbor rimborsi', conguaglio: 'cong conguagl conguagli', fondo: 'fdo', competenze: 'comp compet competenza', sanitaria: 'sanit sanitario sanitari', integrativa: 'integr integrat integrativo',
-  anticipo: 'antic anticipi', acconto: 'acc acconti', trasferta: 'trasf trasferte', assenza: 'assenze', spettanze: 'spett', ulteriore: 'ult ulter', sostitutiva: 'sost sostit sostitutivo', pensione: 'pens', previdenza: '', familiari: 'fam famil', aggiuntivo: 'agg aggiunt aggiuntiva aggiuntivi', inps: 'i.n.p.s', irpef: 'irpe', erariale: 'erar erariali', anzianita: 'anz anzian',
+  anticipo: 'ant antic anticipi', acconto: 'acc acconti', trasferta: 'trasf trasferte', assenza: 'assenze', spettanze: 'spett', ulteriore: 'ult ulter', sostitutiva: 'sost sostit sostitutivo', pensione: 'pens', previdenza: '', familiari: 'fam famil', aggiuntivo: 'agg aggiunt aggiuntiva aggiuntivi', inps: 'i.n.p.s', irpef: 'irpe', erariale: 'erar erariali', anzianita: 'anz anzian',
 };
 const RADICE = Object.fromEntries(Object.entries(FORME).flatMap(([k, x]) => x.split(' ').filter(Boolean).map(a => [a, k])));
 export const canone = t => norma(t).replace(/^imp (?=irpef|inps|soc|fisc|prev|contr|ivs|tass|inpdap)/, 'imponibile ').replace(/\bf do\b/g, 'fondo').replace(/\bimp le\b/g, 'imponibile').replace(/\badd l[ei]\b/g, 'addizionale').replace(/\bc (?:dip|dipendente|lavoratore|l)\b/g, 'dipendente').replace(/\bi r p e f\b/g, 'irpef').replace(/\bi n p s\b/g, 'inps').split(' ').map(p => RADICE[p] || p).join(' ');
@@ -120,7 +123,7 @@ const e = (...r) => c => r.every(x => x.test(c));
 const LARGHE = {
   tratt: [
     ['conguagliodebito', e(/conguaglio|\b730\b/, /irpef|fiscale|imposta|730|debito/)], ['addreg', e(/addizionale/, /regionale/)], ['addcom', e(/addizionale/, /comunale/)], ['sostitutiva', e(/imposta sostitutiva|ritenuta sostitutiva/)],
-    ['irpefaltre', e(/irpef|ritenuta fiscale|imposta|tassazione/, /tredicesima|quattordicesima|\b1[34]\b|arretrat|separata|precedenti/)], ['ivs1', e(/contributo|ivs|fap|ritenuta/, /aggiuntivo|\b1$/)], ['pubblici', e(/fondo credito|opera previdenza|tfs|enam|inadel/)],
+    ['irpefaltre', e(/irpef|ritenuta fiscale|imposta|tassazione/, /tredicesima|quattordicesima|\b1[34]\b|arretrat|separata|precedenti/)], ['ivs1', e(/contributo|ivs|fap|ritenuta/, /aggiuntivo|\b1$/)], ['ivs1', e(/\bivs\b|\binps\b|\bfap\b/, /\baddizionale\b/)], ['pubblici', e(/fondo credito|opera previdenza|tfs|enam|inadel/)],
     ['ammortizzatori', e(/\bcigs?\b|\bfis\b|\bfsba\b|integraz\w* salarial|integrazione salariale|residuale|cassa integrazione/)], ['fondopensione', e(/fondo pensione|previdenza (?:complementare|integrativa)|previdenziale (?:complementare|integrativa)|\bfon ?te\b|cometa|fonchim|previmoda|priamo|perseo|espero|byblos|arco|alifond|laborfonds|solidarieta veneto/)],
     ['sanitaria', e(/sanitaria|fondo ?est|metasalute|sanimoda|san arti|sanarti|\bfasi\b|\bfaschim\b|\bcadiprof\b|\bfasa\b/)], ['bilaterale', e(/bilateral|ebiter|ebinter|ebna|ebitemp/)], ['sindacato', e(/sindacale|\bcgil\b|\bcisl\b|\buil\b|\bugl\b|filcams|fisascat|uiltucs|\bfiom\b|\bfim\b|\builm\b|\busb\b|cobas/)],
     ['pignoramento', e(/pignorament|alimenti|mantenimento/)], ['quinto', e(/cessione|quinto|prestito|finanziament|delega/)], ['mensatratt', e(/mensa|past[oi]|ticket/)], ['arrtratt', e(/arrotondamento/)], ['sciopero', e(/sciopero/)], ['assenze', e(/assenza|aspettativa|permessi|ritardi|sospensione/)], ['acconto', e(/acconto|anticipo|recupero/, /acconto|anticipo|retribuzione|stipendio/)],

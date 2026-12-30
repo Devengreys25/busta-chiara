@@ -3,7 +3,7 @@
 import { AGENZIE, CONTRATTI } from './contratti.js';
 import { daNome } from './nomi-contratti.js';
 import { tabellaRatei } from './ratei.js';
-import { CAMPI, MESI, MINORI, RATEI, campoLargo, canone, norma, riconosci, riconosciLargo } from './voci.js';
+import { CAMPI, MESI, MINORI, PER_ID, RATEI, campoLargo, canone, norma, riconosci, riconosciLargo } from './voci.js';
 
 const IMPORTO = /^-?(?:\d{1,3}(?:\.\d{3})+|\d{1,6}),\d{2,5}-?$/;
 const pulisci = t => t.replace(/[€%\s]/g, '').replace(/^\*+/, '');
@@ -268,6 +268,9 @@ function ratei(righe, i) {
 }
 // «Imposta sostitutiva»: una parte di paga tassata a parte, con la sua cifra e la sua tassa
 function imposta(righe, i) {
+  // anche in una riga sola: «Imp. sost. dell'irpef 2.000,00 20,00»
+  const una = righe[i].celle.map(c => c.t), dove = una.findIndex(t => /^imp(?:osta)? sost(?:itutiva)?(?: dell?)?(?: irpef)?$/.test(norma(t))), due = una.slice(dove + 1).filter(eImporto).map(numero);
+  if (dove >= 0 && due.length === 2 && due[1] < due[0] * 0.27) return { base: due[0], tassa: due[1] };
   const r = righe[i], j = r.celle.findIndex((c, k) => norma(c.t) === 'imponibile' && norma(r.celle[k + 1]?.t || '') === 'imposta');
   if (j < 0 || !righe.slice(Math.max(0, i - 3), i + 1).some(x => x.pag === r.pag && x.y - r.y < 12 && x.celle.some(c => norma(c.t) === 'imposta sostitutiva'))) return null;
   for (let k = i + 1; k < righe.length && righe[k].pag === r.pag && r.y - righe[k].y < 14; k++) {
@@ -310,6 +313,8 @@ function unaRiga(celle, colonne) {
   const intera = senzaCodice(desc.join(' '));
   // secondo tentativo, con le parole chiave: serve per le abbreviazioni che non abbiamo mai visto
   riga.id ??= riconosciLargo(intera, lato);
+  // un contributo aggiuntivo fra le competenze è una restituzione: la segna qui, `completa` controlla che i totali tornino
+  if (lato === 'comp' && riconosciLargo(intera, 'tratt') === 'ivs1') riga.id = 'ivs1';
   if (/^totale\b/.test(canone(intera))) riga.sub = true;
   return riga;
 }
@@ -330,6 +335,17 @@ function completa(esito, campi, candidati, righe) {
   // contributi e IRPEF scritti solo nei riquadri in fondo: insieme fanno il totale
   if (c.irpefNetta && campi.ctrTot && c.totTratt !== undefined && !esito.voci.some(v => ['irpef', 'ivs'].includes(v.id)) && Math.abs(tot('tratt') + c.irpefNetta + campi.ctrTot - c.totTratt) <= 0.05)
     esito.voci.push({ id: 'ivs', comp: 0, tratt: campi.ctrTot, ...(c.impPrev ? { base: c.impPrev } : {}) }, { id: 'irpef', comp: 0, tratt: c.irpefNetta });
+  // Tasse scritte solo nei riquadri: imposta netta, imposta ridotta e conguaglio di fine anno. Entrano insieme, e solo se così il totale torna.
+  if (c.irpefNetta > 0 && c.totTratt !== undefined && !esito.voci.some(v => PER_ID[v.id]?.gruppo === 'irpef')) {
+    const reso = esito.voci.find(v => v.id === 'ivs1' && v.comp > 0 && !v.tratt), parti = [campi.aParte && ['sostitutiva', campi.aParte.tassa], campi.congDebito > 0 && ['conguagliodebito', campi.congDebito], campi.congCredito > 0 && ['irpefmeno', -campi.congCredito], reso && ['ivs1meno', -reso.comp]].filter(Boolean);
+    for (let k = 0; k < 2 ** parti.length; k++) {
+      const scelte = parti.filter((_, i) => k & (2 ** i)); if (!scelte.length || Math.abs(tot('tratt') + c.irpefNetta + scelte.reduce((t, x) => t + x[1], 0) - c.totTratt) > 0.05) continue;
+      esito.voci.push({ id: 'irpef', comp: 0, tratt: c.irpefNetta });
+      for (const [id, n] of scelte) if (id === 'ivs1meno') Object.assign(reso, { id, comp: 0, tratt: n }); else esito.voci.push({ id, comp: 0, tratt: n });
+      if (scelte.some(x => x[0] === 'sostitutiva')) esito.aParte = campi.aParte.base;
+      break;
+    }
+  }
   aggiungi('ivs', 'tratt', campi.ctrTot, c.totTratt);
   aggiungi('irpef', 'tratt', c.irpefNetta, c.totTratt);
   };

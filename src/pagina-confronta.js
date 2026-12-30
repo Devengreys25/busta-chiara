@@ -29,7 +29,7 @@ function cascata(cause, totale) {
 }
 
 export function paginaConfronta(barra, piede, r, mesi, dettaglio) {
-  const nome = s => `${MESI[s.mese - 1]}${r.a.anno === r.b.anno ? '' : ` ${s.anno}`}`, A = nome(r.a), B = nome(r.b), su = t => t[0].toUpperCase() + t.slice(1);
+  const nome = s => `${MESI[s.mese - 1]}${r.a.anno === r.b.anno && s.anno === r.b.anno ? '' : ` ${s.anno}`}`, A = nome(r.a), B = nome(r.b), su = t => t[0].toUpperCase() + t.slice(1);
   const barre = cascata(r.cause, r.totale), uguale = Math.abs(r.totale) < 0.005;
   const causa = (c, i) => { const [t, ...righe] = testo(c), d = riga(t, el('b', { className: c.effetto > 0 ? 'piu' : '' }, segno(c.effetto)), righe.map(x => el('p', {}, x))); d.className = 'causa'; d.firstChild.append(el('i', { className: c.effetto > 0 ? 'sale' : 'scende', ariaHidden: 'true', style: barre.righe[i] })); return d; };
   return [campoBlu(barra(), el('div', { className: 'intro' },

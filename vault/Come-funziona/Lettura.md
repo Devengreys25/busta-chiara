@@ -37,3 +37,12 @@ Dalla 0.35 nove dati vengono prima degli altri, perché da lì partono tutti i c
 Un contratto trovato dal nome va sempre confermato: molti nomi si somigliano. Un contatore delle ferie i cui numeri non tornano fra loro non si mostra: si chiede.
 
 `prove/essenziali.test.js` li misura su 500 buste inventate. Le ha scritte chi ha scritto la lettura: dicono che le forme previste funzionano, non quante ne esistono.
+
+## Un anno intero, da una busta vera
+Provata il 30 dicembre 2026 su dodici mesi di uno stesso cedolino (non conservato). Cosa ha insegnato:
+
+- **IRPEF, imposta ridotta e conguaglio** possono stare solo nei riquadri in fondo. `completa` li aggiunge insieme, e solo se il totale delle trattenute torna.
+- **L'1% in più per la pensione** può comparire fra le competenze a dicembre: è una restituzione, e abbassa le trattenute (`ivs1meno`).
+- **Il codice del contratto può mancare** in alcuni mesi. Aprendone più insieme si prende dagli altri, se dicono tutti lo stesso e il livello esiste in quel contratto.
+- **Detrazioni più basse del previsto**: di solito l'azienda conta un reddito più alto. Se la differenza sta entro il 15% non si propone più una domanda, si spiega.
+- **Conguaglio**: i mesi che mancano si stimano con gli ultimi mesi normali, senza premi né mensilità in più.
