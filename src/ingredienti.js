@@ -27,7 +27,7 @@ export function ingredienti(s) {
     pasti: somma(['mensa']) > 0 && `Questo mese valgono ${euro(somma(['mensa']))}.`, piu: sopra > 1 && `Prendi ${euro(sopra)} al mese oltre al minimo.`,
     pensione: somma(['fondopensione', 'tfrfondo']) > 0 && `Questo mese ci sono andati ${euro(somma(['fondopensione', 'tfrfondo']))}.`, sanita: somma(['sanitaria']) > 0 && `La tua quota è ${euro(somma(['sanitaria']))} al mese. Usala: rimborsa visite e cure.`,
     casa: somma(['smart']) > 0 && 'Sulla busta ci sono ore lavorate da casa.', premio: somma(['premio']) > 0 && `Questo mese è di ${euro(somma(['premio']))}.`,
-    quattordici: (somma(['quattordicesima']) > 0 || mens === 14) && 'Il tuo contratto paga 14 mensilità.', riposo: giorni > 0 && (s.ore ? `Hai ${(giorni / 8).toLocaleString('it-IT', { maximumFractionDigits: 1 })} giorni di riposo da usare.` : 'Hai ferie o permessi da usare.'),
+    quattordici: (somma(['quattordicesima']) > 0 || mens === 14) && 'Il tuo contratto paga 14 mensilità.', riposo: giorni > 0 && (s.ore ? `Hai ${(giorni / 8).toLocaleString('it-IT', { maximumFractionDigits: 1 })} ${Math.round(giorni / 0.8) === 10 ? 'giorno' : 'giorni'} di riposo da usare.` : 'Hai ferie o permessi da usare.'),
   };
   return INGREDIENTI.map(x => { const k = schede.find(c => c.id === PER_CONTRATTO[x.id]); return { ...x, stato: vede[x.id] ? 'si' : k ? 'contratto' : 'no', dice: vede[x.id] || (k ? k.testo[0] : x.come) }; });
 }

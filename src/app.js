@@ -263,7 +263,7 @@ function vistaRighe() {
 
 const fonte = x => x.fonte && el('p', { className: 'tenue' }, 'Regola: ', x.fonte.url ? el('a', { href: x.fonte.url, target: '_blank', rel: 'noopener noreferrer' }, x.fonte.nome) : x.fonte.nome);
 // Gli argomenti dei controlli: un timbro per argomento, i singoli controlli stanno dentro.
-const TEMI = [[/^(?:somma[CT]|netto)/, 'Le somme', 'Ho risommato tutte le righe.'], [/^rateo/, 'Ferie e permessi', 'Il contatore è giusto.'], [/^ivs/, 'La pensione', 'La percentuale tolta è giusta.'], [/./, 'Le tasse', 'Scaglioni e sconti sono giusti.']];
+const TEMI = [[/^(?:somma[CT]|netto)/, 'Le somme', 'Ho risommato tutte le righe.'], [/^rateo/, 'Ferie e permessi', 'Il contatore è giusto.'], [/^mensilita/, 'Mensilità in più', 'Valgono come un mese normale.'], [/^ivs/, 'La pensione', 'La percentuale tolta è giusta.'], [/./, 'Le tasse', 'Scaglioni e sconti sono giusti.']];
 function vistaControlli({ chiedi, ok, boh }) {
   const temi = TEMI.map(([re, nome, frase], i) => ({ nome, frase, lista: ok.filter(e => TEMI.findIndex(t => t[0].test(e.id)) === i), tutti: [...ok, ...chiedi].filter(e => TEMI.findIndex(t => t[0].test(e.id)) === i).length })).filter(t => t.lista.length);
   const timbro = t => el('details', { className: 'bollo' + (t.lista.length < t.tutti ? ' quasi' : '') }, el('summary', {}, el('i', { ariaHidden: 'true' }, '✓'), el('span', {}, el('b', {}, t.nome), el('small', {}, t.lista.length < t.tutti ? `${t.lista.length} su ${t.tutti} tornano. Il resto è da chiedere.` : t.frase))), t.lista.map(e => el('div', {}, el('b', {}, e.titolo), el('p', {}, e.testo), fonte(e))));
@@ -333,7 +333,7 @@ function spiegazione(voce) {
 function rapporto() {
   const v = s.voci, c = s.campi, t = lato => v.reduce((n, x) => n + x[lato], 0);
   const torna = (lato, k) => c[k] === undefined ? 'totale non trovato' : Math.abs(t(lato) - c[k]) <= 0.05 ? 'torna' : 'non torna';
-  return ['Busta Chiara 0.38', `Contratto: ${s.ccnl || 'codice non trovato'}`, `Righe lette: ${v.length}, capite: ${v.filter(x => x.id).length}`, `Mese trovato: ${s.mese ? 'sì' : 'no'}`,
+  return ['Busta Chiara 0.39', `Contratto: ${s.ccnl || 'codice non trovato'}`, `Righe lette: ${v.length}, capite: ${v.filter(x => x.id).length}`, `Mese trovato: ${s.mese ? 'sì' : 'no'}`,
     `Somma guadagnato: ${torna('comp', 'totComp')}`, `Somma trattenute: ${torna('tratt', 'totTratt')}`,
     `Caselle non trovate: ${CAMPI.filter(k => c[k.id] === undefined).map(k => k.nome).join(', ') || 'nessuna'}`].join('\n');
 }

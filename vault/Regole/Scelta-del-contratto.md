@@ -21,6 +21,11 @@ Il «TOTALE» del riquadro in alto diventa la paga del mese solo se è la somma 
 
 - [ ] Paga oraria con un'agenzia: su un cedolino vero è la paga del mese diviso 173,33, mentre il contratto Autostrade usa 167. Per le ore ordinarie, a 40 ore, su un anno il totale è lo stesso. Da capire quale vale per gli straordinari.
 
+## Tredicesima e quattordicesima
+Se sulla busta sono pagate a ore, `src/controlli.js` confronta la tariffa con quella normale. Se è più bassa cerca quali pezzi fissi fanno la differenza e propone una domanda: può essere giusto.
+
+Autostrade, riletto il 30 dicembre 2026: l'I.D.R. è «per 14 mensilità» ma non entra nel calcolo degli altri istituti (art. 75). Tredicesima (art. 77) e premio annuo (art. 78) si calcolano su stipendio e contingenza; lo stipendio comprende superminimo, ad personam e scatti (art. 74). Gli importi aziendali non sono nominati. Quindi l'I.D.R. dovrebbe arrivare anche in quei due mesi, ma come riga sua: si chiede dov'è.
+
 ## Le nostre scelte
 - `SETTORE` descrive il contratto con parole semplici e poche: serve a riconoscersi. **Non diciamo se il contratto è quello giusto**, perché dipende dall'attività dell'azienda e da cosa ha firmato.
 - Il testo sulle agenzie diceva che i premi non sempre arrivano: corretto dopo la sentenza del maggio 2026.

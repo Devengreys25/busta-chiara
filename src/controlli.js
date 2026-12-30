@@ -1,6 +1,7 @@
 // I controlli. Ognuno dice: torna, da chiedere, oppure non lo so controllare (e perché).
 // Mai «l'azienda ha sbagliato»: una differenza spesso ha una ragione che dal cedolino non si vede.
 import { FONTI, REGOLE, irpefLordaMese } from './regole.js';
+import { eIdr } from './origine.js';
 import { sommaScritto } from './strumenti.js';
 import { PER_ID, RATEI } from './voci.js';
 
@@ -42,6 +43,20 @@ export function controlla(s) {
     const nome = RATEI.find(r => r.id === x.id).nome, n = Math.round((x.residuo + x.maturato - x.goduto) * 1000) / 1000, f = v => v.toLocaleString('it-IT', { maximumFractionDigits: 3 });
     if (vicino(n, x.saldo, 0.02)) di('rateo-' + x.id, `Il saldo di ${nome}`, 'ok', `${f(x.residuo)} dell'anno scorso, più ${f(x.maturato)} maturate, meno ${f(x.goduto)} usate, fa ${f(n)}: come scritto.`);
     else di('rateo-' + x.id, `Il saldo di ${nome}`, 'chiedi', `A me viene ${f(n)}, il cedolino scrive ${f(x.saldo)}.`, { domanda: `Per ${nome} leggo ${f(x.residuo)} residue, ${f(x.maturato)} maturate e ${f(x.goduto)} godute: il saldo dovrebbe essere ${f(n)}, ma trovo ${f(x.saldo)}. Da cosa dipende?` });
+  }
+
+  // Tredicesima e quattordicesima a ore: se l'ora vale meno di quella normale, qualche pezzo fisso è rimasto fuori. Se possibile si dice quale.
+  const normale = voci.find(v => v.id === 'paga' && v.ore > 0 && v.base > 0)?.base, extra = voci.find(v => ['tredicesima', 'quattordicesima'].includes(v.id) && v.ore > 0 && v.base > 0);
+  if (normale && extra) {
+    const nome = extra.id, quota = extra.base / normale, w = s.scritto, fissa = s.mensile, fuori = fissa ? c2(fissa * (1 - quota)) : 0;
+    const resto = fissa && w ? c2(fissa - somma(Object.values(w), x => x)) : 0, pezzi = w ? [['Integrazioni', w.integrazioni], ['Superminimo', c2(w.superAss + w.superNo + w.super)], ['Scatti di anzianità', w.scatti], [eIdr(s, resto) ? 'IDR' : 'altre voci fisse', resto]].filter(x => x[1] > 0.05) : [];
+    const modi = []; for (let k = 1; k < 2 ** pezzi.length; k++) { const a = pezzi.filter((_, i) => k & (2 ** i)); if (Math.abs(somma(a, x => x[1]) - fuori) <= 0.3) modi.push(a); }
+    // due pezzi quasi uguali (per esempio IDR e uno scatto) non si distinguono: si nominano tutti e due
+    const certi = modi.length ? modi[0].filter(x => modi.every(m => m.includes(x))) : [], incerti = [...new Set(modi.flat())].filter(x => !certi.includes(x)), chiaro = modi.length === 1 || (modi.length > 1 && modi.every(m => m.length === certi.length + 1));
+    const chi = chiaro ? [...certi, ...incerti] : null, scrivi = x => `${x[0]} (${euro(x[1])})`, elenco = chi && [...certi.map(scrivi), incerti.length > 0 && incerti.map(scrivi).join(' oppure ')].filter(Boolean).join(' e ');
+    if (quota < 0.995 && quota > 0.4) di('mensilita', `La ${nome} e la tua paga`, 'chiedi', `Ogni ora di ${nome} vale ${euro(extra.base)}, un'ora normale ${euro(normale)}.${fuori ? ` Su un mese sono ${euro(fuori)} in meno${chi ? `: proprio ${elenco}` : ''}.` : ''} Può essere giusto: quali pezzi della paga ci entrano lo dicono il contratto e gli accordi.${chi?.some(x => x[0] === 'IDR') ? ` ${incerti.length ? 'Se è l\'IDR, nel' : 'Però nel'} contratto Autostrade l'IDR è previsto per 14 mensilità: qui non lo vedo.` : ''}`,
+      { domanda: `La ${nome} è calcolata su ${euro(extra.base)} l'ora, mentre la mia paga normale è ${euro(normale)}.${chi ? ` Mi sembra che restino fuori ${elenco}.` : ''} Mi dite quali voci entrano nella ${nome} e in base a quale accordo?${chi?.some(x => x[0] === 'IDR') ? ' L\'articolo 75 del CCNL prevede l\'IDR per 14 mensilità: dove lo trovo?' : ''}` });
+    else if (quota >= 0.995) di('mensilita', `La ${nome} e la tua paga`, 'ok', `Un'ora di ${nome} vale come un'ora normale: non manca nessun pezzo della paga.`);
   }
 
   const R = REGOLE[s.anno];

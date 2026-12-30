@@ -70,3 +70,11 @@ test('dicembre: conguaglio a debito, a credito, e 1% restituito', () => {
 test('anticipo di tredicesima: è una tredicesima', () => {
   assert.deepEqual(torna(mese({ nome: 'Novembre 2026', voci: [['RETRIBUZIONE', 3000], ['ANT.TREDICESIMA H', 2500]], contributi: [['INPS-FPLD/IVS -c/DIP', 0, 505.45]], netta: 1100, comp: 5500, tratt: 1605.45 })), { paga: 3000, tredicesima: 2500, ivs: -505.45, irpef: -1100 });
 });
+
+test('tredicesima a un\'ora più bassa: si dice quale pezzo resta fuori, e si chiede', () => {
+  const w = { base: 2000, contingenza: 500, edr: 10.33, ear: 40, superAss: 0, superNo: 0, super: 0, integrazioni: 150, scatti: 0 }, mensile = 2728.88, ora = mensile / 173.33;
+  const s = q => ({ ccnl: 'I192', livello: 'B1', mese: 11, anno: 2026, mensile, scritto: w, ratei: [], campi: {}, voci: [{ id: 'paga', ore: 100, base: ora, comp: 1, tratt: 0 }, { id: 'tredicesima', ore: 173, base: q / 173.33, comp: 1, tratt: 0 }] }), c = q => controlla(s(q)).find(x => x.id === 'mensilita');
+  const due = c(mensile - 178.55); assert.equal(due.stato, 'chiedi'); assert.match(due.testo, /proprio Integrazioni \(150,00.€\) e IDR \(28,55.€\)/); assert.match(due.domanda, /articolo 75/);
+  assert.match(c(mensile - 150).testo, /proprio Integrazioni \(150,00.€\)\./); assert.ok(!/IDR/.test(c(mensile - 150).testo)); assert.ok(!/proprio/.test(c(mensile - 77).testo)); assert.equal(c(mensile).stato, 'ok');
+  const simili = s(2757.47 - 178.55); Object.assign(simili, { mensile: 2757.47, scritto: { ...w, scatti: 28.59 } }); simili.voci[0].base = 2757.47 / 173.33; assert.match(controlla(simili).find(x => x.id === 'mensilita').testo, /Integrazioni \(150,00.€\) e Scatti di anzianità \(28,59.€\) oppure IDR \(28,55.€\).*Se è l'IDR/);
+});
