@@ -24,6 +24,7 @@ Si legge su GitHub oppure con [Obsidian](https://obsidian.md): *Apri cartella co
 
 ## Le regole fiscali
 - [2026](Regole/2026.md)
+- [2027](Regole/2027.md)
 - [I contratti collettivi](Regole/Contratti.md)
 - [Quanto prendono gli altri](Regole/Retribuzioni.md)
 - [I livelli](Regole/Livelli.md)

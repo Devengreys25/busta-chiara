@@ -1,10 +1,12 @@
-// Le regole, anno per anno. Ogni numero ha la sua fonte: vedi vault/Regole/2026.md.
+// Le regole, anno per anno. Ogni numero ha la sua fonte: vedi vault/Regole/2026.md e 2027.md.
 // Un anno che non c'è qui non si controlla: meglio dire «non lo so» che usare le regole sbagliate.
 export const FONTI = {
   irpef: { nome: 'Legge 199/2025 (Bilancio 2026)', url: 'https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:2025-12-30;199' },
   cuneo: { nome: 'Legge 207/2024, art. 1, commi 4-9', url: 'https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:2024-12-30;207' },
   tuir: { nome: 'TUIR, art. 13', url: 'https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.del.presidente.della.repubblica:1986-12-22;917~art13' },
   inps: { nome: 'INPS, circolare 6 del 30 gennaio 2026' },
+  irpef2027: { nome: 'Legge di bilancio 2027, commi 29-31', url: 'https://documenti.camera.it/leg19/dossier/pdf/ID0016i.pdf' },
+  under30: { nome: 'Legge di bilancio 2027, comma 174', url: 'https://documenti.camera.it/leg19/dossier/Pdf/ID0016d.pdf' },
 };
 
 export const REGOLE = {
@@ -15,6 +17,7 @@ export const REGOLE = {
       [0.0949, 'l\'aliquota delle aziende con cassa integrazione straordinaria'],
       [0.0584, 'l\'aliquota degli apprendisti'],
     ],
+    fonteIrpef: FONTI.irpef,
     sogliaAggiuntivoMese: 4685,
     detrazioneLavoro(r) {
       if (r <= 15000) return 1955;
@@ -34,6 +37,21 @@ export const REGOLE = {
     },
   },
 };
+
+// 2027: cambia solo il secondo scaglione, e per quest'anno soltanto. Detrazioni e bonus restano quelli del 2026.
+// La soglia dell'1% INPS del 2027 esce a fine gennaio: fino ad allora vale quella vecchia, e i controlli lasciano un margine.
+REGOLE[2027] = {
+  ...REGOLE[2026],
+  scaglioni: [[28000, 0.23], [55000, 0.33], [Infinity, 0.43]],
+  fonteIrpef: FONTI.irpef2027,
+  inpsProvvisorio: true,
+  // Primo contratto fisso della vita, firmato nel 2026 o 2027 prima dei 30 anni: il 30% della paga non paga IRPEF, fino a 40.000 €.
+  under30: { quota: 0.3, tetto: 40000 },
+};
+export const senzaTasse = (R, imponibile) => R.under30 ? Math.min(imponibile, R.under30.tetto) * R.under30.quota : 0;
+
+// L'anno di cui usare le regole: quello di oggi, se lo conosciamo, altrimenti l'ultimo che c'è.
+export const annoRegole = (oggi = new Date()) => { const a = oggi.getFullYear(), noti = Object.keys(REGOLE).map(Number); return REGOLE[a] ? a : a < noti[0] ? noti[0] : noti.at(-1); };
 
 export function irpefLordaMese(regole, imponibile) {
   let resto = imponibile, giu = 0, tot = 0;

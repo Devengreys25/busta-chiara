@@ -5,7 +5,7 @@ import { blocco, campoBlu, el, foglio, gradini, perc, peso, riga } from './pezzi
 import { altro, chiudi, ridisegna } from './facile.js';
 import { parla } from './pizzeria.js';
 import { MESI } from './voci.js';
-import { anno, daLivello, futuro, tabella, vecchia } from './simula.js';
+import { ANNO_REGOLE, anno, daLivello, futuro, tabella, vecchia } from './simula.js';
 
 const tondo = n => Math.round(n).toLocaleString('it-IT', { useGrouping: 'always' }) + ' €';
 const piu = n => (n >= 0 ? '+' : '−') + tondo(Math.abs(n));
@@ -61,7 +61,7 @@ export function paginaSimula(barra, piede, ccnl, posiziona, piva, livello) {
       blocco('Il tuo anno, busta per busta', calendario(o), o.mensilita > 12 && el('p', { className: 'tenue' }, `${o.mensilita > 13 ? 'Le mensilità in più sono più leggere' : 'La tredicesima è più leggera'} di un mese normale: gli sconti sulle tasse li hai già usati negli altri dodici mesi.${o.mensilita > 13 && !(r && ['H011', 'I192', 'H442'].includes(st.ccnl)) ? ' Il mese della quattordicesima cambia da contratto a contratto.' : ''}`)),
       blocco('Il lordo', el('p', {}, lordo)),
       blocco('È una stima', el('p', {}, 'Mancano le tasse di Regione e Comune: al primo anno di lavoro di solito non ci sono, poi tolgono ancora qualcosa ogni mese. Non conto altri redditi, familiari a carico, straordinari o fondi.'),
-        el('p', {}, `Vale per un anno intero di lavoro, con le regole fiscali 2026.${r ? st.ccnl === A_MANO ? ' I minimi li hai scritti tu.' : ` Minimi in vigore dal ${data(r.dal)}, ${p.avviso}.` : ''}`)),
+        el('p', {}, `Vale per un anno intero di lavoro, con le regole fiscali ${ANNO_REGOLE}.${r ? st.ccnl === A_MANO ? ' I minimi li hai scritti tu.' : ` Minimi in vigore dal ${data(r.dal)}, ${p.avviso}.` : ''}`)),
     ], esito));
   }
 
@@ -94,7 +94,7 @@ export function paginaSimula(barra, piede, ccnl, posiziona, piva, livello) {
   function cambia(r) {
     const testo = c => c.id === 'scatto' ? ['Prossimo scatto di anzianità', `${c.fra === 1 ? 'Entro un anno' : `Fra ${c.fra} anni o meno`}. È il numero ${c.numero} su ${p.scatti.massimo}: ne arriva uno ogni ${p.scatti.ogniAnni} anni. ${p.scatti.dove}`]
       : c.id === 'livello' ? [`Se passi a: ${p.etichetta(c.livello)}`, 'Non arriva da solo: dipende dalle mansioni che fai. Se hai un superminimo assorbibile, l\'aumento può mangiarselo.']
-      : [`Aumento del contratto dal ${data(c.dal)}`, 'È già firmato e vale per tutti. Il netto è calcolato con le tasse 2026: quelle nuove potrebbero cambiarlo.'];
+      : [`Aumento del contratto dal ${data(c.dal)}`, `È già firmato e vale per tutti. Il netto è calcolato con le tasse ${ANNO_REGOLE}: quelle nuove potrebbero cambiarlo.`];
     return blocco('Cosa la fa salire', el('p', { className: 'tenue' }, 'Netto in più al mese, rispetto a oggi.'),
       el('div', { className: 'righe' }, r.casi.map(c => riga(testo(c)[0], el('b', { className: 'piu' }, [piu(c.mese - r.oggi.mese), el('small', {}, `${c.mese >= r.oggi.mese ? '+' : '−'}${perc(Math.abs(c.mese / r.oggi.mese - 1) * 100)}`)]), el('p', {}, testo(c)[1]), c.ral > r.oggi.ral && el('p', {}, `Di ogni 100 € lordi in più, contando tutto l'anno, te ne restano circa ${Math.round((c.netto - r.oggi.netto) / (c.ral - r.oggi.ral) * 100)}.`), el('p', {}, `Lordo al mese ${euro(c.lordoMese)}, RAL ${tondo(c.ral)}, netto circa ${tondo(c.mese)}.`)))));
   }

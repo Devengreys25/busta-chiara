@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { daDipendente, daPartitaIva, detrazioneAutonomo, differenza, pareggio } from '../src/partita-iva.js';
+import { PIVA, daDipendente, daPartitaIva, detrazioneAutonomo, differenza, pareggio } from '../src/partita-iva.js';
 const vicino = (a, b, t = 0.02) => assert.ok(Math.abs(a - b) <= t, `${a} ≠ ${b}`);
 
 test('forfettario contato a mano', () => {
@@ -12,8 +12,8 @@ test('ordinario contato a mano', () => {
   // 50.000 − 2.000 = 48.000; INPS 12.513,60; imponibile 35.486,40; IRPEF 6.440 + 2.470,51 − 329,85 = 8.580,66
   const x = daPartitaIva({ fatturato: 50000, spese: 2000, ordinario: true }); vicino(x.inps, 12513.60); vicino(x.tasse, 8580.66); vicino(x.netto, 26905.74);
 });
-test('oltre 85.000 niente forfettario; oltre il massimale niente INPS in più', () => {
-  assert.equal(daPartitaIva({ fatturato: 85000 }).regime, 'forfettario'); assert.equal(daPartitaIva({ fatturato: 85001 }).regime, 'ordinario');
+test('oltre il limite niente forfettario; oltre il massimale niente INPS in più', () => {
+  assert.equal(daPartitaIva({ fatturato: PIVA.limite }).regime, 'forfettario'); assert.equal(daPartitaIva({ fatturato: PIVA.limite + 1 }).regime, 'ordinario');
   assert.equal(daPartitaIva({ fatturato: 200000 }).inps, daPartitaIva({ fatturato: 300000 }).inps);
 });
 test('detrazione da autonomo', () => { assert.equal(detrazioneAutonomo(5000), 1265); vicino(detrazioneAutonomo(28000), 500); vicino(detrazioneAutonomo(39000), 250); assert.equal(detrazioneAutonomo(60000), 0); });

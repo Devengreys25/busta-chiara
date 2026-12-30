@@ -1,23 +1,25 @@
 // Dal lordo alle buste di un anno. È una stima: usa le regole in regole.js e non conosce il Comune della persona.
-import { REGOLE, irpefAnno } from './regole.js';
+import { REGOLE, annoRegole, irpefAnno, senzaTasse } from './regole.js';
 import { CONTRATTI } from './contratti.js';
 
 const c2 = n => Math.round(n * 100) / 100;
-export const ANNO_REGOLE = 2026;
+export const ANNO_REGOLE = annoRegole();
 
 const marginale = (R, imponibile) => R.scaglioni.find(([su]) => imponibile <= su)[1];
 
 // Un anno intero di lavoro, senza altri redditi, familiari a carico o addizionali.
-export function anno({ ral, mensilita = 13, apprendista = false }) {
-  const R = REGOLE[ANNO_REGOLE], aliq = apprendista ? 0.0584 : 0.0919;
+// `giovane`: lo sconto under 30 del 2027. Il 30% esce dall'IRPEF, ma conta ancora per sconti e bonus.
+export function anno({ ral, mensilita = 13, apprendista = false, giovane = false, regole = ANNO_REGOLE }) {
+  const R = REGOLE[regole], aliq = apprendista ? 0.0584 : 0.0919;
   const contributi = ral * aliq + Math.max(0, ral - R.sogliaAggiuntivoMese * 12) * 0.01;
-  const imponibile = ral - contributi, lorda = irpefAnno(R, imponibile), detr = R.detrazioneLavoro(imponibile) + R.aumentoDetrazione(imponibile);
+  const imponibile = ral - contributi, tassato = imponibile - (giovane ? senzaTasse(R, imponibile) : 0), lorda = irpefAnno(R, tassato), detr = R.detrazioneLavoro(imponibile) + R.aumentoDetrazione(imponibile);
   const sconti = detr + R.ulterioreDetrazione(imponibile), irpef = Math.max(0, lorda - sconti);
   const bonus = imponibile * R.quotaSommaEsente(imponibile) + (imponibile <= 15000 && lorda > detr - 75 ? 1200 : 0);
   const netto = ral - contributi - irpef + bonus;
   // Tredicesima e quattordicesima: tassate all'aliquota più alta che si raggiunge e senza sconti, che stanno già nei dodici mesi.
-  const lordoMese = ral / mensilita, extra = Math.min(netto / mensilita, lordoMese * (1 - contributi / ral) * (1 - marginale(R, imponibile)));
-  const mese = (netto - extra * (mensilita - 12)) / 12;
+  const lordoMese = ral / mensilita, pulito = lordoMese * (1 - contributi / ral), prima = Math.min(netto / mensilita, pulito * (1 - marginale(R, tassato) * (tassato < imponibile && imponibile < R.under30.tetto ? 1 - R.under30.quota : 1)));
+  // Un mese non può superare la paga senza tasse più i bonus: quello che avanza finisce nelle mensilità in più, come fa il conguaglio.
+  const mese = Math.min((netto - prima * (mensilita - 12)) / 12, pulito + bonus / 12), extra = mensilita > 12 ? (netto - mese * 12) / (mensilita - 12) : 0;
   return { ral: c2(ral), lordoMese: c2(lordoMese), contributi: c2(contributi), irpef: c2(irpef), bonus: c2(bonus), netto: c2(netto), mese: c2(mese), extra: mensilita > 12 ? c2(extra) : 0, mensilita };
 }
 

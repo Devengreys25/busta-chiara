@@ -5,8 +5,8 @@ import { REGOLE, irpefAnno } from './regole.js';
 import { ANNO_REGOLE, anno, sappiamoScatto, scattiMaturati, tabella, vecchia } from './simula.js';
 
 const c2 = n => Math.round(n * 100) / 100, IVS = 0.0919;
-const R = () => REGOLE[ANNO_REGOLE];
-const marginale = imponibile => R().scaglioni.find(([su]) => imponibile <= su)[1];
+const R = (a = ANNO_REGOLE) => REGOLE[a] || REGOLE[ANNO_REGOLE];
+const marginale = (imponibile, a) => R(a).scaglioni.find(([su]) => imponibile <= su)[1];
 
 // Mi pagano il giusto? La paga fissa contro il minimo del livello, più gli scatti. Null se per quella data non c'è la tabella.
 export function minimo({ ccnl, livello, anni = 0, orario = 100, fissa, quando }) {
@@ -22,15 +22,15 @@ export const sommaScritto = x => x ? c2(x.base + x.contingenza + x.edr + x.ear) 
 export const prossimo = (ccnl, livello, quando) => { const t = CONTRATTI[ccnl]?.paghe?.tabelle.find(t => t.dal > quando && t.livelli[livello]); return t ? { dal: t.dal, minimo: t.livelli[livello] } : null; };
 
 // Il conguaglio: le tasse giuste sull'anno intero contro quelle già tolte. I mesi che mancano si stimano uguali alla media.
-export function conguaglio({ imponibile, irpef, bonus = 0, familiari = 0, mesi, mancano = 0, extra = 0, giorni = 365, normale = null }) {
+export function conguaglio({ imponibile, irpef, bonus = 0, familiari = 0, mesi, mancano = 0, extra = 0, giorni = 365, normale = null, regole }) {
   // `normale`: un mese senza mensilità in più né premi. Se lo sappiamo, i mesi che mancano si stimano così e non con la media
-  if (normale && mancano) { const r = conguaglio({ imponibile: imponibile + normale.imponibile * mancano, irpef: irpef + normale.irpef * mancano, bonus: bonus * (mesi + mancano) / mesi, familiari: familiari * (mesi + mancano) / mesi, mesi: mesi + mancano, giorni }); if (!extra) return r; const n = normale.imponibile * extra; return conguaglio({ imponibile: imponibile + normale.imponibile * mancano + n, irpef: irpef + normale.irpef * mancano + n * marginale(normale.imponibile * 12), bonus: bonus * (mesi + mancano) / mesi, familiari: familiari * (mesi + mancano) / mesi, mesi: 12, giorni }); }
+  if (normale && mancano) { const r = conguaglio({ imponibile: imponibile + normale.imponibile * mancano, irpef: irpef + normale.irpef * mancano, bonus: bonus * (mesi + mancano) / mesi, familiari: familiari * (mesi + mancano) / mesi, mesi: mesi + mancano, giorni, regole }); if (!extra) return r; const n = normale.imponibile * extra; return conguaglio({ imponibile: imponibile + normale.imponibile * mancano + n, irpef: irpef + normale.irpef * mancano + n * marginale(normale.imponibile * 12, regole), bonus: bonus * (mesi + mancano) / mesi, familiari: familiari * (mesi + mancano) / mesi, mesi: 12, giorni, regole }); }
   const media = imponibile / mesi, k = (mesi + mancano) / mesi, quota = giorni / 365;
   const tot = imponibile * k + media * extra;
-  const tolte = irpef * k + media * extra * marginale(media * 12), avuto = bonus * k;
-  const lorda = irpefAnno(R(), tot), detr = R().detrazioneLavoro(tot) * quota;
-  const dovute = Math.max(0, lorda - detr - R().aumentoDetrazione(tot) - R().ulterioreDetrazione(tot) * quota - familiari * k);
-  const spetta = tot * R().quotaSommaEsente(tot) + (tot <= 15000 && lorda > detr - 75 * quota ? 1200 * quota : 0);
+  const tolte = irpef * k + media * extra * marginale(media * 12, regole), avuto = bonus * k;
+  const lorda = irpefAnno(R(regole), tot), detr = R(regole).detrazioneLavoro(tot) * quota;
+  const dovute = Math.max(0, lorda - detr - R(regole).aumentoDetrazione(tot) - R(regole).ulterioreDetrazione(tot) * quota - familiari * k);
+  const spetta = tot * R(regole).quotaSommaEsente(tot) + (tot <= 15000 && lorda > detr - 75 * quota ? 1200 * quota : 0);
   return { imponibile: c2(tot), tolte: c2(tolte), dovute: c2(dovute), bonusAvuto: c2(avuto), bonusSpetta: c2(spetta), saldo: c2(tolte - dovute + spetta - avuto) };
 }
 
@@ -53,7 +53,8 @@ export function uscita({ ral, mensilita, divisore, ferieOre = 0, mesi13 = 0, mes
   const netto = lordo * (1 - IVS) * (1 - marginale(ral * (1 - IVS))), t = quotaTfr(ral);
   return { ferie: c2(ferie), t13: c2(t13), t14: c2(t14), preavviso: c2(preavviso), netto: c2(netto), tfr: tfrQui ? c2(t.netta * anni) : 0, totale: c2(netto + (tfrQui ? t.netta * anni : 0)) };
 }
-export const NASPI = { soglia: 1456.72, massimo: 1584.70 };
+// Importi INPS del 2026: quelli del 2027 escono a gennaio o febbraio.
+export const NASPI = { anno: 2026, soglia: 1456.72, massimo: 1584.70 };
 export function naspi(ral, settimane) {
   const m = ral / 12;
   return { importo: c2(Math.min(NASPI.massimo, 0.75 * Math.min(m, NASPI.soglia) + 0.25 * Math.max(0, m - NASPI.soglia))), mesi: settimane >= 13 ? Math.min(24, settimane / 2 / 4.33) : 0 };

@@ -3,7 +3,7 @@
 import { REGOLE, irpefAnno } from './regole.js';
 import { ANNO_REGOLE, anno } from './simula.js';
 
-export const PIVA = { limite: 85000, coefficiente: 0.78, inps: 0.2607, pensione: 0.25, massimale: 122295, imposta: 0.15, impostaNuova: 0.05 };
+export const PIVA = { limite: ANNO_REGOLE >= 2027 ? 100000 : 85000, limiteIva: 85000, coefficiente: 0.78, inps: 0.2607, pensione: 0.25, massimale: 122295, imposta: 0.15, impostaNuova: 0.05 };
 const PENSIONE_DIPENDENTE = 0.33;
 const c2 = n => Math.round(n * 100) / 100;
 

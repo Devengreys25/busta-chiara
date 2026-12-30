@@ -2,6 +2,7 @@ import { blocco, campoBlu, el, foglio, peso, perc, riga } from './pezzi.js';
 import { allineaPaga, altro, chiediPaga, chiudi } from './facile.js';
 import { parla } from './pizzeria.js';
 import { PIVA, daPartitaIva, differenza, pareggio } from './partita-iva.js';
+import { ANNO_REGOLE } from './simula.js';
 
 const st = { ral: '', locali: '', spese: '1500', giorni: '210', offerta: '', nuova: false, ordinario: false, apprendista: false };
 const num = t => { const p = String(t).trim().replace(/[€\s]/g, ''); return p ? Number(p.includes(',') || /^\d{1,3}(\.\d{3})+$/.test(p) ? p.replace(/\./g, '').replace(',', '.') : p) : 0; };
@@ -41,7 +42,7 @@ export function paginaPartitaIva(barra, piede, dato) {
         riga('Se il cliente è il tuo capo di adesso', null, el('p', {}, 'Se più di metà di quello che incassi viene da chi è stato il tuo datore di lavoro negli ultimi due anni, il forfettario non si può usare. Spunta «Non posso avere il forfettario» e guarda come cambia.')),
         riga('Se tieni anche il lavoro da dipendente', null, el('p', {}, 'Con più di 35.000 € l\'anno di reddito da dipendente il forfettario è escluso. Il limite non conta se quel lavoro è finito. In questa pagina confronto le due strade separate, non insieme.')),
         riga('Il primo anno inganna', null, el('p', {}, 'Incassi tutto e quasi non paghi: tasse e contributi arrivano l\'anno dopo, insieme agli acconti. Metti da parte la loro quota ogni volta che incassi.')),
-        riga('Se fatturi tanto', null, el('p', {}, 'Con le regole 2026 il forfettario arriva a 85.000 €. La manovra 2027, approvata il 29 dicembre 2026, lo alza a 100.000 € per le tasse, ma per l\'IVA resta 85.000. Qui uso le regole 2026.')))),
+        riga('Se fatturi tanto', null, el('p', {}, ANNO_REGOLE >= 2027 ? 'Nel 2027 il forfettario arriva a 100.000 €. Ma sopra 85.000 € devi mettere l\'IVA in fattura: a un\'azienda di solito non cambia niente, a un cliente privato sì. Contributi INPS con i numeri del 2026: quelli nuovi escono a gennaio.' : 'Con le regole 2026 il forfettario arriva a 85.000 €. Dal 2027 sale a 100.000 € per le tasse, ma per l\'IVA resta 85.000.')))),
       blocco('È una stima', el('p', {}, 'Vale per chi vende servizi, come consulenti, tecnici, informatici e creativi, e versa alla Gestione separata INPS. Non vale per artigiani, commercianti e professioni con una cassa propria, come avvocati o infermieri.'),
         el('p', {}, locali ? 'Le tasse di Regione e Comune sono quelle che hai scritto: con il forfettario non si pagano.' : 'Se ti tolgono anche le tasse di Regione e Comune, scrivile: con il forfettario non si pagano, quindi ti basta fatturare un po\' meno.'),
         el('p', {}, 'Prima di aprirla fatti fare il conto preciso da un commercialista.')),

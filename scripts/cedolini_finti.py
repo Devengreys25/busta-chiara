@@ -278,6 +278,8 @@ CASI = [
     ("giusto-a", NETTO, "A", dict(comp=[("Retribuzione ordinaria", 1980.0), ("Superminimo", 120.0), ("Indennità di malattia", 88.4)], altre=[*ADD, ("Cessione del quinto", 150.0)], mese=10), [], 0),
     ("giusto-b", FERIE, "B", dict(comp=[("Paga base", 1250.0), ("Contingenza", 60.0)], altre=[("Addizionale regionale 2025 rata 3", 11.0)], mese=9, mensilita=13), [], 0),
     ("giusto-c", ROSSI, "C", dict(comp=[("Stipendio", 5400.0), ("Permessi L.104/92", 260.0)], altre=[*ADD, ("Pignoramento", 300.0)], mese=5, mensilita=13), [], 0),
+    ("giusto-2027-a", NETTO, "A", dict(comp=[("Retribuzione ordinaria", 1980.0), ("Superminimo", 120.0)], altre=ADD, mese=2, anno=2027), [], 0),
+    ("errore-irpef-2027-b", ROSSI, "B", dict(comp=[("Stipendio", 2300.0)], altre=ADD, mese=3, anno=2027, errore="irpefLorda"), ["irpefLorda"], 0),
     ("apprendista-b", ROSSI, "B", dict(comp=[("Ore ordinarie", 1420.0)], altre=[], mese=4, aliq=.0584, mensilita=13), [], 0),
     # trappola: una voce che contiene il nome della persona. Deve restare coperta, ma l'importo deve entrare nella somma
     ("voce-col-nome-a", NETTO, "A", dict(comp=[("Retribuzione ordinaria", 1900.0), ("Premio al sig. Netto Mario", 100.0)], altre=ADD, mese=3), [], 1),

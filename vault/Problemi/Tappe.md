@@ -19,7 +19,7 @@ L'ordine viene da quello che un giovane vuole capire quando arriva la busta paga
 ## Intanto, sempre
 - Cedolini veri: ognuno prova il suo e manda solo il rapporto di lettura.
 - Fonti ufficiali per i punti aperti in [Regole 2026](../Regole/2026.md) e [Contratti](../Regole/Contratti.md).
-- [Regole 2027](../Guide/Aggiungere-un-anno.md), a gennaio.
+- [Regole 2027](../Regole/2027.md): ci sono (0.40). Mancano gli importi INPS, a fine gennaio.
 
 ## Prima di farla conoscere
 - [ ] Letta da un consulente del lavoro.

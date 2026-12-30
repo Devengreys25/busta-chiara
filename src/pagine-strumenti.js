@@ -4,7 +4,7 @@ import { REGOLE } from './regole.js';
 import { blocco, el, perc, peso, riga } from './pezzi.js';
 import { dataLunga, fra, num, oggi, strumento, tondo } from './strumento.js';
 import { NASPI, conguaglio, dueTfr, finePreavviso, giorniPreavviso, mesiMaturati, minimo, naspi, offerta, oraExtra, prossimo, sommaScritto, uscita } from './strumenti.js';
-import { anno } from './simula.js';
+import { ANNO_REGOLE, anno } from './simula.js';
 import { MESI } from './voci.js';
 
 const p = (...x) => el('p', {}, x), tenue = (...x) => el('p', { className: 'tenue' }, x);
@@ -95,7 +95,7 @@ export function paginaConguaglio({ barra, piede, s, leggiFile }) {
     const normali = C.letti.filter(x => !voci(x, ['tredicesima', 'quattordicesima', 'premio'], 'comp')).slice(-3), media = f => normali.reduce((t, x) => t + f(x), 0) / normali.length;
     C.normale = normali.length ? { imponibile: media(x => x.campi.impFisc), irpef: media(x => voci(x, ['irpef'], 'tratt') || x.campi.irpefNetta || 0) } : null;
     // il contributo dell'1%: si paga sui mesi sopra la soglia, ma conta il totale dell'anno
-    const unoPer = somma(x => voci(x, ['ivs1', 'ivs1meno'], 'tratt')), prev = somma(x => x.campi.impPrev || 0) / C.letti.length * 12; C.uno = unoPer > 0.5 && prev < REGOLE[2026].sogliaAggiuntivoMese * 12 * 0.95 ? unoPer : 0;
+    const unoPer = somma(x => voci(x, ['ivs1', 'ivs1meno'], 'tratt')), prev = somma(x => x.campi.impPrev || 0) / C.letti.length * 12; C.uno = unoPer > 0.5 && prev < (REGOLE[ultimo] || REGOLE[ANNO_REGOLE]).sogliaAggiuntivoMese * 12 * 0.95 ? unoPer : 0;
     Object.assign(C, { imponibile: scrivi(fin), irpef: scrivi(somma(x => voci(x, ['irpef', 'irpefaltre'], 'tratt') || x.campi.irpefNetta || 0)), bonus: somma(x => voci(x, ['sommaesente', 'trattint'], 'comp')), familiari: somma(x => x.campi.detrFam || 0), mesi: String(C.letti.length), mancano: String(12 - C.letti.length), extra: String(Math.max(0, m - 12 - avute)) });
     return true;
   };
@@ -109,7 +109,7 @@ export function paginaConguaglio({ barra, piede, s, leggiFile }) {
     el('div', { className: 'coppia' }, c.testo('Mesi compresi', 'mesi'), c.testo('Mesi che mancano', 'mancano')),
     c.scelta('Tredicesima e simili che mancano', 'extra', [[0, 'Nessuna'], [1, 'Una'], [2, 'Due']], 'Quelle dell\'anno che non sono nei mesi compresi.'),
     c.testo('Giorni di contratto nell\'anno', 'giorni', '365 se hai lavorato tutto l\'anno. Contano anche sabati, domeniche e ferie.'))], () => {
-    const d = { imponibile: num(C.imponibile), irpef: num(C.irpef), mesi: num(C.mesi), mancano: num(C.mancano), extra: num(C.extra), giorni: num(C.giorni), bonus: C.letti.length ? C.bonus : 0, familiari: C.letti.length ? C.familiari : 0, normale: C.letti.length ? C.normale : null };
+    const d = { imponibile: num(C.imponibile), irpef: num(C.irpef), mesi: num(C.mesi), mancano: num(C.mancano), extra: num(C.extra), giorni: num(C.giorni), bonus: C.letti.length ? C.bonus : 0, familiari: C.letti.length ? C.familiari : 0, regole: C.letti.at(-1)?.anno, normale: C.letti.length ? C.normale : null };
     if (!(d.imponibile > 0 && d.irpef >= 0 && d.irpef < d.imponibile && fra(d.mesi, 1, 12) && fra(d.mancano, 0, 12 - d.mesi) && fra(d.giorni, 1, 365))) return manca('Quanto mi torna a fine anno?', C.imponibile ? 'Controlla i numeri: mesi compresi e mancanti insieme non superano 12, i giorni 365.' : 'Apri le buste che hai: il conto lo faccio io.');
     const r = conguaglio(d), pari = Math.abs(r.saldo) < 20, stima = d.mancano > 0 || d.extra > 0;
     return { prima: pari ? 'Dovresti essere' : r.saldo > 0 ? 'Potresti riavere circa' : 'Potrebbero toglierti ancora circa', grande: pari ? 'Quasi in pari' : tondo(Math.abs(r.saldo)), frase: `${pari ? 'Le tasse tolte sono quasi quelle dovute.' : r.saldo > 0 ? 'Ti stanno togliendo più tasse del dovuto: di solito tornano con la busta di dicembre.' : 'Ti stanno togliendo meno tasse del dovuto: il resto di solito arriva con la busta di dicembre.'}${stima && d.mancano > 3 ? ` È una stima larga: ${d.mancano} mesi su 12 li ho immaginati.` : ''}`, esito: [
@@ -154,7 +154,7 @@ export function paginaUscita({ barra, piede, s, dato }) {
       fine && blocco('Il tuo preavviso', p(el('b', {}, `${gg} giorni: dal ${dataLunga(fine.da)} al ${dataLunga(fine.a)}.`)), p(x?.preavviso ? 'In questo contratto parte solo dal 1° o dal 16 del mese, e si contano anche sabati e domeniche.' : 'Ho contato dal giorno dopo, sabati e domeniche compresi. Il tuo contratto può contarli in modo diverso.'), tenue('Le dimissioni valgono solo se fatte online, sul sito del Ministero del Lavoro o tramite un patronato. Una lettera non basta.')),
       blocco('Da dove vengono', conto([['Ferie e permessi non usati', tondo(r.ferie), 'lordi'], r.t13 > 0 && ['Tredicesima maturata', tondo(r.t13), `lordi, ${m13} ${m13 === 1 ? 'mese' : 'mesi'} su 12`], r.t14 > 0 && ['Quattordicesima maturata', tondo(r.t14), `lordi, ${m14} ${m14 === 1 ? 'mese' : 'mesi'} su 12`], r.preavviso > 0 && ['Preavviso non fatto', '−' + tondo(r.preavviso), 'lordi'], ['Tutto questo, tolte tasse e contributi', tondo(r.netto)], U.tfrQui && ['TFR', tondo(r.tfr), 'netto, senza rivalutazione']]), tenue('Il TFR suppone che la paga sia stata sempre questa. Se prima prendevi meno, è un po\' più basso.')),
       blocco(spetta ? 'La disoccupazione' : 'Se ti dimetti, niente disoccupazione', spetta ? (n.mesi ? [p(`Si chiama NASpI. Potrebbe essere circa ${tondo(n.importo)} lordi al mese, per ${n.mesi < 1.5 ? 'poco più di un mese' : `circa ${Math.floor(n.mesi)} mesi`}, contando solo questo lavoro.`), p('Dal sesto mese cala del 3% ogni mese. La domanda va fatta all\'INPS entro 68 giorni.')] : p('Per la NASpI servono almeno 13 settimane di contributi negli ultimi quattro anni: contando solo questo lavoro non ci arrivi. Aggiungi quelli precedenti.')) : [p('La NASpI è per chi perde il lavoro senza volerlo. Fanno eccezione la giusta causa e alcuni casi legati a maternità e paternità.'), p('Attento anche dopo: se ti dimetti da un posto fisso e perdi quello nuovo entro 12 mesi, servono almeno 13 settimane di contributi nel lavoro nuovo.')],
-        tenue(`Regole 2026: 75% della paga media fino a ${euro(NASPI.soglia)}, poi il 25%, massimo ${euro(NASPI.massimo)} al mese.`)),
+        tenue(`Importi INPS ${NASPI.anno}: 75% della paga media fino a ${euro(NASPI.soglia)}, poi il 25%, massimo ${euro(NASPI.massimo)} al mese.`)),
       blocco('Prima di firmare', p('Aspetta di avere in mano il contratto nuovo, firmato. Poi conserva l\'ultima busta e la CU: servono al nuovo datore e per il 730.')) ] };
   }, dato).pagina;
 }
@@ -178,7 +178,7 @@ export function paginaOfferte({ barra, piede, dato }) {
       blocco('Quanto resta per ogni ora', barre([['A', x.allOra, ora <= 0 ? 'tu' : '', `${x.tempo.toLocaleString('it-IT', { useGrouping: 'always' })} ore l'anno`, euro(x.allOra)], ['B', y.allOra, ora > 0 ? 'tu' : '', `${y.tempo.toLocaleString('it-IT', { useGrouping: 'always' })} ore l'anno`, euro(y.allOra)]]), tenue('Contando anche il tempo per strada.')),
       blocco('Quanto resta in un anno', ...[['A', x], ['B', y]].map(([l, d]) => riga(`Offerta ${l}`, el('b', {}, tondo(d.valore)), conto([['Netto', tondo(d.netto)], d.buoni > 0 && ['Buoni pasto', '+' + tondo(d.buoni)], d.benefit > 0 && ['Altri benefit', '+' + tondo(d.benefit)], d.viaggio > 0 && ['Viaggio', '−' + tondo(d.viaggio)], ['Ore per strada', String(d.strada)]])))),
       blocco('Quello che i numeri non dicono', p('Cosa impari, chi ti segue, se è a termine o fisso, se puoi crescere. Al primo lavoro spesso pesano più di 50 € al mese.'), p('Chiedi sempre: livello, CCNL, numero di mensilità, durata della prova. Senza questi, una RAL non si può confrontare.')),
-      tenue('Stima con le regole 2026, senza le tasse di Regione e Comune. Conto 250 giorni lavorativi l\'anno, meno ferie e permessi.') ] };
+      tenue(`Stima con le regole ${ANNO_REGOLE}, senza le tasse di Regione e Comune. Conto 250 giorni lavorativi l'anno, meno ferie e permessi.`) ] };
   }).pagina;
 }
 
@@ -195,7 +195,7 @@ export function paginaOraExtra({ barra, piede, s, dato }) {
     c.altro('Contratto, numero di ore, maggiorazione.', c.scelta('Contratto', 'ccnl', [['', 'Un altro, o non lo so'], ...PAGHE.map(([k, q]) => [k, `${q.nome}, ${k}`])], null, true),
     !CONTRATTI[E.ccnl]?.paghe?.extra && c.testo('Maggiorazione, in percentuale', 'percento', 'È nel tuo contratto, alla voce «straordinario». 15 è solo un esempio.'),
     c.testo('Quante ore?', 'ore', 'In un mese. Solo quelle oltre l\'orario pieno: se sei part-time le regole sono diverse.'), c.scelta('Mensilità', 'mensilita', MENSILITA),
-    tipi()[E.tipo][2] && c.spunta('Nel 2025 ho guadagnato meno di 40.000 €', 'agevolata', 'Se è così, nel 2026 la maggiorazione di notte e nei festivi è tassata solo al 15%, fino a 1.500 € l\'anno.'))]; }, () => {
+    tipi()[E.tipo][2] && c.spunta(`Nel ${ANNO_REGOLE - 1} ho guadagnato meno di 40.000 €`, 'agevolata', `Se è così, nel ${ANNO_REGOLE} la maggiorazione di notte e nei festivi è tassata solo al 15%, fino a 1.500 € l'anno.`))]; }, () => {
     const x = CONTRATTI[E.ccnl]?.paghe, t = tipi()[E.tipo], ral = num(E.ral), ore = num(E.ore), percento = x?.extra ? t[1] : num(E.percento);
     if (!(fra(ral, 5000, 300000) && fra(ore, 0.5, 250) && fra(percento, 0, 150))) return manca('Quanto vale un\'ora in più?', E.ral ? 'Controlla: ore fra mezza e 250, maggiorazione fino a 150%.' : 'Dimmi quanto prendi: ti dico cosa ti resta.');
     const r = oraExtra({ ral, mensilita: +E.mensilita, divisore: x?.divisore || 173, fattore: x?.fattoreExtra || 1, percento, ore, agevolata: !!t[2] && E.agevolata }), n = r.netto / ore, normale = anno1(ral) / 2080;
