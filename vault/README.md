@@ -15,6 +15,7 @@ Si legge su GitHub oppure con [Obsidian](https://obsidian.md): *Apri cartella co
 4. [I controlli](Come-funziona/Controlli.md)
 5. [Il simulatore](Come-funziona/Simulatore.md)
 6. [Il confronto fra due mesi](Come-funziona/Confronto.md)
+   - [Tutto l'anno, con una lettera sola](Come-funziona/Anno-intero.md)
 7. [Il cedolino rifatto semplice](Come-funziona/Foglio-semplice.md)
 8. [La mia RAL](Come-funziona/La-mia-RAL.md)
 9. [Gli altri strumenti](Come-funziona/Strumenti.md)

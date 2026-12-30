@@ -9,7 +9,7 @@
 3. Se fra i due mesi è scattato un aumento della tabella del contratto, lo si dice.
 4. Le altre voci si confrontano una per una. Si parte da quella che pesa di più.
 
-Il grafico è una cascata: ogni barra comincia dove finisce quella prima, l'ultima è la differenza. Con tre o più mesi compaiono anche le colonne del netto, da zero.
+Il grafico è una cascata: ogni barra comincia dove finisce quella prima, l'ultima è la differenza. Con tre o più mesi si apre prima [tutto l'anno](Anno-intero.md).
 
 Lavoro, smart working, ferie, permessi e festività contano insieme: spostare un'ora da una riga all'altra non è un motivo.
 

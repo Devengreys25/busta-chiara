@@ -83,7 +83,7 @@ export function paginaGiusto({ barra, piede, s, copia }) {
 
 // ---- Quanto mi torna a fine anno? ----
 const C = { imponibile: '', irpef: '', mesi: '', mancano: '', extra: '1', giorni: '365', bonus: 0, familiari: 0, letti: [] };
-export function paginaConguaglio({ barra, piede, s, leggiFile }) {
+export function paginaConguaglio({ barra, piede, s, leggiFile, mesi }) {
   const metti = nuovi => {
     const tutti = [...nuovi, ...C.letti].filter(x => x.mese && x.anno && x.campi.impFisc > 0), ultimo = Math.max(...tutti.map(x => x.anno));
     C.letti = tutti.filter((x, i) => x.anno === ultimo && tutti.findIndex(y => y.mese === x.mese && y.anno === ultimo) === i).sort((a, b) => a.mese - b.mese);
@@ -99,7 +99,7 @@ export function paginaConguaglio({ barra, piede, s, leggiFile }) {
     Object.assign(C, { imponibile: scrivi(fin), irpef: scrivi(somma(x => voci(x, ['irpef', 'irpefaltre'], 'tratt') || x.campi.irpefNetta || 0)), bonus: somma(x => voci(x, ['sommaesente', 'trattint'], 'comp')), familiari: somma(x => x.campi.detrFam || 0), mesi: String(C.letti.length), mancano: String(12 - C.letti.length), extra: String(Math.max(0, m - 12 - avute)) });
     return true;
   };
-  C.letti = []; if (s?.campi?.impFisc) metti([s]);
+  C.letti = []; if (mesi) metti(mesi); else if (s?.campi?.impFisc) metti([s]);
   const avviso = el('p', { role: 'alert', hidden: true });
   const t = strumento(barra, piede, C, c => [
     el('label', { className: 'scegli primo' }, 'Apri i PDF di quest\'anno', el('input', { type: 'file', accept: 'application/pdf,.pdf', multiple: true, onchange: async e => { const ok = metti(await leggiFile([...e.target.files])); avviso.hidden = ok; avviso.textContent = ok ? '' : 'In questi file non trovo mese e imponibile fiscale. Puoi scrivere i numeri qui sotto.'; t.rifai(); } })), avviso,

@@ -30,6 +30,7 @@ import { carta } from './carta.js';
 import { paginaLivelli } from './pagina-livelli.js';
 import { facsimile } from './pagina-facsimile.js';
 import { ANNO_REGOLE } from './simula.js';
+import { paginaAnno } from './pagina-anno.js';
 import { paginaNovita } from './pagina-novita.js';
 import { paginaSimula } from './pagina-simula.js';
 import { blocco, campoBlu, el, foglio, marca, perc, peso, pizza, riga } from './pezzi.js';
@@ -80,7 +81,8 @@ const inforna = (busta, tipo) => { s = busta; origine = 'offerta'; situazione = 
 const STRUMENTI = {
   crea: ['Crea la pizza', 'Ti hanno fatto un\'offerta? Montala e guarda che busta esce.', apriPagina(x => paginaCrea({ ...x, inforna }))],
   novita: ['Cosa cambia nel 2027?', 'E lo sconto per chi firma il primo contratto fisso.', apriPagina(x => paginaNovita({ ...x, crea: () => STRUMENTI.crea[2]() }))],
-  confronta: ['Perché il netto è cambiato?', 'Scegli due PDF insieme, di mesi diversi.'],
+  anno: ['Tutto il mio anno', 'Apri tutte le buste insieme: un totale e una lettera sola.'],
+  confronta: ['Perché il netto è cambiato?', 'Scegli due PDF insieme. Da tre in su, vedi tutto l\'anno.'],
   giusto: ['Mi pagano il giusto?', 'La tua paga e il minimo del tuo livello.', apriPagina(paginaGiusto)],
   conguaglio: ['Quanto mi torna a fine anno?', 'Se la fetta delle tasse era troppo grande, un pezzo torna.', apriPagina(paginaConguaglio)],
   mano: ['Scrivo i numeri a mano', 'Se hai solo la carta o una foto.', () => aMano()],
@@ -103,10 +105,10 @@ const DETTAGLI = { irpef: ['Dove vanno, voce per voce', STRUMENTI.tasse[2]], con
 // Tutte le domande, in fila: solo la domanda, niente da aprire.
 function tutte() {
   entra();
-  const file = el('input', { type: 'file', accept: 'application/pdf,.pdf', multiple: true, className: 'nascosto', ariaLabel: 'Scegli due PDF', onchange: e => { if (e.target.files.length) apriTanti([...e.target.files]); } });
+  const file = el('input', { type: 'file', accept: 'application/pdf,.pdf', multiple: true, className: 'nascosto', ariaLabel: 'Scegli i PDF', onchange: e => { if (e.target.files.length) apriTanti([...e.target.files]); } });
   const gruppo = (titolo, ids) => blocco(titolo, el('div', { className: 'elenco' }, ids.map(id => el('button', { className: 'vai', onclick: STRUMENTI[id][2] || (() => file.click()) }, STRUMENTI[id][0]))));
   mostra(campoBlu(barra(), el('div', { className: 'intro' }, el('h1', {}, 'Tutte le domande'))), foglio('stretto', file,
-    gruppo('La mia busta', ['novita', 'pizzatua', 'facsimile', 'livelli', 'superminimo', 'giusto', 'confronta', 'conguaglio', 'ora', 'mano']), gruppo('Cambio lavoro', ['crea', 'firma', 'simula', 'offerte', 'uscita', 'piva']), gruppo('Dove vanno i soldi', ['tasse', 'pensione', 'tfr', 'posizione']), piede()));
+    gruppo('La mia busta', ['anno', 'novita', 'pizzatua', 'facsimile', 'livelli', 'superminimo', 'giusto', 'confronta', 'conguaglio', 'ora', 'mano']), gruppo('Cambio lavoro', ['crea', 'firma', 'simula', 'offerte', 'uscita', 'piva']), gruppo('Dove vanno i soldi', ['tasse', 'pensione', 'tfr', 'posizione']), piede()));
   scrollTo(0, 0);
 }
 const voci = (ids, scegliFile) => el('div', { className: 'elenco' }, ids.map(id => { const [n, sotto, fa] = STRUMENTI[id]; return el('button', { className: 'vai', onclick: fa || scegliFile }, el('span', {}, n, el('small', {}, sotto))); }));
@@ -154,10 +156,16 @@ async function apriTanti(file, gia = []) {
   if (codici.length === 1) for (const x of letti) if (!CONTRATTI[x.ccnl]?.paghe && x.livelloPer?.[codici[0]]) { x.agenzia ||= letti.some(y => y.agenzia); scegliContratto(x, codici[0]); }
   const mesi = letti.filter((x, i) => x.mese && letti.findIndex(y => y.mese === x.mese && y.anno === x.anno) === i).sort((p, q) => p.anno - q.anno || p.mese - q.mese);
   origine = 'tuo';
-  if (mesi.length > 1 && !perchéNo(...mesi.slice(-2))) { mostraConfronto(mesi); return; }
+  if (mesi.length > 1 && !perchéNo(...mesi.slice(-2))) { if (mesi.length > 2) mostraAnno(mesi); else mostraConfronto(mesi); return; }
   if (gia[0]) { s = gia[0]; apriRisultato('Non sono riuscito a confrontarli: mi serve il cedolino con il netto di un altro mese.'); return; }
   if (letti[0]) { s = letti[0]; situazione = s.agenzia ? 'agenzia' : ''; apriRisultato('Ho trovato un solo mese con un netto, quindi ti mostro quello.'); return; }
   inizio('In questi file non trovo un cedolino con il netto. Prova ad aprirne uno alla volta.');
+}
+// Da tre mesi in su: prima il quadro intero, poi da lì il confronto e il singolo mese.
+function mostraAnno(mesi) {
+  s = mesi.at(-1);
+  mostra(paginaAnno({ barra, piede, copia: copiaTesto, mesi, dettaglio: x => { s = x; situazione = s.agenzia ? 'agenzia' : ''; apriRisultato(); }, confronto: mostraConfronto, conguaglio: m => apriPagina(x => paginaConguaglio({ ...x, mesi: m }))() }));
+  scrollTo(0, 0);
 }
 function mostraConfronto(mesi) {
   mostra(paginaConfronta(barra, piede, confronta(...mesi.slice(-2)), mesi, x => { s = x; situazione = s.agenzia ? 'agenzia' : ''; apriRisultato(); }));
@@ -336,7 +344,7 @@ function spiegazione(voce) {
 function rapporto() {
   const v = s.voci, c = s.campi, t = lato => v.reduce((n, x) => n + x[lato], 0);
   const torna = (lato, k) => c[k] === undefined ? 'totale non trovato' : Math.abs(t(lato) - c[k]) <= 0.05 ? 'torna' : 'non torna';
-  return ['Busta Chiara 0.40', `Contratto: ${s.ccnl || 'codice non trovato'}`, `Righe lette: ${v.length}, capite: ${v.filter(x => x.id).length}`, `Mese trovato: ${s.mese ? 'sì' : 'no'}`,
+  return ['Busta Chiara 0.41', `Contratto: ${s.ccnl || 'codice non trovato'}`, `Righe lette: ${v.length}, capite: ${v.filter(x => x.id).length}`, `Mese trovato: ${s.mese ? 'sì' : 'no'}`,
     `Somma guadagnato: ${torna('comp', 'totComp')}`, `Somma trattenute: ${torna('tratt', 'totTratt')}`,
     `Caselle non trovate: ${CAMPI.filter(k => c[k.id] === undefined).map(k => k.nome).join(', ') || 'nessuna'}`].join('\n');
 }

@@ -25,7 +25,7 @@ function fettina() {
 export const marca = () => el('span', { className: 'marca' }, fettina(), 'Busta Chiara');
 
 // La pizza della paga. Si tocca una fetta, la sua etichetta o la riga sotto: si stacca e si spiega.
-export function pizza(parti, invito, { legenda = true, netto } = {}) {
+export function pizza(parti, invito, { legenda = true, netto, titolo = 'Il conto del mese' } = {}) {
   const S = 'http://www.w3.org/2000/svg', vive = parti.filter(p => p.su100 > 0 && p.euro !== 0), dati = fette(vive);
   const nodo = (t, a, ...f) => { const e = document.createElementNS(S, t); for (const [k, x] of Object.entries(a)) e.setAttribute(k, x); e.append(...f); return e; };
   const lui = parla(invito), sposta = ([x, y]) => `translate(${x}px,${y}px)`;
@@ -51,7 +51,7 @@ export function pizza(parti, invito, { legenda = true, netto } = {}) {
   // i centesimi per arrivare alla cifra scritta: così lo scontrino finisce sul netto vero
   const avanzo = mio && Number.isFinite(netto) ? Math.round((netto - mio.euro) * 100) / 100 : 0, centesimi = Math.abs(avanzo) >= 0.01 && Math.abs(avanzo) <= 1;
   const totale = legenda && mio && tasto('netto', { className: 'resta' }, el('span', {}, 'Resta a te', el('small', {}, 'netto')), el('b', {}, euro(centesimi ? netto : mio.euro)));
-  const scontrino = legenda && el('div', { className: 'gruppi' }, el('p', { className: 'conto-titolo' }, 'Il conto del mese'), el('p', { className: 'paga-intera' }, el('span', {}, 'Hai guadagnato', el('small', {}, 'lordo')), el('b', {}, euro(tutto))), righe, centesimi && el('p', { className: 'centesimi' }, el('span', {}, 'Arrotondamento'), el('b', {}, `${avanzo < 0 ? '−' : '+'} ${euro(Math.abs(avanzo))}`)), totale);
+  const scontrino = legenda && el('div', { className: 'gruppi' }, el('p', { className: 'conto-titolo' }, titolo), el('p', { className: 'paga-intera' }, el('span', {}, 'Hai guadagnato', el('small', {}, 'lordo')), el('b', {}, euro(tutto))), righe, centesimi && el('p', { className: 'centesimi' }, el('span', {}, 'Arrotondamento'), el('b', {}, `${avanzo < 0 ? '−' : '+'} ${euro(Math.abs(avanzo))}`)), totale);
   const tasti = [...etichette, ...righe, ...(totale ? [totale] : [])];
   return el('figure', { className: 'pizza' }, el('div', { className: 'tonda' }, svg, etichette), lui.nodo, scontrino);
 }
