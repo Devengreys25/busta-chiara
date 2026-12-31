@@ -22,7 +22,7 @@ function fettina() {
   for (const [d, c] of [['M2 9Q16 0 30 9L28 13Q16 6 4 13Z', '#e2a257'], ['M4.5 12Q16 6 27.500 12L16 31Z', '#f2c14b'], ['M10 14a2.600 2.600 0 1 0 5.200 0a2.600 2.600 0 1 0-5.200 0ZM16 19.500a2.600 2.600 0 1 0 5.200 0a2.600 2.600 0 1 0-5.200 0Z', '#86200f']]) { const p = document.createElementNS(S, 'path'); p.setAttribute('d', d); p.setAttribute('fill', c); v.append(p); }
   return v;
 }
-export const marca = () => el('span', { className: 'marca' }, fettina(), 'Busta Chiara');
+export const marca = () => el('span', { className: 'marca' }, fettina(), 'Pizza Servita');
 
 // La pizza della paga. Si tocca una fetta, la sua etichetta o la riga sotto: si stacca e si spiega.
 export function pizza(parti, invito, { legenda = true, netto, titolo = 'Il conto del mese' } = {}) {

@@ -1,4 +1,4 @@
-# Busta Chiara: il quaderno di chi ci lavora
+# Pizza Servita: il quaderno di chi ci lavora
 
 **L'obiettivo:** un giovane al primo lavoro, ma anche chiunque altro, apre il suo cedolino e capisce cosa è successo ai suoi soldi. Senza conoscere le paghe e senza dare i suoi dati a nessuno.
 

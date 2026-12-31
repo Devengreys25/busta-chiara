@@ -1,6 +1,6 @@
 # Le voci della busta
 
-Le 52 voci che Busta Chiara riconosce. Per aggiungerne una: [la guida](../Guide/Aggiungere-una-voce.md).
+Le 52 voci che Pizza Servita riconosce. Per aggiungerne una: [la guida](../Guide/Aggiungere-una-voce.md).
 
 ## La paga
 - [Paga ordinaria](Paga-ordinaria.md): guadagnato
