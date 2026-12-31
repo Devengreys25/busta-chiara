@@ -17,6 +17,7 @@ Raccolte il 31 dicembre 2026. Non sono regole fiscali ma **medie e abitudini**: 
 
 ## Scelte nostre, non regole
 - Il costo di usare la macchina dentro il terzo.
+- «Al limite» dall'85% della rata che si regge in su.
 - Un decimo della paga lasciato fuori quando si scrivono le spese.
 
 ## Da rifare

@@ -10,14 +10,35 @@ export function rataMassima({ mese, medio, altre = 0, spese = null, uso = 0 }) {
   const terzo = medio / 3 - altre - uso, avanza = spese === null ? Infinity : mese * (1 - MEDIE.scorta) - spese - altre - uso;
   return { rata: Math.max(0, Math.min(terzo, avanza)), terzo, avanza, frena: avanza < terzo ? 'spese' : 'terzo' };
 }
-export function macchina({ rata, tasso, mesi, anticipo = 0 }) {
+export function macchina({ rata, tasso, mesi, budget = 0 }) {
   const prestito = rata * perEuro(tasso, mesi);
-  return { prestito, prezzo: prestito + anticipo, interessi: rata * mesi - prestito };
+  return { prestito, prezzo: prestito + budget, interessi: rata * mesi - prestito };
 }
-// Il mutuo normale copre l'80% del prezzo: il resto, e le spese, sono soldi da avere già.
-export function casa({ rata, tasso, anni }) {
-  const mutuo = rata * perEuro(tasso, anni * 12), prezzo = mutuo / 0.8, anticipo = prezzo - mutuo, agenzia = prezzo * MEDIE.agenzia, spese = MEDIE.speseCasa + mutuo * MEDIE.impostaMutuo;
-  return { mutuo, prezzo, anticipo, agenzia, spese, servono: anticipo + agenzia + spese, interessi: rata * anni * 12 - mutuo };
+// Il mutuo normale copre al massimo l'80% del prezzo: il resto, e le spese, sono soldi da avere già. Se si sa quanti sono, il prezzo si ferma lì.
+const { agenzia: AG, impostaMutuo: IM, speseCasa: SP } = MEDIE;
+export function casa({ rata, tasso, anni, budget = null }) {
+  const tetto = rata * perEuro(tasso, anni * 12);
+  let mutuo = tetto, prezzo = tetto / 0.8;
+  if (budget !== null) {
+    prezzo = Math.max(0, (budget - SP) / (0.2 + AG + 0.8 * IM)); mutuo = prezzo * 0.8;
+    if (mutuo > tetto) { mutuo = tetto; prezzo = (budget - SP + tetto * (1 - IM)) / (1 + AG); }
+  }
+  const anticipo = prezzo - mutuo, agenzia = prezzo * AG, spese = SP + mutuo * IM;
+  return { mutuo, prezzo, anticipo, agenzia, spese, servono: anticipo + agenzia + spese, interessi: mutuo / perEuro(tasso, anni * 12) * anni * 12 - mutuo, frena: mutuo < tetto - 1 ? 'budget' : 'rata' };
+}
+
+// E questa, la reggo? Esito: 'si', 'limite' (oltre l'85% di quello che si regge) o 'no', con quello che manca.
+const giudizio = (serve, reggi) => serve > reggi + 0.5 ? 'no' : serve > reggi * 0.85 ? 'limite' : 'si';
+export function provaMacchina({ prezzo, budget = 0, reggi, tasso, mesi, massimo = 84 }) {
+  const prestito = Math.max(0, prezzo - budget), rata = prestito / perEuro(tasso, mesi), esito = prestito ? giudizio(rata, reggi) : 'si';
+  const piu = [24, 36, 48, 60, 72, 84].find(m => m > mesi && m <= massimo && prestito / perEuro(tasso, m) <= reggi);
+  return { esito, prestito, rata, interessi: rata * mesi - prestito, manca: Math.max(0, prestito - reggi * perEuro(tasso, mesi)), piu: esito === 'no' && piu ? { mesi: piu, rata: prestito / perEuro(tasso, piu), interessi: prestito / perEuro(tasso, piu) * piu - prestito } : null };
+}
+export function provaCasa({ prezzo, budget = 0, reggi, tasso, anni }) {
+  const fatt = perEuro(tasso, anni * 12), costi = prezzo * AG + SP, serve = Math.max(0, (prezzo + costi - budget) / (1 - IM)), massimo = prezzo * 0.8, mutuo = Math.min(serve, massimo), rata = mutuo / fatt;
+  // con quello che la banca presta e la rata che si regge, quanto manca nel budget
+  const manca = Math.max(0, prezzo + costi - Math.min(massimo, reggi * fatt) * (1 - IM) - budget);
+  return { esito: manca > 1 ? 'no' : giudizio(rata, reggi), mutuo, rata, manca, soldi: serve > massimo + 1, troppa: rata > reggi + 0.5, costi: costi + mutuo * IM, interessi: rata * anni * 12 - mutuo };
 }
 // 50/30/20. Se le spese necessarie si sanno, quello che resta si divide 3 a 2, come nella regola.
 export function dividi({ mese, necessarie = null }) {

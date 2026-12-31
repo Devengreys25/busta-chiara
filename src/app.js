@@ -220,7 +220,7 @@ function vistaStime() {
     piatto({ id: 'tfr', titolo: sicura ? cento(quotaTfr(ral.ral).lorda) : STRUMENTI.tfr[0], sotto: 'Il TFR che metti via ogni anno.', fa: STRUMENTI.tfr[1] }),
     piatto({ id: 'conguaglio', titolo: STRUMENTI.conguaglio[0], sotto: 'Le tasse di troppo tornano.', fa: STRUMENTI.conguaglio[1] }),
     piatto({ id: 'ora', titolo: STRUMENTI.ora[0], sotto: 'Lo straordinario, tolte le tasse.', fa: STRUMENTI.ora[1] }),
-    piatto({ id: 'rata', titolo: STRUMENTI.rata[0], sotto: 'Macchina o casa, con la tua paga e il tuo contratto.', fa: STRUMENTI.rata[1] }),
+    piatto({ id: 'rata', titolo: STRUMENTI.rata[0], sotto: 'Macchina o casa: scrivi quanto costa e ti dico se ci stai.', fa: STRUMENTI.rata[1] }),
     piatto({ id: 'dividi', titolo: STRUMENTI.dividi[0], sotto: 'Spese, svaghi e soldi da parte.', fa: STRUMENTI.dividi[1] })), piede())];
 }
 
@@ -300,7 +300,7 @@ function spiegazione(voce) {
 function rapporto() {
   const v = s.voci, c = s.campi, t = lato => v.reduce((n, x) => n + x[lato], 0);
   const torna = (lato, k) => c[k] === undefined ? 'totale non trovato' : Math.abs(t(lato) - c[k]) <= 0.05 ? 'torna' : 'non torna';
-  return ['Pizza Spiegata 0.45', `Contratto: ${s.ccnl || 'codice non trovato'}`, `Righe lette: ${v.length}, capite: ${v.filter(x => x.id).length}`, `Mese trovato: ${s.mese ? 'sì' : 'no'}`,
+  return ['Pizza Spiegata 0.46', `Contratto: ${s.ccnl || 'codice non trovato'}`, `Righe lette: ${v.length}, capite: ${v.filter(x => x.id).length}`, `Mese trovato: ${s.mese ? 'sì' : 'no'}`,
     `Somma guadagnato: ${torna('comp', 'totComp')}`, `Somma trattenute: ${torna('tratt', 'totTratt')}`,
     `Caselle non trovate: ${CAMPI.filter(k => c[k.id] === undefined).map(k => k.nome).join(', ') || 'nessuna'}`].join('\n');
 }

@@ -14,6 +14,15 @@ La rata è la più bassa fra due:
 
 **Casa:** mutuo all'80% del prezzo, più i soldi da avere già. Per Comuni e metri si rimanda a Casa Futura, che è un altro sito: non parte nessun dato.
 
+## E questa, me la posso permettere?
+Dalla 0.46, chiesta da chi ha voluto il progetto. Due caselle in vista, per macchina e casa: **quanto costa** e **budget iniziale**. Sono facoltative.
+
+- **Senza costo:** si dice fin dove si arriva, contando il budget. Per la casa il budget può fermare il prezzo prima della rata, e la pagina dice quale dei due frena.
+- **Con il costo:** *Sì, ci stai*, *Al limite* (la rata supera l'85% di quella che si regge) o *Per ora no*. Se è no, si dice quanto budget manca e cosa si può fare: più budget, un prezzo più basso, più anni, comprare in due.
+- **Casa:** dal budget escono anche agenzia, notaio e tasse, e la banca presta al massimo l'80% del prezzo. Se la rata va bene ma mancano i soldi, la risposta è comunque no.
+- **Macchina senza rate:** si controlla lo stesso che il costo di usarla stia nella paga.
+- La rata che si regge è arrotondata in basso a 10 € e quella cifra vale in tutta la pagina.
+
 ## Come divido la paga?
 50/30/20 per partire. Se la persona scrive le spese necessarie, il resto si divide 3 a 2, che è la stessa proporzione fra 30 e 20. Poi il cuscinetto: tre mesi di spese necessarie. Se le spese superano la paga lo dice, senza fare la predica.
 
