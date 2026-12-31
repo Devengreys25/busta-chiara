@@ -1,4 +1,4 @@
-# Pizza Servita
+# Pizza Spiegata
 
 **Il tuo cedolino spiegato e controllato, senza farlo uscire dal telefono.**
 

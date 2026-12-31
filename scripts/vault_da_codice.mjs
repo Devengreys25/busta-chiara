@@ -18,7 +18,7 @@ for (const v of VOCI) {
   out[`Voci/${nomi[v.id]}.md`] = [`---\ntags: [voce, ${v.gruppo}]\n---`, `# ${v.nome}`, `Sta fra ${LATI[v.lato]}: [${GRUPPI[v.gruppo]}](README.md).`, `**Cos'è.** ${v.spiega}`, p.perche && `**Perché c'è.** ${p.perche}`, `**Chi l'ha deciso.** ${CHI[p.chi]}.`, p.controlla && `**Cosa puoi controllare.** ${p.controlla}`,
     (dove.length || p.cerca) && `## Dove sta scritto\n${[...dove.map(([k, x]) => `- [${x.nome}](../Contratti/${nomeC[k]}.md): ${diArticoli(x.articoli[v.id])}`), p.cerca && `- Negli altri CCNL: cerca il capitolo «${p.cerca}».`].filter(Boolean).join('\n')}`, `${AVVISO}: \`src/voci.js\` e \`src/perche.js\`.`].filter(Boolean).join('\n\n') + '\n';
 }
-out['Voci/README.md'] = ['# Le voci della busta', `Le ${VOCI.length} voci che Pizza Servita riconosce. Per aggiungerne una: [la guida](../Guide/Aggiungere-una-voce.md).`, ...Object.entries(GRUPPI).map(([g, t]) => `## ${t}\n${VOCI.filter(v => v.gruppo === g).map(v => `- [${v.nome}](${nomi[v.id]}.md): ${v.lato === 'comp' ? 'guadagnato' : 'tolto'}`).join('\n')}`), `${AVVISO}: \`src/voci.js\`.`].join('\n\n') + '\n';
+out['Voci/README.md'] = ['# Le voci della busta', `Le ${VOCI.length} voci che Pizza Spiegata riconosce. Per aggiungerne una: [la guida](../Guide/Aggiungere-una-voce.md).`, ...Object.entries(GRUPPI).map(([g, t]) => `## ${t}\n${VOCI.filter(v => v.gruppo === g).map(v => `- [${v.nome}](${nomi[v.id]}.md): ${v.lato === 'comp' ? 'guadagnato' : 'tolto'}`).join('\n')}`), `${AVVISO}: \`src/voci.js\`.`].join('\n\n') + '\n';
 
 for (const [k, x] of contratti) {
   const p = x.paghe, t = p?.tabelle.slice(-4), carta = CLAUSOLE[k]?.(p?.solito);

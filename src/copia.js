@@ -26,6 +26,6 @@ export function disegnaCopia(cento) {
     g.beginPath(); g.arc(x + 20, y - 18, 20, 0, 7); g.fillStyle = '#e2a257'; g.fill(); g.beginPath(); g.arc(x + 20, y - 18, 14, 0, 7); g.fillStyle = GRUPPI[p.id].col; g.fill();
     g.fillStyle = '#fff6e3'; f(800, 62); g.fillText(`${p.q}%`, x + 60, y); f(600, 32); g.fillText(GRUPPI[p.id].nome, x + 60, y + 40); f(400, 26); g.fillText(GRUPPI[p.id].ruolo, x + 60, y + 72);
   });
-  f(500, 34); g.textAlign = 'right'; g.fillText('Pizza Servita', 1008, t.height - 40);
+  f(500, 34); g.textAlign = 'right'; g.fillText('Pizza Spiegata', 1008, t.height - 40);
   return t;
 }

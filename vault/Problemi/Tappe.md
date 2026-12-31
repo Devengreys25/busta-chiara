@@ -26,4 +26,4 @@ L'ordine viene da quello che un giovane vuole capire quando arriva la busta paga
 ## Prima di farla conoscere
 - [ ] Letta da un consulente del lavoro.
 - [ ] Provata da cinque persone al primo lavoro.
-- [ ] Verificato che il nome «Pizza Servita» sia libero.
+- [ ] Verificato che il nome «Pizza Spiegata» sia libero.
