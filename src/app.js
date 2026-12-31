@@ -88,7 +88,7 @@ function dalCedolino() {
   const r = ralDaBusta(s);
   return r && r.modo !== 'lordo' ? { ral: r.ral, mensilita: r.mensilita, apprendista: s.qualifica === 'apprendista', nota: 'Stimato dalla tua busta. Correggilo se non torna.' } : null;
 }
-const piede = () => el('p', { className: 'tenue' }, `Prototipo, regole ${ANNO_REGOLE}. Aiuta a capire, non sostituisce un consulente o un CAF. `, el('a', { href: 'https://github.com/Devengreys25/busta-chiara', target: '_blank', rel: 'noopener noreferrer' }, 'Il codice è pubblico'), '.');
+const piede = () => el('p', { className: 'tenue' }, `Prototipo, regole ${ANNO_REGOLE}. Aiuta a capire, non sostituisce un consulente o un CAF. `, el('a', { href: 'https://github.com/Devengreys25/pizza-spiegata', target: '_blank', rel: 'noopener noreferrer' }, 'Il codice è pubblico'), '.');
 
 async function apri(dati, da) {
   attesa('In forno. Leggo la tua busta…');

@@ -23,7 +23,7 @@ Come funziona e cosa **non** garantisce: [la censura](vault/Come-funziona/Censur
 
 ## Provarla
 
-Dal telefono: **[devengreys25.github.io/busta-chiara](https://devengreys25.github.io/busta-chiara/)**
+Dal telefono: **[devengreys25.github.io/pizza-spiegata](https://devengreys25.github.io/pizza-spiegata/)**
 
 `docs/index.html` è tutta l'app, in un solo file: aprilo con il browser.
 
