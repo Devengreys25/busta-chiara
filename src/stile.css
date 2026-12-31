@@ -90,6 +90,7 @@ button:active,.scegli:active{transform:translateY(1px)}
 
 .piattino.giusto{background:#f2c98a}.piattino.conguaglio{background:#ffa892}.piattino.ora{background:#ffd05c}.chieste .piattino b{font-size:1.22rem}.chieste .piattino small{font-size:.95rem}
 .piattino.livelli{background:#f7a14d}.piattino.superminimo{background:#a9c79b}.piattino.simula{background:#ffa892}
+.piattino.rata{background:#f2c98a}.piattino.dividi{background:#a9c79b}
 .piattino.ral{background:#f7a14d}.piattino.mesi{background:#ffa892}
 /* prima poche domande, il resto chiuso */
 .paga{display:grid;gap:.45rem}.domanda{font-weight:600}.paga input{font-size:1.5rem;font-weight:700;min-height:3.6rem}

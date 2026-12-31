@@ -16,6 +16,7 @@
 | La RAL dalla busta e i prossimi anni | `src/stipendio.js`, `src/pagina-stipendio.js` e [come funziona](Come-funziona/La-mia-RAL.md) |
 | I minimi dei contratti | `src/tabelle.js` e [come aggiungerne uno](Guide/Aggiungere-un-contratto.md) |
 | Paga minima, conguaglio, ore in più, TFR | `src/strumenti.js`, `src/pagine-strumenti.js` e [le regole](Regole/Strumenti.md) |
+| Che rata reggo, come divido la paga | `src/soldi.js` per i conti e le medie, `src/pagina-soldi.js` per i testi: [come funziona](Come-funziona/Rate-e-risparmio.md) |
 | L'immagine da condividere | `src/copia.js` |
 | Le schermate e i testi | `src/app.js`, i mattoni comuni in `src/pezzi.js` |
 | Colori, spazi e carattere | `src/stile.css` e [l'aspetto](Decisioni/L-aspetto.md) |

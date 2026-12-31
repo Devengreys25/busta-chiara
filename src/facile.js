@@ -37,8 +37,12 @@ export function allineaPaga(st) {
   if (PAGA.modo === 'netto') { const n = num(PAGA.netto); st.ral = n >= 100 && n <= 20000 ? String(ralDalNetto(n, mensilitaScelte(st), !!st.apprendista)) : PAGA.netto.trim() ? '0' : ''; } else st.ral = PAGA.ral;
 }
 export function chiediPaga(st, conta, dato) {
-  if (dato?.ral) Object.assign(PAGA, { modo: 'lordo', ral: String(Math.round(dato.ral)) });
-  if (dato?.mensilita) PAGA.mensilita = dato.mensilita;
+  // la stima della busta entra una volta sola: se la persona la corregge, vale la correzione
+  if (dato && PAGA.da !== dato) {
+    if (dato.ral) Object.assign(PAGA, { modo: 'lordo', ral: String(Math.round(dato.ral)) });
+    if (dato.mensilita) PAGA.mensilita = dato.mensilita;
+    PAGA.da = dato;
+  }
   const scatola = el('div', { className: 'paga' });
   const disegna = () => {
     const netto = PAGA.modo === 'netto', k = netto ? 'netto' : 'ral';

@@ -6,7 +6,7 @@ Apri il PDF della busta paga e la pagina ti dice:
 
 - **se torna**: somme, netto, contributi, IRPEF, detrazioni, tredicesima e paga minima del tuo livello. Se qualcosa non torna, trovi la domanda già scritta per l'ufficio paghe;
 - **cosa vuol dire ogni riga**: cos'è, perché c'è, chi l'ha deciso e a che punto del contratto collettivo sta scritto;
-- **cosa ti aspetta**: RAL, scatti e aumenti già firmati, TFR, tasse che tornano a fine anno, quanto vale un'ora in più.
+- **cosa ti aspetta**: RAL, scatti e aumenti già firmati, TFR, tasse che tornano a fine anno, quanto vale un'ora in più, che rata reggi per la macchina o la casa, come dividere la paga.
 
 Con due buste ti dice perché il netto è cambiato. Con tre o più fa il quadro dell'anno e una lettera sola con tutte le domande.
 

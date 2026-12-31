@@ -25,6 +25,7 @@ export function strumento(barra, piede, st, domande, conta, dato) {
     testo: (nome, k, aiuto, esempio, prop = {}) => el('label', { className: 'campo' }, nome, el('input', { type: 'text', inputMode: 'decimal', value: st[k], placeholder: esempio || '', oninput: e => cambia(k, e.target.value), ...prop }), aiuto && el('small', {}, aiuto)),
     data: (nome, k, aiuto) => el('label', { className: 'campo' }, nome, el('input', { type: 'date', value: st[k], onchange: e => cambia(k, e.target.value) }), aiuto && el('small', {}, aiuto)),
     scelta: (nome, k, opzioni, aiuto, rifai) => el('label', { className: 'campo' }, nome, el('select', { onchange: e => cambia(k, e.target.value, rifai) }, opzioni.map(([v, t]) => el('option', { value: v, selected: String(v) === String(st[k]) }, t))), aiuto && el('small', {}, aiuto)),
+    tasti: (nome, k, opzioni) => el('div', { className: 'paga' }, el('span', { className: 'domanda' }, nome), el('div', { className: 'scelte' }, opzioni.map(([v, t]) => el('button', { type: 'button', ariaPressed: String(st[k] === v), onclick: () => cambia(k, v, true) }, t)))),
     spunta: (nome, k, aiuto) => el('div', {}, el('label', { className: 'spunta' }, el('input', { type: 'checkbox', checked: st[k], onchange: e => cambia(k, e.target.checked) }), nome), aiuto && el('small', { className: 'tenue' }, aiuto)),
   };
   const disegna = () => ridisegna(modulo, domande(c));

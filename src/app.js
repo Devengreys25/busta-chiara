@@ -18,6 +18,7 @@ import { datiCheContano, scegliContratto } from './essenziali.js';
 import { riposo } from './riposo.js';
 import { DOMANDA_CONTRATTO, PERCHE_TIPO, passi } from './scelta-contratto.js';
 import { ralDaBusta } from './stipendio.js';
+import { paginaDividi, paginaRata } from './pagina-soldi.js';
 import { AGENZIA, CLAUSOLE, PER_LEGGE } from './clausole.js';
 import { carta } from './carta.js';
 import { paginaLivelli } from './pagina-livelli.js';
@@ -70,6 +71,8 @@ const STRUMENTI = {
   conguaglio: ['Quanto mi torna a fine anno?', apriPagina(paginaConguaglio, 'stime')],
   ora: ['Quanto vale un\'ora in più?', apriPagina(paginaOraExtra, 'stime')],
   tfr: ['Quanto TFR ho?', apriPagina(paginaTfr, 'stime')],
+  rata: ['Che rata reggo?', apriPagina(paginaRata, 'stime')],
+  dividi: ['Come divido la paga?', apriPagina(paginaDividi, 'stime')],
   giusto: ['Mi pagano il giusto?', apriPagina(paginaGiusto, 'contratto')],
   livelli: ['Cosa vuol dire il mio livello?', apriPagina(paginaLivelli, 'contratto')],
   superminimo: ['Cos\'è il superminimo?', apriPagina(paginaSuperminimo, 'contratto')],
@@ -216,7 +219,9 @@ function vistaStime() {
     piatto({ id: 'ral', titolo: ral ? cento(ral.ral) : 'La mia RAL', sotto: ral ? 'La tua RAL, lordo di un anno. Quanto salirà?' : 'Il lordo di un anno, e quanto salirà.', fa: stipendio }),
     piatto({ id: 'tfr', titolo: sicura ? cento(quotaTfr(ral.ral).lorda) : STRUMENTI.tfr[0], sotto: 'Il TFR che metti via ogni anno.', fa: STRUMENTI.tfr[1] }),
     piatto({ id: 'conguaglio', titolo: STRUMENTI.conguaglio[0], sotto: 'Le tasse di troppo tornano.', fa: STRUMENTI.conguaglio[1] }),
-    piatto({ id: 'ora', titolo: STRUMENTI.ora[0], sotto: 'Lo straordinario, tolte le tasse.', fa: STRUMENTI.ora[1] })), piede())];
+    piatto({ id: 'ora', titolo: STRUMENTI.ora[0], sotto: 'Lo straordinario, tolte le tasse.', fa: STRUMENTI.ora[1] }),
+    piatto({ id: 'rata', titolo: STRUMENTI.rata[0], sotto: 'Macchina o casa, con la tua paga e il tuo contratto.', fa: STRUMENTI.rata[1] }),
+    piatto({ id: 'dividi', titolo: STRUMENTI.dividi[0], sotto: 'Spese, svaghi e soldi da parte.', fa: STRUMENTI.dividi[1] })), piede())];
 }
 
 function vistaRighe() {
@@ -295,7 +300,7 @@ function spiegazione(voce) {
 function rapporto() {
   const v = s.voci, c = s.campi, t = lato => v.reduce((n, x) => n + x[lato], 0);
   const torna = (lato, k) => c[k] === undefined ? 'totale non trovato' : Math.abs(t(lato) - c[k]) <= 0.05 ? 'torna' : 'non torna';
-  return ['Pizza Spiegata 0.44', `Contratto: ${s.ccnl || 'codice non trovato'}`, `Righe lette: ${v.length}, capite: ${v.filter(x => x.id).length}`, `Mese trovato: ${s.mese ? 'sì' : 'no'}`,
+  return ['Pizza Spiegata 0.45', `Contratto: ${s.ccnl || 'codice non trovato'}`, `Righe lette: ${v.length}, capite: ${v.filter(x => x.id).length}`, `Mese trovato: ${s.mese ? 'sì' : 'no'}`,
     `Somma guadagnato: ${torna('comp', 'totComp')}`, `Somma trattenute: ${torna('tratt', 'totTratt')}`,
     `Caselle non trovate: ${CAMPI.filter(k => c[k.id] === undefined).map(k => k.nome).join(', ') || 'nessuna'}`].join('\n');
 }

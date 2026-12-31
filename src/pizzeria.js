@@ -55,6 +55,10 @@ Object.assign(DISEGNI, {
   conguaglio: () => [mini([{ id: 'netto', su100: 82 }, { id: 'irpef', su100: 18 }], 44, 46, 32), tratto('M106 52C108 28 94 12 74 14', '#3a140c', 5), tratto('M83 5 73 14 83 24', '#3a140c', 5)],
   // l'orologio con un'ora in più
   ora: () => [n('circle', { cx: 54, cy: 43, r: 34, fill: 'rgba(60,20,8,.2)' }), n('circle', { cx: 53, cy: 40, r: 34, fill: '#e2a257' }), n('circle', { cx: 53, cy: 40, r: 27, fill: '#fffdf8' }), p('M53 40V13A27 27 0 0 1 76.400 26.500Z', '#d9432a'), tratto('M53 40V20M53 40 68 48', '#3a140c', 4.5), n('circle', { cx: 94, cy: 62, r: 14, fill: '#2c6b38' }), tratto('M94 55V69M87 62H101', '#fff6e3', 4)],
+  // la macchina davanti alla casa
+  rata: () => [p('M8 40 38 14 68 40Z', '#a32812', { stroke: '#a32812', 'stroke-width': 4, 'stroke-linejoin': 'round' }), q(14, 38, 48, 36, '#fffdf8', 2), q(22, 46, 12, 12, '#ffd05c', 1.5), o(70, 76, 46, 4, 'rgba(60,20,8,.2)'), p('M50 70V60Q50 55 56 54L64 42Q66 39 70 39H88Q92 39 95 42L103 53Q113 54 113 61V70Z', '#2c6b38'), p('M68 53 73 45H81V53ZM85 53V45H89L95 53Z', '#fffdf8'), n('circle', { cx: 66, cy: 70, r: 8, fill: '#3a140c' }), n('circle', { cx: 66, cy: 70, r: 3, fill: '#ecd3ab' }), n('circle', { cx: 98, cy: 70, r: 8, fill: '#3a140c' }), n('circle', { cx: 98, cy: 70, r: 3, fill: '#ecd3ab' }), o(110, 60, 2.4, 3, '#ffd05c')],
+  // la pizza in tre: metà, una fetta grande, una da parte
+  dividi: () => [mini([{ id: 'netto', su100: 50 }, { id: 'irpef', su100: 30 }, { id: 'contributi', su100: 20 }], 60, 46, 34)],
   // i gradini del contratto, e tu a metà
   livelli: () => [[8, 62, 16], [30, 48, 30], [52, 34, 44], [74, 20, 58], [96, 6, 72]].map(([x, y, h], i) => q(x, y, 19, h, i === 2 ? '#d9432a' : '#fffdf8', 2)).concat(n('circle', { cx: 61.5, cy: 14, r: 7, fill: '#efb48f' }), p('M54 8C53 2 70 2 69 8L68 11H55Z', '#fff6e3'), p('M52 34C52 24 71 24 71 34Z', '#2c6b38')),
 });

@@ -21,6 +21,7 @@ Si legge su GitHub oppure con [Obsidian](https://obsidian.md): *Apri cartella co
    - [Tutto l'anno, con una lettera sola](Come-funziona/Anno-intero.md)
 7. [La mia RAL](Come-funziona/La-mia-RAL.md)
 8. [Gli altri strumenti](Come-funziona/Strumenti.md)
+   - [Che rata reggo, come divido la paga](Come-funziona/Rate-e-risparmio.md)
 9. [Aggiungere un contratto](Guide/Aggiungere-un-contratto.md)
 10. [I moduli visti](Come-funziona/Moduli.md)
 
@@ -31,6 +32,7 @@ Si legge su GitHub oppure con [Obsidian](https://obsidian.md): *Apri cartella co
 - [I livelli](Regole/Livelli.md)
 - [Cosa c'è nei contratti](Regole/Clausole.md)
 - [Il superminimo](Regole/Superminimo.md)
+- [Rate e risparmio](Regole/Rate-e-risparmio.md)
 - [Perché quel contratto](Regole/Scelta-del-contratto.md)
 
 ## Guide pratiche

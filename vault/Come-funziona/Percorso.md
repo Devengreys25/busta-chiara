@@ -20,6 +20,6 @@ PDF → pdf.js        pezzi di testo con posizione
 - **Controllo**: quanto arriva, se torna, la pizza, le cose da chiedere, i numeri da correggere, le ferie.
 - **La busta**: il fac-simile con i tuoi numeri, voce per voce, più le parole difficili.
 - **Contratto**: il CCNL, perché proprio quello, cosa spetta, da dove viene la paga.
-- **Stime**: RAL e prossimi aumenti, TFR, conguaglio, un'ora in più.
+- **Stime**: RAL e prossimi aumenti, TFR, conguaglio, un'ora in più, [che rata reggi e come dividere la paga](Rate-e-risparmio.md).
 
 Il tasto Indietro torna all'inizio senza chiudere la pagina. Chi si ferma alla prima schermata deve avere già capito l'essenziale.
